@@ -86,13 +86,12 @@ public class RewardEffectRunner
         var state = new SnackState();
         InventoryManager inv = InventoryManager.Instance;
         if (inv == null || inv.snackSlots == null) return state;
-        int limit = Mathf.Min(inv.snackSlots.Length, inv.maxSnackSlots);
-        for (int i = 0; i < limit; i++)
+        for (int i = 0; i < inv.snackSlots.Length; i++)
         {
             InventorySlot slot = inv.snackSlots[i];
             if (slot == null) continue;
-            if (slot.isEmpty) state.empty++;
-            else if (slot.currentItem is SnackItemSO owned) state.owned.Add(owned.snackType);
+            if (slot.currentItem is SnackItemSO owned) state.owned.Add(owned.snackType);
+            else if (slot.isEmpty && i < inv.SnackCapacity) state.empty++;
         }
         return state;
     }

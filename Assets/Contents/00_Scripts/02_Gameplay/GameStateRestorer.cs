@@ -176,7 +176,7 @@ public static class GameStateRestorer
             foreach (string sName in data.ownedSnackIDs)
             {
                 var item = GameSaveManager.Instance.FindItemByName(sName);
-                if (item != null) InventoryManager.Instance.AddItem(item);
+                if (item is SnackItemSO) InventoryManager.Instance.RestoreItem(item);
             }
         }
         foreach (string tName in data.ownedTicketIDs)

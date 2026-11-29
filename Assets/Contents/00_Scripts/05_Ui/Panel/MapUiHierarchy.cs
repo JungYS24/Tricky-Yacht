@@ -27,8 +27,8 @@ public static class MapLegend
 // 씬에 없는 지도 UI만 채웁니다. 이미 하이어라키에 있으면 그 오브젝트를 그대로 씁니다.
 public static class MapUiHierarchy
 {
-    // rollTemplate: 전투의 Reroll_BTN. 주면 지도 굴리기 버튼을 그 모양·위치로 복제해 쓴다(에디터 세팅처럼 없으면 기본 박스).
-    public static void EnsureMap(MapPanel panel, Button rollTemplate = null)
+    // 전투 굴리기 버튼에서 모양을 가져오고, 위치 기준이 있으면 지도에서 그 자리를 쓴다.
+    public static void EnsureMap(MapPanel panel, Button rollTemplate = null, RectTransform rollPosition = null)
     {
         if (panel == null) return;
         RectTransform root = panel.transform as RectTransform;
@@ -121,7 +121,7 @@ public static class MapUiHierarchy
             nodeDesRect.anchoredPosition = NodeDesFallbackPosition;
         }
         EnsureNodeDesSlots(nodeDes);
-        EnsureJourneyControls(panel, root, rollTemplate);
+        EnsureJourneyControls(panel, root, rollTemplate, rollPosition);
 
         Transform template = root.Find("NodeTemplate");
         if (template == null)
@@ -180,7 +180,7 @@ public static class MapUiHierarchy
         dim.SetAsFirstSibling();
     }
 
-    static void EnsureJourneyControls(MapPanel panel, RectTransform root, Button rollTemplate)
+    static void EnsureJourneyControls(MapPanel panel, RectTransform root, Button rollTemplate, RectTransform rollPosition)
     {
         Transform slot = root.Find("Journey_Result_Slot");
         if (slot == null)
@@ -231,8 +231,7 @@ public static class MapUiHierarchy
         Transform button = root.Find("Journey_Roll_BTN");
         if (rollTemplate != null)
         {
-            // 전투 Reroll_BTN을 그대로 복제해 같은 모양·위치에 둔다.
-            button = EnsureCombatStyleRollButton(root, button, rollTemplate);
+            button = EnsureCombatStyleRollButton(root, button, rollTemplate, rollPosition);
         }
         else
         {
@@ -354,7 +353,7 @@ public static class MapUiHierarchy
     }
 
     // 전투 Reroll_BTN을 지도 패널 아래에 복제한다. 이미 복제본(TMP 라벨이 있는 버튼)이면 재사용하고 위치만 다시 맞춘다.
-    static Transform EnsureCombatStyleRollButton(RectTransform root, Transform existing, Button template)
+    static Transform EnsureCombatStyleRollButton(RectTransform root, Transform existing, Button template, RectTransform position)
     {
         // 예전 기본 박스 버튼(UI Text 라벨)은 치운다.
         if (existing != null && existing.GetComponentInChildren<TMP_Text>(true) == null)
@@ -378,9 +377,10 @@ public static class MapUiHierarchy
         for (int i = cloneButton.onClick.GetPersistentEventCount() - 1; i >= 0; i--)
             cloneButton.onClick.SetPersistentListenerState(i, UnityEventCallState.Off);
 
-        // 전투 Reroll_BTN과 같은 화면 위치·크기에 맞춘다(같은 캔버스 안이라 월드 좌표로 옮겨 온다).
+        // 모양과 크기는 전투 굴리기 버튼에서 가져오고, 배치 기준만 별도로 둔다.
         RectTransform rect = existing as RectTransform;
         RectTransform source = template.transform as RectTransform;
+        if (position == null) position = source;
         rect.anchorMin = new Vector2(0.5f, 0.5f);
         rect.anchorMax = new Vector2(0.5f, 0.5f);
         rect.pivot = source.pivot;
@@ -388,11 +388,11 @@ public static class MapUiHierarchy
         rect.localScale = source.localScale;
         if (root.lossyScale.x > 0.0001f)
         {
-            Vector3 local = root.InverseTransformPoint(source.position);
+            Vector3 local = root.InverseTransformPoint(position.position);
             rect.anchoredPosition = new Vector2(local.x, local.y) - root.rect.center;
         }
         else
-            rect.anchoredPosition = source.anchoredPosition;
+            rect.anchoredPosition = position.anchoredPosition;
         return existing;
     }
 

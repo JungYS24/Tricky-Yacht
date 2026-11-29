@@ -67,9 +67,13 @@ public class MapPanel : MonoBehaviour
         StopJourneyRoll();
         boundDice = diceManager;
         gameObject.SetActive(true);
-        // 굴리기 버튼은 전투의 Reroll_BTN을 복제해 쓴다.
-        Button combatRoll = diceManager != null && diceManager.ui != null ? diceManager.ui.rollButton : null;
-        MapUiHierarchy.EnsureMap(this, combatRoll);
+        // 지도 굴리기는 전투 굴리기 모양을 쓰고 오른쪽 하단에 둔다.
+        var combatUi = diceManager != null ? diceManager.ui : null;
+        Button combatRoll = combatUi != null ? combatUi.rollButton : null;
+        RectTransform bottomAction = combatUi != null && combatUi.finishButton != null
+            ? (RectTransform)combatUi.finishButton.transform
+            : null;
+        MapUiHierarchy.EnsureMap(this, combatRoll, bottomAction);
         Rebuild(diceManager);
     }
 

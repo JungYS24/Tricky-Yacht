@@ -74,6 +74,7 @@ public class UiHoverIdleJuice : MonoBehaviour, IPointerEnterHandler, IPointerExi
     void PlayIdleShake()
     {
         shakeTween?.Kill();
+        if (worldShakeAmount == 0f) return;
 
         noiseSeedX = Random.Range(0f, 64f);
         noiseSeedY = Random.Range(0f, 64f);

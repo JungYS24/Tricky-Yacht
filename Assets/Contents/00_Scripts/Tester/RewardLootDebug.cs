@@ -133,7 +133,7 @@ public class RewardLootDebug : MonoBehaviour
         yield return CaptureRewards(panel, dm, "mixed_2", "Rwd_GoldenTicket_E", "Rwd_SnackBag_N", "Rwd_PrismCoating_L");
         yield return CaptureRewards(panel, dm, "mixed_3", "Rwd_Ticket_R", "Rwd_PeppermintDuo_E", "Rwd_HighDice_E");
 
-        // 2) 스낵칸 가득: 체리·스테이크·가니쉬·팬케이크·라임 주스로 5칸을 채우면 포춘쿠키·냉장고 털기 카드가 비활성
+        // 2) 스낵칸 가득: 포춘쿠키와 냉장고 털기 카드가 비활성인지 확인
         ClearSnacks();
         RewardAssetCatalog catalog = panel.rewardCatalog;
         foreach (SnackType t in new[] { SnackType.Cherry, SnackType.Steak, SnackType.Garnish, SnackType.Pancake, SnackType.LimeJuice })
@@ -410,13 +410,13 @@ public class RewardLootDebug : MonoBehaviour
                     detail = $"스낵 {b.SnackText}→{a.SnackText} (칸 {b.snackSlotsUsed}→{a.snackSlotsUsed}, 개수 {b.snackTotal}→{a.snackTotal})";
                     bool noPepper = row.Effect_Type == "Snack_Random" || row.Effect_Type == "Snack_Fill"
                         ? !a.snacks.ContainsKey(SnackType.Peppermint) : true;
-                    if (row.Effect_Type == "Snack_Fill") return a.snackSlotsUsed == 5 && noPepper;
+                    if (row.Effect_Type == "Snack_Fill") return a.snackSlotsUsed == InventoryManager.Instance.SnackCapacity && noPepper;
                     if (row.Effect_Type == "Snack_Fill_Plus")
                     {
                         a.snacks.TryGetValue(SnackType.Peppermint, out int pep);
                         b.snacks.TryGetValue(SnackType.Peppermint, out int pepB);
                         int otherPepper = pep - pepB - v; // 채우기에서 페퍼민트가 더 나오면 안 된다
-                        return a.snackSlotsUsed == 5 && otherPepper == 0;
+                        return a.snackSlotsUsed == InventoryManager.Instance.SnackCapacity && otherPepper == 0;
                     }
                     int expectCount = row.Effect_Type == "Snack_Bundle" ? v * row.Param_Str.Split('|').Length : v;
                     return a.snackTotal - b.snackTotal == expectCount && noPepper;
