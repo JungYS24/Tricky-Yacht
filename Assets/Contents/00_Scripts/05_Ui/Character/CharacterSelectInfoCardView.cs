@@ -14,10 +14,16 @@ public class CharacterSelectInfoCardView : MonoBehaviour
     [SerializeField] private TextMeshProUGUI provisionalText;
     [SerializeField] private TextMeshProUGUI descriptionText;
 
+    private Image cardBackground;
+    private Color unselectedColor;
+    private Color selectionAccent;
+    private Outline selectionOutline;
+
     // isDice: 고유 주사위 카드면 아이콘에 게임 주사위와 같은 떨림을 준다(피규어 카드는 그대로).
     public void Bind(CharacterSelectInfoCard card, Color accent, string letter, bool isDice = false)
     {
         Sprite sprite = card != null ? card.ResolveIcon() : null;
+        selectionAccent = accent;
 
         if (accentBar != null) accentBar.color = accent;
         if (letterText != null)
@@ -42,5 +48,23 @@ public class CharacterSelectInfoCardView : MonoBehaviour
         bool provisional = card != null && card.provisional;
         if (provisionalTag != null) provisionalTag.SetActive(provisional);
         if (provisionalText != null) provisionalText.text = CharacterSelectLabels.Provisional.Get();
+        if (selectionOutline != null && selectionOutline.enabled) SetSelected(true);
+    }
+
+    public void SetSelected(bool selected)
+    {
+        if (selectionOutline == null)
+        {
+            if (!selected || !TryGetComponent(out cardBackground)) return;
+
+            unselectedColor = cardBackground.color;
+            selectionOutline = gameObject.AddComponent<Outline>();
+            selectionOutline.effectDistance = new Vector2(2f, -2f);
+        }
+
+        Color highlight = Color.Lerp(selectionAccent, Color.white, 0.25f);
+        cardBackground.color = selected ? Color.Lerp(unselectedColor, highlight, 0.22f) : unselectedColor;
+        selectionOutline.effectColor = highlight;
+        selectionOutline.enabled = selected;
     }
 }

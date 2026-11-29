@@ -33,6 +33,7 @@ public class CharacterSelectInteraction : MonoBehaviour
     {
         listView.Bind(catalog);
         listView.CardClicked += OpenDetail;
+        apply.FigureSelectionChanged += detailView.SetSelectedFigure;
 
         detailView.BackButton.onClick.AddListener(ShowList);
         detailView.PreviousButton.onClick.AddListener(() => Step(-1));
@@ -48,6 +49,11 @@ public class CharacterSelectInteraction : MonoBehaviour
         Select(Mathf.Clamp(defaultIndex, 0, catalog.Count - 1));
         SetVisible(listGroup, true, instant: true);
         SetVisible(detailGroup, false, instant: true);
+    }
+
+    private void OnDestroy()
+    {
+        if (apply != null) apply.FigureSelectionChanged -= detailView.SetSelectedFigure;
     }
 
     private void Update()
@@ -99,6 +105,7 @@ public class CharacterSelectInteraction : MonoBehaviour
         if (!IsDetailOpen)
             return;
 
+        apply.SetDedicateFigure(-1);
         IsDetailOpen = false;
         listView.SetSelected(SelectedIndex);
         SetVisible(detailGroup, false, instant: false);

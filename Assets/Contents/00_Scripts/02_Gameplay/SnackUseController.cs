@@ -44,7 +44,7 @@ public sealed class SnackUseEntry
 public sealed class SnackUseController
 {
     private readonly InventoryManager inventory;
-    private readonly List<SnackUseEntry> entries = new List<SnackUseEntry>(5);
+    private readonly List<SnackUseEntry> entries = new List<SnackUseEntry>(4);
     public IReadOnlyList<SnackUseEntry> Entries => entries;
     private int nextOrder;
 
@@ -180,7 +180,11 @@ public sealed class SnackUseController
             entry.slot.RemoveOne();
             SnackUseFeedback.Get(entry.slot).Restore(inventory.snackRestoreDuration, inventory.snackUsedTint);
         }
-        else entry.slot.ClearSlot();
+        else
+        {
+            entry.slot.ClearSlot();
+            inventory.PromoteLegacySnack();
+        }
     }
 
     public IEnumerator CompleteVisual(SnackUseEntry entry)
@@ -214,6 +218,7 @@ public sealed class SnackUseController
             if (entry.IsCurrent) entry.slot.ReleaseSnackReservation();
         }
         entries.Clear();
+        inventory.PromoteLegacySnack();
     }
 
     public void ResetForStage()
@@ -232,6 +237,7 @@ public sealed class SnackUseController
             else entry.slot.ClearSlot();
         }
         entries.Clear();
+        inventory.PromoteLegacySnack();
     }
 
     // 이번 턴에 페퍼민트를 눌러 둔 상태인지(끝내기 전 취소 가능한 예약 포함). 포획 확률 칸 표시에 쓴다.
@@ -309,9 +315,13 @@ public sealed class SnackUseController
             if (entry.visualFinished && !entry.settled) SnackUseFeedback.Get(slot).ShowUsed(inventory.snackUsedTint, true);
             // 소모 방지로 돌아온 스낵은 흰색, 겹친 스낵에서 1개를 먹고 남은 칸은 이번 턴 사용 표시 색
             if (entry.settled) SnackUseFeedback.Get(slot).ShowUsed(entry.preserved ? Color.white : inventory.snackUsedTint);
-            // 즉시 연출 중 저장한 라임/포춘쿠키는 효과를 재지급하지 않고 사라지는 연출만 이어갑니다.
-            if (entry.IsImmediateSnack && !entry.visualFinished && !entry.settled) BeginDisappear(entry);
         }
         entries.Sort((a, b) => a.order.CompareTo(b.order));
+        inventory.PromoteLegacySnack();
+        // 즉시 연출 중 저장한 라임/포춘쿠키는 효과를 재지급하지 않고 사라지는 연출만 이어갑니다.
+        foreach (var entry in entries)
+        {
+            if (entry.IsImmediateSnack && !entry.visualFinished && !entry.settled) BeginDisappear(entry);
+        }
     }
 }

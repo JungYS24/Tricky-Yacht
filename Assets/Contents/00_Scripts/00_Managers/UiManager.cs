@@ -133,7 +133,10 @@ public class UIManager : MonoBehaviour
     public void OpenSettings()
     {
         if (settingsPanel != null)
+        {
+            settingsPanel.transform.SetAsLastSibling();
             settingsPanel.SetActive(true);
+        }
 
         Time.timeScale = 0f;
         //Debug.Log("IsSettingsOpen");

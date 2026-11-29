@@ -275,10 +275,10 @@ public static class EncounterChoiceEffects
             SnackItemSO steak = allSnacks.Find(s => s.snackType == SnackType.Steak);
             SnackItemSO pancake = allSnacks.Find(s => s.snackType == SnackType.Pancake);
 
-            // 스낵 칸 수만큼(5개) 뽑고, 같은 것끼리는 한 칸에 겹친다(예: 스테이크 ×3, 팬케이크 ×2).
+            // 스낵 칸 수만큼 뽑고, 같은 것끼리는 한 칸에 겹친다.
             InventorySlot[] slots = InventoryManager.Instance.snackSlots;
             foreach (var slot in slots) slot.ClearSlot(); // 기존 스낵 완벽하게 파괴
-            for (int i = 0; i < slots.Length; i++)
+            for (int i = 0; i < InventoryManager.Instance.SnackCapacity; i++)
             {
                 SnackItemSO randomSnack = (Random.value > 0.5f) ? steak : pancake;
                 if (randomSnack != null) InventoryManager.Instance.AddItem(randomSnack);
@@ -295,10 +295,10 @@ public static class EncounterChoiceEffects
             SnackItemSO peppermint = allSnacks.Find(s => s.snackType == SnackType.Peppermint);
             SnackItemSO cherry = allSnacks.Find(s => s.snackType == SnackType.Cherry);
 
-            // 스낵 칸 수만큼(5개) 뽑고, 같은 것끼리는 한 칸에 겹친다(예: 페퍼민트 ×2, 체리 ×3).
+            // 스낵 칸 수만큼 뽑고, 같은 것끼리는 한 칸에 겹친다.
             InventorySlot[] slots = InventoryManager.Instance.snackSlots;
             foreach (var slot in slots) slot.ClearSlot(); // 기존 스낵 완벽하게 파괴
-            for (int i = 0; i < slots.Length; i++)
+            for (int i = 0; i < InventoryManager.Instance.SnackCapacity; i++)
             {
                 SnackItemSO randomSnack = (Random.value > 0.5f) ? peppermint : cherry;
                 if (randomSnack != null) InventoryManager.Instance.AddItem(randomSnack);

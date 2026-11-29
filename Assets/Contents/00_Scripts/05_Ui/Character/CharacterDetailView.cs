@@ -56,6 +56,12 @@ public class CharacterDetailView : MonoBehaviour
     public Button NextButton => nextButton;
     public RectTransform Content => content;
 
+    public void SetSelectedFigure(int index)
+    {
+        if (figureA != null) figureA.SetSelected(index == 0);
+        if (figureB != null) figureB.SetSelected(index == 1);
+    }
+
     public void Bind(CharacterSelectEntry entry, int index, CharacterSelectCatalog catalog)
     {
         CharacterData data = entry.character;

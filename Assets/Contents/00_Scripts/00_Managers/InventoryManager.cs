@@ -34,7 +34,8 @@ public class InventoryManager : MonoBehaviour
     public List<TicketItemSO> ownedTickets = new List<TicketItemSO>();
 
     [Header("인벤토리 용량 제한")]
-    public int maxSnackSlots = 5;   // 스낵칸 최대 5개로 제한
+    public int maxSnackSlots = 4;
+    public int SnackCapacity => Mathf.Min(snackSlots.Length, maxSnackSlots);
 
     // 보유 중인 피규어 리스트 (무한 소지)
     public List<FigureItemSO> ownedFigures = new List<FigureItemSO>();
@@ -67,14 +68,13 @@ public class InventoryManager : MonoBehaviour
         }
 
         // 스낵 슬롯 초기화
-        foreach (var slot in snackSlots) slot.Initialize(this);
-
-        // 스낵 칸은 가만히 있게 흔들림 폭만 0으로 둔다(마우스를 올리면 커지는 효과는 그대로).
-        // 칸이 비었다가 다시 켜질 때 흔들린 위치가 기준으로 남아 조금씩 밀리던 것도 함께 사라진다.
-        foreach (var slot in snackSlots)
+        for (int i = 0; i < snackSlots.Length; i++)
         {
-            var juice = slot != null ? slot.GetComponent<UiHoverIdleJuice>() : null;
+            InventorySlot slot = snackSlots[i];
+            slot.Initialize(this);
+            var juice = slot.GetComponent<UiHoverIdleJuice>();
             if (juice != null) juice.WorldShakeAmount = 0f;
+            if (i >= SnackCapacity) slot.gameObject.SetActive(false);
         }
 
         if (sellButton != null) sellButton.onClick.AddListener(SellTargetItem);
@@ -178,13 +178,13 @@ public class InventoryManager : MonoBehaviour
         }
         else if (item is SnackItemSO snack)
         {
-            return AddSnack(snack);
+            return AddSnack(snack, allowLegacySlot: !applyAcquiredEffects);
         }
         return false;
     }
 
     // 같은 스낵이 이미 있으면 그 칸에 쌓고(개수 제한 없음), 처음 얻는 스낵만 빈 칸을 쓴다.
-    private bool AddSnack(SnackItemSO snack)
+    private bool AddSnack(SnackItemSO snack, bool allowLegacySlot)
     {
         InventorySlot same = FindSnackSlot(snack);
         if (same != null)
@@ -192,21 +192,44 @@ public class InventoryManager : MonoBehaviour
             same.AddCount(1);
             return true;
         }
-        return PlaceIntoEmptySlot(snack, snackSlots, maxSnackSlots);
+        return PlaceIntoEmptySlot(snack, snackSlots, allowLegacySlot ? snackSlots.Length : SnackCapacity);
     }
 
     // 같은 스낵이 들어 있는 칸. 없으면 null.
     public InventorySlot FindSnackSlot(SnackItemSO snack)
     {
         if (snack == null) return null;
-        int limit = Mathf.Min(snackSlots.Length, maxSnackSlots);
-        for (int i = 0; i < limit; i++)
+        foreach (InventorySlot slot in snackSlots)
         {
-            InventorySlot slot = snackSlots[i];
             if (slot != null && !slot.isEmpty && slot.currentItem is SnackItemSO owned && SnackItemSO.IsSameSnack(owned, snack))
                 return slot;
         }
         return null;
+    }
+
+    // 이어하기에서 예전 다섯 번째 칸을 보존한다. 빈 자리가 생기면 칸을 옮겨 사용 예약도 함께 유지한다.
+    internal void PromoteLegacySnack()
+    {
+        int capacity = SnackCapacity;
+        if (capacity >= snackSlots.Length || snackSlots[capacity].isEmpty) return;
+
+        for (int i = 0; i < capacity; i++)
+        {
+            InventorySlot empty = snackSlots[i];
+            if (!empty.isEmpty) continue;
+
+            InventorySlot legacy = snackSlots[capacity];
+            var emptyRect = (RectTransform)empty.transform;
+            var legacyRect = (RectTransform)legacy.transform;
+            Vector2 reservePosition = legacyRect.anchoredPosition;
+            legacyRect.anchoredPosition = emptyRect.anchoredPosition;
+            empty.gameObject.SetActive(false);
+            emptyRect.anchoredPosition = reservePosition;
+            snackSlots[i] = legacy;
+            snackSlots[capacity] = empty;
+            legacy.gameObject.SetActive(true);
+            return;
+        }
     }
 
     public void CollectTicketNamesForSave(List<string> destination)
@@ -364,11 +387,10 @@ public class InventoryManager : MonoBehaviour
         tooltipRect.SetAsLastSibling();
 
         // 툴팁 위치를 슬롯 근처로 조정 (상점과 동일한 방식)
-        tooltipRect.pivot = new Vector2(0f, 0.5f);
+        tooltipRect.pivot = new Vector2(1f, 0.5f);
         tooltipLayout.Fit();
-        tooltipRect.position = slotRect.position;
-        // x, y 값을 조절하여 마우스/슬롯을 가리지 않게 오프셋 부여
-        tooltipRect.localPosition += new Vector3(0f, -50f, 0f);
+        tooltipRect.position = slotRect.TransformPoint(new Vector3(slotRect.rect.xMin, slotRect.rect.center.y, 0f));
+        tooltipRect.anchoredPosition += new Vector2(-12f, 0f);
         tooltipLayout.ClampToCanvas();
     }
 

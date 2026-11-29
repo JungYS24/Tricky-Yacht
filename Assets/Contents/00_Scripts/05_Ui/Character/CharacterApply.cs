@@ -1,3 +1,4 @@
+using System;
 using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -16,6 +17,8 @@ public class CharacterApply : MonoBehaviour
     private CharacterData data;
     private int selectedIdx = -1;
 
+    public event Action<int> FigureSelectionChanged;
+
     public bool IsConfirmOpen => finalCheckPanel != null && finalCheckPanel.activeSelf;
 
     private void Start()
@@ -26,13 +29,18 @@ public class CharacterApply : MonoBehaviour
 
     public void SetCharacter(CharacterData character)
     {
+        if (data == character) return;
         data = character;
+        SetDedicateFigure(-1);
     }
 
     public void SetDedicateFigure(int idx)
     {
-        if (idx < data.DedicateFigureDatas.Length)
-            selectedIdx = idx;
+        if (idx < -1 || (idx >= 0 && (data == null || idx >= data.DedicateFigureDatas.Length))) return;
+        if (selectedIdx == idx) return;
+
+        selectedIdx = idx;
+        FigureSelectionChanged?.Invoke(selectedIdx);
     }
 
     // 잠긴 캐릭터는 정보만 볼 수 있고 시작은 못 한다.
