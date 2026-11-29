@@ -6,6 +6,7 @@ using UnityEngine;
 //  "madhatter"     : 기존 이어하기 세이브 백업 → 모드 적용 → 보스 직전 개발자 런 세이브 생성
 //  "madhatter off" : 모드 해제 → 개발자 런 세이브 삭제 → 백업 복원
 // 런이 끝나면(승리·패배로 세이브가 지워질 때) GameSaveManager.DeleteSave가 EndRun을 불러 같은 해제를 한다.
+// 안내 문구는 토스트(ToastPopupController)와 쿠폰 창 메시지에 함께 띄운다.
 public static class DevKeyService
 {
     const string Code = "madhatter";
@@ -22,6 +23,7 @@ public static class DevKeyService
         {
             Apply();
             message = LocalizationManager.GetSys("SYS_DEVKEY_APPLIED", "보스전 입장 모드가 적용되었습니다");
+            ToastPopupController.Instance?.ShowToast(message);
             return true;
         }
         if (code == OffCode)
@@ -31,6 +33,7 @@ public static class DevKeyService
             message = wasActive
                 ? LocalizationManager.GetSys("SYS_DEVKEY_RELEASED", "보스전 입장 모드가 해제되었습니다")
                 : LocalizationManager.GetSys("SYS_DEVKEY_NOT_ACTIVE", "보스전 입장 모드가 켜져 있지 않습니다");
+            ToastPopupController.Instance?.ShowToast(message);
             return true;
         }
         return false;
