@@ -43,6 +43,8 @@ public class SaveData
 {
     // 1부터 디버프를 덱 인스턴스로 저장한다. 0은 교체형 가짜 주사위 저장과의 호환용.
     public int debuffSaveVersion;
+    // 개발자 키(madhatter)로 만든 런. 기록 제외·자동 해제 판단에 쓴다. 예전 저장에는 없어서 false.
+    public bool isDevRun;
     public bool isEnemySkillNullified;
 
     public void MigrateLegacyDebuffs(bool resumeCombat)

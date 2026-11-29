@@ -16,6 +16,8 @@ public class DevBossPreset : ScriptableObject
     public int biomeIndex = 5;
     [Tooltip("지도 생성 고정 시드. 같은 시드면 같은 지도·같은 보스 직전 칸")]
     public int mapSeed = 20261129;
+    [Tooltip("지도 표(Map_Table.json). 로비에는 DiceManager가 없어 프리셋이 직접 들고 있는다")]
+    public TextAsset mapTable;
 
     [Header("자원")]
     public int gold = 500;
@@ -24,6 +26,8 @@ public class DevBossPreset : ScriptableObject
 
     [Header("주사위 덱 (표시 순서 = 덱 순서). 여정 주사위는 게임 규칙대로 따로 붙는다")]
     public List<DevDiceEntry> dice = new List<DevDiceEntry>();
+    [Tooltip("여정 주사위 에셋. 비워 두면 코드 기본형")]
+    public DiceItemSO journeyDie;
 
     [Header("피규어 (고정 ID 배열, 순서 = 슬롯 표시 순서)")]
     public List<string> figureIds = new List<string>();
