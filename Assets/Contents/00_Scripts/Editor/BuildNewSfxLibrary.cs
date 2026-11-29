@@ -64,6 +64,7 @@ public static class BuildNewSfxLibrary
         BindSingle(library, mixer, SfxId.Devil_Laugh,         "Cue_Devil_Laugh",         0.6f,  "Devil_Laugh");
         BindSingle(library, mixer, SfxId.Devil_Energy_Rise,   "Cue_Devil_Energy_Rise",   0.65f, "Devil_Energy_Rise");
         BindSingle(library, mixer, SfxId.Devil_Eye_Roll,      "Cue_Devil_Eye_Roll",      0.6f,  "Devil_Eye_Roll");
+        Bind(library, mixer, SfxId.Bomb_Explode, "Cue_Bomb_Explode", new Vector2(0.55f, 0.65f), new Vector2(0.95f, 1.05f), "Bomb_Explode_1", "Bomb_Explode_2", "Bomb_Explode_3");
 
         EditorUtility.SetDirty(library);
         AssetDatabase.SaveAssets();

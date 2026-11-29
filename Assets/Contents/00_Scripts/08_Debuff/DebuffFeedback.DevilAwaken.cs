@@ -83,6 +83,7 @@ public static partial class DebuffFeedback
     const int AwakenGlareTo = 7;
     const float AwakenGlareFrameTime = 0.12f;
     const float AwakenCharsPerSecond = 34f;    // 대사가 한 글자씩 나오는 빠르기
+    const string DevilVoiceProfile = "Voice_DevilDice"; // Resources/NpcVoice/ 의 데블 다이스 목소리
     const float AwakenLineHold = 1f;           // 대사가 다 나온 뒤 머무는 시간(누르면 바로 넘어감)
     const int AwakenCrackFrom = 8;             // 금이 퍼지는 장(제일 길게 보여 준다)
     const int AwakenCrackTo = 15;
@@ -302,6 +303,8 @@ public static partial class DebuffFeedback
             line.maxVisibleCharacters = 0;
             line.ForceMeshUpdate();
             int total = line.textInfo.characterCount;
+            DialogueVoicePlayer voice = DialogueVoicePlayer.Shared;
+            voice.Begin(DialogueVoicePlayer.Load(DevilVoiceProfile));
             float typing = 0f, held = 0f, glare = 0f;
             int glareSpan = AwakenGlareTo - AwakenGlareFrom;
             tapped = false;
@@ -315,7 +318,10 @@ public static partial class DebuffFeedback
                 if (line.maxVisibleCharacters < total)
                 {
                     typing += dt;
+                    int before = line.maxVisibleCharacters;
                     line.maxVisibleCharacters = tapped ? total : Mathf.Min(total, Mathf.FloorToInt(typing * AwakenCharsPerSecond));
+                    if (tapped) voice.Stop(); // 건너뛰면 목소리도 바로 멈춘다
+                    else voice.OnTextRevealed(line, before, line.maxVisibleCharacters);
                     tapped = false;
                 }
                 else
@@ -325,6 +331,7 @@ public static partial class DebuffFeedback
                 }
                 yield return null;
             }
+            DialogueVoicePlayer.StopShared();
             line.transform.parent.gameObject.SetActive(false);
 
             // 6) 껍질 벗겨짐: 금이 퍼진다(제일 길게). 기운이 차오르는 소리와 함께 흔들림이 점점 세진다.
@@ -544,6 +551,8 @@ public static partial class DebuffFeedback
                 line.maxVisibleCharacters = 0;
                 line.ForceMeshUpdate();
                 int total = line.textInfo.characterCount;
+                DialogueVoicePlayer voice = DialogueVoicePlayer.Shared;
+                voice.Begin(DialogueVoicePlayer.Load(DevilVoiceProfile));
                 float hold = Mathf.Clamp(1.2f + total * 0.03f, 1.5f, 3.5f); // 긴 줄일수록 오래 머문다
                 float typing = 0f, held = 0f;
                 tapped = false;
@@ -553,7 +562,10 @@ public static partial class DebuffFeedback
                     if (line.maxVisibleCharacters < total)
                     {
                         typing += dt;
+                        int before = line.maxVisibleCharacters;
                         line.maxVisibleCharacters = tapped ? total : Mathf.Min(total, Mathf.FloorToInt(typing * AwakenCharsPerSecond));
+                        if (tapped) voice.Stop(); // 건너뛰면 목소리도 바로 멈춘다
+                        else voice.OnTextRevealed(line, before, line.maxVisibleCharacters);
                         tapped = false;
                     }
                     else
@@ -567,6 +579,7 @@ public static partial class DebuffFeedback
         }
         finally
         {
+            DialogueVoicePlayer.StopShared();
             if (stage != null) UnityEngine.Object.Destroy(stage.gameObject);
         }
     }

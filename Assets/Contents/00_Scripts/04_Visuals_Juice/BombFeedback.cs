@@ -64,6 +64,9 @@ public static class BombFeedback
         float dieWidth = firstBody != null ? firstBody.bounds.size.x : 1f;
         float diePixel = firstBody != null && firstBody.sprite != null ? dieWidth / Mathf.Max(1f, firstBody.sprite.rect.width) : dieWidth / 64f;
 
+        AudioSource lastSfx = null; // 같은 프레임에 겹치면 앞 소리를 끊고 마지막 것만 낸다
+        int lastSfxFrame = -1;
+
         var root = new GameObject("Bomb FX");
         UnityEngine.Object.Destroy(root, 10f); // 중간에 끊겨도 남지 않게
 
@@ -99,6 +102,7 @@ public static class BombFeedback
 
                 // 주사위: 섬광 + 주사위를 덮는 폭발, 연기가 걷히면 그을린 주사위가 툭 내려앉는다.
                 Explode(root, profile, b, diePixel, !last);
+                PlayExplodeSfx(profile, i, last, b.Crit, ref lastSfx, ref lastSfxFrame);
 
                 // 몬스터: 바로 맞는다. 마지막 폭탄은 1개든 여러 개든 큰 폭발 + 강한 흔들림.
                 SpriteRenderer m = enemy.monsterImage;
@@ -152,6 +156,16 @@ public static class BombFeedback
             // 연출이 중간에 끊겼으면 남은 피해를 한 번에 넣는다(이미 쓰러졌으면 넣는 쪽에서 무시).
             if (applied < totalDamage) hit?.Invoke(totalDamage - applied, 0f);
         }
+    }
+
+    // 폭탄 하나가 터지는 순간 폭발음. 연출이 끊기거나 몬스터가 쓰러지면 남은 폭탄은 여기까지 오지 않고, 이미 난 소리는 그대로 둔다.
+    static void PlayExplodeSfx(BombVisualProfile profile, int index, bool last, bool crit, ref AudioSource lastSfx, ref int lastSfxFrame)
+    {
+        int frame = Time.frameCount;
+        if (frame == lastSfxFrame && lastSfx != null) lastSfx.Stop();
+        profile.GetExplodeSfxScale(index, last, crit, out float volume, out float pitch);
+        lastSfx = Sfx.Play(SfxId.Bomb_Explode, volume, pitch);
+        lastSfxFrame = frame;
     }
 
     static bool IsDown(Enemy enemy) => enemy == null || enemy.IsDead || enemy.CurrentHP <= 0;
