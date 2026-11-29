@@ -97,7 +97,7 @@ public class TicketBookPage : MonoBehaviour
         if (detailIcon != null) detailIcon.sprite = ticket.icon;
         if (detailLevelText != null)
         {
-            detailLevelText.text = level.ToString();
+            detailLevelText.text = "Lv. " + level;
             detailLevelText.color = upgraded ? upgradedColor : normalColor;
         }
         if (detailName != null) detailName.text = LocalizationManager.GetItemDisplayName(ticket);

@@ -35,7 +35,10 @@ public class CharacterSelectCatalog : ScriptableObject
     public List<DiceData1> BuildStartingDeck(CharacterData character)
     {
         var deck = new DeckManager();
-        deck.InitializeMasterDeck(journeySource, character != null ? character.DedicateDiceData : null);
+        if (character != null)
+            deck.InitializeMasterDeck(journeySource, character.DedicateDiceData, character.StartingDeckSlots);
+        else
+            deck.InitializeMasterDeck(journeySource);
         return deck.masterDeck;
     }
 

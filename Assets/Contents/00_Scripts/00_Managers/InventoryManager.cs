@@ -148,6 +148,7 @@ public class InventoryManager : MonoBehaviour
             newSlot.Initialize(this);
             newSlot.SetItem(figure);
             activeFigureSlots.Add(newSlotGo);
+            newSlotGo.SetActive(true);
 
             //피규어 획득 즉시(OnAcquired) 발동하는 효과 적용
             // (거북 등껍질, 바나나 왕관 등의 최대 체력 증가)
