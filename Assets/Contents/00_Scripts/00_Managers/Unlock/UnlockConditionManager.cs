@@ -42,6 +42,8 @@ public class UnlockConditionManager : MonoBehaviour
     /// <returns></returns>
     public static bool IsUnlocked(UnlockFlag flag)
     {
+        // 개발자 키 모드: 모든 조건을 해금된 것처럼 보이게 한다(저장 값은 그대로).
+        if (DevKeyState.IsActive) return true;
         return flag == UnlockFlag.None || (unlockedFlag & flag) == flag;
     }
 
@@ -62,6 +64,9 @@ public class UnlockConditionManager : MonoBehaviour
     /// <param name="flag"></param>
     public static void Unlock(UnlockFlag flag)
     {
+        // 개발자 런의 결과는 프로필 해금에 남기지 않는다.
+        if (DevKeyState.IsActive) return;
+
         if ((flag & ~rangeMask) != 0)
         {
             Debug.LogWarning("정의되지 않은 조건: " + Convert.ToString((int)flag, 2));

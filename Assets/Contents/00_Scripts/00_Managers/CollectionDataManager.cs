@@ -34,6 +34,7 @@ public class CollectionDataManager : MonoBehaviour
     public void UnlockFigure(string figureID)
     {
         if (string.IsNullOrEmpty(figureID)) return;
+        if (DevKeyState.IsActive) return; // 개발자 런은 도감 기록에서 제외
         collectionDict[figureID] = 2; // 2: 완전 해금
         SaveData(); // 상태가 변했으니 하드디스크에 한 번 덮어씀
     }
@@ -47,6 +48,7 @@ public class CollectionDataManager : MonoBehaviour
     //피규어를 상점이나 적으로 마주쳤을 때 호출
     public void EncounterFigure(string figureID)
     {
+        if (DevKeyState.IsActive) return; // 개발자 런은 도감 기록에서 제외
         if (!collectionDict.ContainsKey(figureID) || collectionDict[figureID] < 2)
         {
             collectionDict[figureID] = 1; // 1: 조우함
@@ -66,6 +68,8 @@ public class CollectionDataManager : MonoBehaviour
     public int GetFigureState(string figureID)
     {
         if (string.IsNullOrEmpty(figureID)) return 0;
+        // 개발자 키 모드: 도감 전체를 해금 상태로 보여 준다(저장 값은 그대로).
+        if (DevKeyState.IsActive) return 2;
         // 딕셔너리에 데이터가 있다면 해당 상태값을 즉시 반환, 없다면 0(미해금) 반환
         if (collectionDict.TryGetValue(figureID, out int state))
         {

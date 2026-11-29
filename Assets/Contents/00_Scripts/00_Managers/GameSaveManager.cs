@@ -62,6 +62,8 @@ public class GameSaveManager : MonoBehaviour
     }
 
     private bool savePending;
+    // 개발자 런이 끝나 기존 세이브를 복원한 뒤에는 이 씬에서 다시 저장하지 않는다(자동 저장이 복원본을 덮지 않게).
+    private bool devRunEnded;
 
     private void LateUpdate()
     {
@@ -74,6 +76,7 @@ public class GameSaveManager : MonoBehaviour
     {
         // 튜토리얼 중에는 기존 이어하기 세이브를 덮어쓰지 않는다.
         if (TutorialMode.Active) return;
+        if (devRunEnded) return;
         if (dice == null || inv == null || dice.currentPlayerHP <= 0) return;
         // 초기화/복원이 끝나기 전이나 복원이 실패한 상태로 정상 세이브를 덮어쓰지 않는다.
         if (!dice.CanSaveProgress) return;
@@ -81,6 +84,7 @@ public class GameSaveManager : MonoBehaviour
         if (!dice.IsSaveStateStable) { savePending = true; return; }
         savePending = false;
         SaveData data = new SaveData();
+        data.isDevRun = DevKeyState.IsActive;
         // 항목별로 나눠 담는다(담는 순서는 예전과 같다).
         WritePlayerAndBuffs(data, dice);
         WriteMapProgress(data, dice);
@@ -285,6 +289,15 @@ public class GameSaveManager : MonoBehaviour
         savePending = false;
         // 튜토리얼 중 패배해도 기존 이어하기 세이브는 지우지 않는다.
         if (TutorialMode.Active) return;
+#if ENABLE_DEV_KEY
+        // 개발자 런이 끝나면(승리·패배) 모드를 풀고 개발자 세이브를 지운 뒤 기존 이어하기 세이브를 복원한다.
+        if (DevKeyState.IsActive)
+        {
+            devRunEnded = true;
+            DevKeyService.EndRun();
+            return;
+        }
+#endif
         PlayerPrefs.DeleteKey("TrickYacht_Save");
     }
 

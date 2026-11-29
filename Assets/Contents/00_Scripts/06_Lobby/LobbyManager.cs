@@ -25,7 +25,12 @@ public class LobbyManager : MonoBehaviour
         // 튜토리얼을 끝내거나 중간에 나와도 다음 판에 남지 않게 로비 진입 때 끈다.
         TutorialMode.End();
 
-        // 세이브 파일이 없으면 이어하기 버튼을 클릭 불가능하게 막음
+        RefreshContinueButton();
+    }
+
+    // 세이브 파일이 없으면 이어하기 버튼을 클릭 불가능하게 막음. 개발자 키 적용·해제 뒤에도 다시 부른다.
+    public void RefreshContinueButton()
+    {
         if (continueButton != null)
         {
             continueButton.interactable = PlayerPrefs.HasKey("TrickYacht_Save");
