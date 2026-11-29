@@ -13,7 +13,7 @@ using UnityEngine;
 //   -simSet "필드=값,..."  : BalanceConfig 값을 이번 실행에서만 바꾼다(에셋은 그대로). 배열은 ; 로 구분. 예) tierHp=1;1.4
 //   -simScale "등급.항목=배율,..." : 몬스터 기본 수치를 등급별로 곱한다(JSON 은 그대로). 예) Boss.hp=0.8,Elite.atk=0.9
 //   -simBiomes N : 기본(BalanceConfig.demoBiomeLimit, 2) 대신 바이옴 N개까지 진행한다. 3 이상이면 바이옴 단계별 생존표를 붙인다.
-public static class BalanceSimulator
+public static partial class BalanceSimulator
 {
     const string BiomeFolder = "Assets/Contents/10_Resources/Data/DiceData/Map";
     const string MapTablePath = "Assets/Contents/10_Resources/Data/Map_Table.json";
