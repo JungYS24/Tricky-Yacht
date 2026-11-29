@@ -23,5 +23,6 @@ public enum SfxId
     Devil_Curse_Flicker,
     Devil_Laugh,
     Devil_Energy_Rise,
-    Devil_Eye_Roll
+    Devil_Eye_Roll,
+    Bomb_Explode
 }

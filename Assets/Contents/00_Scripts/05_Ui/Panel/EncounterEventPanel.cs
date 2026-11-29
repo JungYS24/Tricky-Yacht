@@ -27,6 +27,8 @@ public class EncounterData
     public RuntimeAnimatorController animatorController; // 조우자 전용 애니메이터 컨트롤러
 
     [TextArea(2, 4)] public string[] dialogues; // 3~4줄의 대사 배열
+    [Tooltip("대사 목소리(모음 매칭). 비우면 Resources/NpcVoice/Voice_{type}, 없으면 Voice_Default")]
+    public NpcVoiceProfile voiceProfile;
     public string choiceAText; // 하이리스크 하이리턴 텍스트
     public string choiceBText; // 안전/거절 텍스트
 }
@@ -74,6 +76,7 @@ public class EncounterEventPanel : MonoBehaviour
     const float NextIndicatorBob = 6f;
     const float NextIndicatorPeriod = 0.7f;
     const float NextIndicatorMinAlpha = 0.35f;
+    const float DialogueCharsPerSecond = 34f; // 대사가 한 글자씩 나오는 빠르기(보스 대사창과 같음)
 
     private int dialogueIndex = 0;
     Color choiceATextColor = Color.white;
@@ -81,6 +84,8 @@ public class EncounterEventPanel : MonoBehaviour
     bool encounterTextScaleApplied;
     Vector2 nextIndicatorBasePos;
     bool nextIndicatorBaseSaved;
+    Coroutine typingRoutine;
+    bool hasNextLine;
 
     private void Awake()
     {
@@ -97,6 +102,12 @@ public class EncounterEventPanel : MonoBehaviour
         if (fullScreenBackground != null) fullScreenBackground.SetActive(false);
         if (dialogueRoot != null) dialogueRoot.SetActive(false);
         if (choiceRoot != null) choiceRoot.SetActive(false);
+    }
+
+    void OnDisable()
+    {
+        // 창이 닫히거나 씬이 바뀌면 타이핑과 목소리를 멈춘다.
+        StopTyping();
     }
 
     public void StartEvent(BiomeType currentBiome)
@@ -161,11 +172,12 @@ public class EncounterEventPanel : MonoBehaviour
         string line = GetDialogueLine(dialogueIndex);
         if (!string.IsNullOrEmpty(line))
         {
-            dialogueText.text = line;
-            SetNextIndicator(!string.IsNullOrEmpty(GetDialogueLine(dialogueIndex + 1)));
+            hasNextLine = !string.IsNullOrEmpty(GetDialogueLine(dialogueIndex + 1));
+            StartTyping(line);
             return;
         }
 
+        StopTyping();
         SetNextIndicator(false);
         if (dialogueRoot != null) dialogueRoot.SetActive(false);
         ShowChoices();
@@ -210,8 +222,74 @@ public class EncounterEventPanel : MonoBehaviour
 
     private void OnNextDialogue()
     {
+        // 글자가 나오는 중이면 이 줄을 한 번에 다 보여 주고 목소리를 멈춘다.
+        if (typingRoutine != null)
+        {
+            FinishTyping();
+            return;
+        }
+
         dialogueIndex++;
         UpdateDialogue();
+    }
+
+    // 한 글자씩 보여 주며 글자가 늘 때마다 목소리를 낸다(한 프레임에 여러 글자면 마지막 글자 하나만).
+    void StartTyping(string line)
+    {
+        StopTyping();
+        dialogueText.text = line;
+        dialogueText.maxVisibleCharacters = 0;
+        dialogueText.ForceMeshUpdate();
+        SetNextIndicator(false);
+        DialogueVoicePlayer.Shared.Begin(GetVoiceProfile(currentEncounter));
+        typingRoutine = StartCoroutine(TypeRoutine());
+    }
+
+    // 조우 DB 항목에 넣은 목소리 → 없으면 Resources/NpcVoice/Voice_{조우자 종류} → 그것도 없으면 Voice_Default
+    static NpcVoiceProfile GetVoiceProfile(EncounterData data)
+    {
+        if (data == null) return DialogueVoicePlayer.DefaultProfile;
+        if (data.voiceProfile != null) return data.voiceProfile;
+        return DialogueVoicePlayer.Load("Voice_" + data.type);
+    }
+
+    IEnumerator TypeRoutine()
+    {
+        int total = dialogueText.textInfo.characterCount;
+        float typing = 0f;
+        int shown = 0;
+        while (shown < total)
+        {
+            typing += Time.unscaledDeltaTime;
+            int next = Mathf.Min(total, Mathf.FloorToInt(typing * DialogueCharsPerSecond) + 1);
+            if (next > shown)
+            {
+                dialogueText.maxVisibleCharacters = next;
+                DialogueVoicePlayer.Shared.OnTextRevealed(dialogueText, shown, next);
+                shown = next;
+            }
+            yield return null;
+        }
+
+        typingRoutine = null;
+        SetNextIndicator(hasNextLine);
+    }
+
+    void FinishTyping()
+    {
+        StopTyping();
+        if (dialogueText != null) dialogueText.maxVisibleCharacters = 99999; // TMP 기본값(제한 없음)
+        SetNextIndicator(hasNextLine);
+    }
+
+    void StopTyping()
+    {
+        if (typingRoutine != null)
+        {
+            StopCoroutine(typingRoutine);
+            typingRoutine = null;
+        }
+        DialogueVoicePlayer.StopShared();
     }
 
     private void ShowChoices()

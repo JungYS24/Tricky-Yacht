@@ -44,6 +44,9 @@ public class MerchantShopSkin : ScriptableObject
 
         [Header("밀렵꾼 봉인 칸")]
         public Sprite sealOverlay;                            // 카드와 같은 크기: 어둡게 덮고 쇠사슬 X자 + 금색 자물쇠
+
+        [Header("대사 목소리 (비우면 Voice_Default)")]
+        public NpcVoiceProfile voiceProfile;
     }
 
     [Header("글자 크기 (화면 px)")]
@@ -58,6 +61,13 @@ public class MerchantShopSkin : ScriptableObject
     public float costRowGap = 6f;                             // 리롤 버튼 아래와 리롤 비용 줄 사이
 
     public Look[] looks = new Look[0];
+
+    // 상인 대사창이 쓸 목소리. 스킨 항목이 없거나 비어 있으면 Voice_Default.
+    public NpcVoiceProfile GetVoice(ShopManager.MapMerchant merchant)
+    {
+        Look look = Find(merchant);
+        return DialogueVoicePlayer.Resolve(look != null ? look.voiceProfile : null);
+    }
 
     public Look Find(ShopManager.MapMerchant merchant)
     {

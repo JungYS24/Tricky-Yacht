@@ -45,6 +45,22 @@ public class AudioEvent : ScriptableObject
         source.outputAudioMixerGroup = previousGroup;
     }
 
+    // 전용 AudioSource 로 재생한다. PlayOneShot 은 소스의 pitch 를 바로 되돌려 배율이 먹지 않으므로 볼륨·피치 배율이 필요하면 이쪽을 쓴다.
+    // 최종 볼륨은 1을 넘지 않는다.
+    public bool PlayScaled(AudioSource source, float volumeScale, float pitchScale)
+    {
+        AudioClip clip = PickClip();
+        if (source == null || clip == null)
+            return false;
+
+        ApplyMixer(source);
+        source.clip = clip;
+        source.volume = Mathf.Clamp01(Random.Range(volumeRange.x, volumeRange.y) * volumeScale);
+        source.pitch = Random.Range(pitchRange.x, pitchRange.y) * pitchScale;
+        source.Play();
+        return true;
+    }
+
     private AudioClip PickClip()
     {
         if (clips == null || clips.Length == 0)

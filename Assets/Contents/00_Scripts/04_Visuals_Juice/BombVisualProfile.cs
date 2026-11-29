@@ -56,6 +56,33 @@ public sealed class BombVisualProfile : ScriptableObject
     [Min(0.01f)] public float tickShakeDuration = 0.12f;
     [Range(1f, 1.35f)] public float impactShake = 1.25f; // 마지막 큰 폭발
 
+    [Header("폭발 효과음 (SfxId.Bomb_Explode, 큐 볼륨·피치에 곱한다. 최종 볼륨은 1을 넘지 않음)")]
+    [Min(0f)] public float sfxVolume = 1f;            // 중간 폭탄 기본 볼륨 배율
+    [Min(0.1f)] public float sfxPitch = 1f;           // 첫 폭탄 피치
+    [Min(0f)] public float sfxChainPitchStep = 0.04f; // 연쇄가 이어질수록 폭탄마다 피치가 이만큼 내려간다
+    [Min(0.1f)] public float sfxChainPitchMin = 0.85f;
+    [Min(0f)] public float sfxLastVolume = 1.25f;     // 마지막 폭탄(큰 폭발)
+    [Min(0.1f)] public float sfxLastPitch = 0.9f;
+    [Min(0f)] public float sfxCritVolume = 1.3f;      // 크리티컬(6)
+    [Min(0.1f)] public float sfxCritPitch = 0.85f;
+
+    // index 번째 폭탄의 볼륨·피치 배율. 중간 폭탄은 연쇄할수록 피치가 내려가고, 마지막·크리티컬은 배율을 곱한다(둘 다면 둘 다).
+    public void GetExplodeSfxScale(int index, bool last, bool crit, out float volume, out float pitch)
+    {
+        volume = sfxVolume;
+        pitch = last ? sfxPitch : Mathf.Max(sfxChainPitchMin, sfxPitch - sfxChainPitchStep * Mathf.Max(0, index));
+        if (last)
+        {
+            volume *= sfxLastVolume;
+            pitch *= sfxLastPitch;
+        }
+        if (crit)
+        {
+            volume *= sfxCritVolume;
+            pitch *= sfxCritPitch;
+        }
+    }
+
     static BombVisualProfile cached;
     public static BombVisualProfile Load()
     {
