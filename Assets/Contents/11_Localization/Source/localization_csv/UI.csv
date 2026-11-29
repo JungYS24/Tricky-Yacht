@@ -259,7 +259,7 @@ UI,UI_CHARSELECT_CLOVIS_SUMMARY,하트 주사위로 매 턴 회복하며 버틴�
 UI,UI_CHARSELECT_CLOVIS_DICE1_NAME,하트 주사위,,,,캐릭터 선택 리워크
 UI,UI_CHARSELECT_CLOVIS_DICE1_DESC,결산 때 눈만큼 체력 회복 (회복 배율 적용),,,,캐릭터 선택 리워크
 UI,UI_CHARSELECT_CLOVIS_FIGURE_A_NAME,피안화,,,,캐릭터 선택 리워크
-UI,UI_CHARSELECT_CLOVIS_FIGURE_A_DESC,최대 체력이 영구히 늘 때마다 영구 칩 +1 (누적),,,,캐릭터 선택 리워크
+UI,UI_CHARSELECT_CLOVIS_FIGURE_A_DESC,최대 체력이 영구히 늘 때마다 영구 칩 +3 (누적),,,,캐릭터 선택 리워크
 UI,UI_CHARSELECT_CLOVIS_FIGURE_B_NAME,윤회의 염주,,,,캐릭터 선택 리워크
 UI,UI_CHARSELECT_CLOVIS_FIGURE_B_DESC,받는 체력 회복량 30% 증가,,,,캐릭터 선택 리워크
 UI,UI_CHARSELECT_COBICO_EN_NAME,COBICO CRIMSON,,,,캐릭터 선택 리워크

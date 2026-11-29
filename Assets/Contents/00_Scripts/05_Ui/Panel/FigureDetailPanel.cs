@@ -29,14 +29,14 @@ public class FigureDetailPanel : MonoBehaviour
     public Button dropMonsterPrev;
     public Button dropMonsterNext;
     public GameObject relatedSynergyRoot;
+    [SerializeField] private GameObject sourceDivider;
     public TextMeshProUGUI relatedSynergyLabel;
     public RectTransform relatedSynergyContent;
     public GameObject synergyCardTemplate;
     public Sprite countBadgeSprite;
     [NonSerialized] public Action<SynergyData> synergyClicked;
 
-    // 도감 오른쪽 아이콘 박스. 100px 그림은 3배, 그보다 큰 그림(바나나)은 이 박스 안에 맞춘다.
-    public const float BookFigureIconBox = 300f;
+    public const float BookFigureIconBox = 200f;
     // 128px 몬스터를 2배(256)로 키우면 양피지 아래로 나간다. 페이지에 남는 정수 배는 128이다.
     public const float BookMonsterIconBox = 128f;
 
@@ -236,11 +236,10 @@ public class FigureDetailPanel : MonoBehaviour
         FitSpriteBox(figureImage, BookFigureIconBox);
         PlaceShadow(figureShadow, figureImage);
 
-        bool showExtra = isEncountered;
-        if (dropMonsterRoot != null) dropMonsterRoot.SetActive(showExtra);
-        if (relatedSynergyRoot != null) relatedSynergyRoot.SetActive(showExtra);
-        if (!showExtra)
+        if (!isEncountered)
         {
+            if (dropMonsterRoot != null) dropMonsterRoot.SetActive(false);
+            if (relatedSynergyRoot != null) relatedSynergyRoot.SetActive(false);
             LayoutBookDescription();
             return;
         }
@@ -255,15 +254,23 @@ public class FigureDetailPanel : MonoBehaviour
         dropIndex = 0;
         bool hasDrop = currentDrops.Count > 0;
         if (dropMonsterRoot != null) dropMonsterRoot.SetActive(hasDrop);
+        bool hasSynergies = ShowRelatedSynergies(figure);
         if (relatedSynergyRoot != null)
         {
+            relatedSynergyRoot.SetActive(hasSynergies);
             var rect = (RectTransform)relatedSynergyRoot.transform;
             var position = rect.anchoredPosition;
-            position.x = hasDrop ? 160f : 0f;
+            position.x = hasDrop ? 172f : 0f;
+            rect.anchoredPosition = position;
+        }
+        if (dropMonsterRoot != null)
+        {
+            var rect = (RectTransform)dropMonsterRoot.transform;
+            var position = rect.anchoredPosition;
+            position.x = hasSynergies ? -172f : 0f;
             rect.anchoredPosition = position;
         }
         ShowDrop();
-        ShowRelatedSynergies(figure);
         LayoutBookDescription();
     }
 
@@ -300,9 +307,9 @@ public class FigureDetailPanel : MonoBehaviour
         if (dropMonsterNext != null) dropMonsterNext.gameObject.SetActive(many);
     }
 
-    private void ShowRelatedSynergies(FigureItemSO figure)
+    private bool ShowRelatedSynergies(FigureItemSO figure)
     {
-        if (relatedSynergyContent == null || synergyCardTemplate == null) return;
+        if (relatedSynergyContent == null || synergyCardTemplate == null) return false;
 
         for (int i = relatedSynergyContent.childCount - 1; i >= 0; i--)
         {
@@ -311,8 +318,9 @@ public class FigureDetailPanel : MonoBehaviour
             Destroy(child);
         }
 
-        if (SynergyManager.Instance == null) return;
+        if (SynergyManager.Instance == null) return false;
         var owned = CollectOwnedFigures();
+        var cards = new List<RectTransform>();
         foreach (SynergyData synergy in SynergyManager.Instance.GetAllSynergies())
         {
             if (synergy == null || synergy.RequiredFigures == null || !synergy.RequiredFigures.Contains(figure)) continue;
@@ -325,53 +333,37 @@ public class FigureDetailPanel : MonoBehaviour
             icon.preserveAspect = true;
             int required = synergy.RequiredFigures.Count;
             int have = synergy.RequiredFigures.Count(owned.Contains);
-            card.transform.Find("Badge/Text").GetComponent<TextMeshProUGUI>().text = have + "/" + required;
-            Transform nameLabel = card.transform.Find("Name");
-            if (nameLabel != null) nameLabel.gameObject.SetActive(false);
+            card.transform.Find("Badge/Text").GetComponent<TextMeshProUGUI>().text = have + " / " + required;
+            TextMeshProUGUI nameLabel = card.transform.Find("Name")?.GetComponent<TextMeshProUGUI>();
+            if (nameLabel != null)
+            {
+                nameLabel.gameObject.SetActive(true);
+                nameLabel.text = LocalizationManager.GetItemDisplayName(synergy);
+            }
 
             SynergyData captured = synergy;
             Button button = card.GetComponent<Button>();
             button.onClick.AddListener(() => synergyClicked?.Invoke(captured));
+            cards.Add((RectTransform)card.transform);
         }
 
-        LayoutSynergyCards();
+        if (cards.Count == 0) return false;
+        LayoutSynergyCards(cards);
+        return true;
     }
 
-    // 칸을 제목 아래 가운데로 놓고, 너비를 넘치면 다음 줄로 넘긴다.
-    private void LayoutSynergyCards()
+    private void LayoutSynergyCards(List<RectTransform> cards)
     {
-        if (relatedSynergyContent == null) return;
-        float cell = synergyCardTemplate != null
-            ? ((RectTransform)synergyCardTemplate.transform).sizeDelta.x
-            : 96f;
-        if (cell < 1f) cell = 96f;
-        const float spacing = 12f;
+        const float spacing = 8f;
         float width = relatedSynergyContent.rect.width;
-        if (width < cell) width = relatedSynergyContent.sizeDelta.x;
-        if (width < cell) width = cell;
-        int columns = Mathf.Max(1, Mathf.FloorToInt((width + spacing) / (cell + spacing)));
-
-        var cards = new List<RectTransform>();
-        for (int i = 0; i < relatedSynergyContent.childCount; i++)
-        {
-            RectTransform child = relatedSynergyContent.GetChild(i) as RectTransform;
-            if (child != null && child.gameObject.activeSelf) cards.Add(child);
-        }
-
-        int rows = Mathf.CeilToInt(cards.Count / (float)columns);
+        float rowHeight = Mathf.Clamp((relatedSynergyContent.rect.height - (cards.Count - 1) * spacing) / cards.Count, 45f, 92f);
         for (int index = 0; index < cards.Count; index++)
         {
-            int row = index / columns;
-            int column = index % columns;
-            int rowCount = row == rows - 1 ? cards.Count - row * columns : columns;
-            float rowWidth = rowCount * cell + (rowCount - 1) * spacing;
-            float x = -rowWidth * 0.5f + cell * 0.5f + column * (cell + spacing);
-            float y = -cell * 0.5f - row * (cell + spacing);
             RectTransform card = cards[index];
             card.anchorMin = card.anchorMax = new Vector2(0.5f, 1f);
-            card.pivot = new Vector2(0.5f, 0.5f);
-            card.sizeDelta = new Vector2(cell, cell);
-            card.anchoredPosition = new Vector2(x, y);
+            card.pivot = new Vector2(0.5f, 1f);
+            card.sizeDelta = new Vector2(width, rowHeight);
+            card.anchoredPosition = new Vector2(0f, -index * (rowHeight + spacing));
         }
     }
 
@@ -454,29 +446,19 @@ public class FigureDetailPanel : MonoBehaviour
     {
         if (descText == null || dropMonsterRoot == null) return;
 
-        const float descTop = -52f;
-        const float descWidth = 580f;
+        const float descTop = 32f;
+        const float descWidth = 660f;
         const float baseHeight = 56f;
-        const float locationBase = -128f;
-        const float dividerBase = -152f;
-        const float columnBase = -279f;
-        const float monsterBottomOffset = -9.3f - 128f * 1.5f * 0.5f;
-        const float pageBottom = -414f;
+        const float dividerBase = -54f;
+        const float columnBase = -178f;
 
         descText.textWrappingMode = TextWrappingModes.Normal;
         descText.overflowMode = TextOverflowModes.Overflow;
         descText.enableAutoSizing = false;
 
-        float height = baseHeight;
-        foreach (float size in new float[] { 24f, 22f, 20f })
-        {
-            descText.fontSize = size;
-            descText.ForceMeshUpdate();
-            float preferred = Mathf.Max(baseHeight, descText.preferredHeight);
-            float bottom = columnBase - (preferred - baseHeight) + monsterBottomOffset;
-            height = preferred;
-            if (bottom >= pageBottom) break;
-        }
+        descText.fontSize = 26f;
+        descText.ForceMeshUpdate();
+        float height = Mathf.Max(baseHeight, descText.preferredHeight);
 
         RectTransform descRect = descText.rectTransform;
         if (descRect.pivot != new Vector2(0.5f, 1f)) descRect.pivot = new Vector2(0.5f, 1f);
@@ -486,11 +468,15 @@ public class FigureDetailPanel : MonoBehaviour
         if (element != null) element.preferredHeight = height;
 
         float delta = height - baseHeight;
-        if (locationText != null)
-            locationText.rectTransform.anchoredPosition = new Vector2(locationText.rectTransform.anchoredPosition.x, locationBase - delta);
+        bool hasDrop = dropMonsterRoot.activeSelf;
+        bool hasRelatedSynergy = relatedSynergyRoot != null && relatedSynergyRoot.activeSelf;
+        if (sourceDivider != null) sourceDivider.SetActive(hasDrop && hasRelatedSynergy);
         Transform divider = transform.Find("Divider");
         if (divider is RectTransform dividerRect)
+        {
+            dividerRect.gameObject.SetActive(hasDrop || hasRelatedSynergy);
             dividerRect.anchoredPosition = new Vector2(dividerRect.anchoredPosition.x, dividerBase - delta);
+        }
         var dropRect = (RectTransform)dropMonsterRoot.transform;
         dropRect.anchoredPosition = new Vector2(dropRect.anchoredPosition.x, columnBase - delta);
         if (relatedSynergyRoot != null)

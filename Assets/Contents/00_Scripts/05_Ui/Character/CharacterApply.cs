@@ -65,7 +65,8 @@ public class CharacterApply : MonoBehaviour
             if (data == null || !data.IsUnlocked || selectedIdx == -1)
                 return;
 
-            CharacterStatus.Selected = new(data.CharacterName, data.InitialHP, data.InitialGold, data.DedicateDiceData, data.DedicateFigureDatas[selectedIdx]);
+            CharacterStatus.Selected = new(data.CharacterName, data.InitialHP, data.InitialGold,
+                data.DedicateDiceData, data.DedicateFigureDatas[selectedIdx], data.StartingDeckSlots);
             SceneManager.LoadScene("MainScene_Map");
         }
         else

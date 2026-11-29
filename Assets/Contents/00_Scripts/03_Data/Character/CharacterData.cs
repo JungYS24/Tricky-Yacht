@@ -1,4 +1,6 @@
+using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 [CreateAssetMenu(fileName = "CharacterData", menuName = "Playable/Character")]
 public class CharacterData : ScriptableObject
@@ -16,7 +18,9 @@ public class CharacterData : ScriptableObject
 
     [Header("전용 데이터")]
     [SerializeField] private DiceItemSO dedicateDice;
+    [SerializeField] private DiceItemSO[] startingDeckSlots;
 
+    [FormerlySerializedAs("dedicateFigure")]
     [SerializeField] private FigureItemSO dedicateFigure1;
     [SerializeField] private FigureItemSO dedicateFigure2;
 
@@ -36,6 +40,8 @@ public class CharacterData : ScriptableObject
     public bool IsUnlocked => UnlockConditionManager.IsUnlocked(unlockCondition);
 
     public DiceItemSO DedicateDiceData => dedicateDice;
+
+    public IReadOnlyList<DiceItemSO> StartingDeckSlots => startingDeckSlots;
 
     [System.Obsolete(nameof(DedicateFigureDatas) + "를 사용하십시오.", false)]
     public FigureItemSO DedicateFigureData => dedicateFigure1;

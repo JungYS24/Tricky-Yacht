@@ -12,6 +12,7 @@ public class TicketBookSlot : MonoBehaviour
     public Image ticketIcon;
     public TextMeshProUGUI levelText;
     public TextMeshProUGUI descText;
+    public TextMeshProUGUI rowMultiplierText;
 
     [Header("줄 판 (시너지 목록과 같은 이미지)")]
     public Sprite normalSprite;
@@ -33,10 +34,18 @@ public class TicketBookSlot : MonoBehaviour
 
         levelText.text = level.ToString();
         levelText.color = upgraded ? upgradedColor : normalLevelColor;
+        levelText.gameObject.SetActive(rowMultiplierText == null || upgraded);
 
         string multText = FormatMultiplier(multiplier);
         if (upgraded) multText = Paint(multText, upgradedColor);
-        descText.text = LocalizationManager.GetUi("UI_TICKET_BOOK_DESC", "{0} 달성 시 {1}배", HandName(ticket.targetHand), multText);
+        string handName = HandName(ticket.targetHand);
+        if (rowMultiplierText != null)
+        {
+            descText.text = handName;
+            rowMultiplierText.text = "×" + multText;
+        }
+        else
+            descText.text = LocalizationManager.GetUi("UI_TICKET_BOOK_DESC", "{0} 달성 시 {1}배", handName, multText);
         descText.color = normalDescColor;
 
         if (button != null)
@@ -48,7 +57,10 @@ public class TicketBookSlot : MonoBehaviour
 
     public void SetSelected(bool selected)
     {
-        if (background != null && normalSprite != null)
+        if (background == null) return;
+        if (rowMultiplierText != null)
+            background.color = selected ? new Color(0.60f, 0.69f, 0.46f, 0.31f) : Color.clear;
+        else if (normalSprite != null)
             background.sprite = selected && selectedSprite != null ? selectedSprite : normalSprite;
     }
 

@@ -71,6 +71,7 @@ public class LobbyManager : MonoBehaviour
         // 본게임 화면(MainScene_Map) 위에 오버레이로 조작만 안내한다. 옛 TutorialScene은 더 이상 쓰지 않는다.
         // 캐릭터 선택은 건너뛰고 새 런으로 시작한다. 이어하기 세이브는 지우지 않고, 튜토리얼 중에는 저장도 막는다.
         TutorialMode.Start();
+        CharacterStatus.Selected = null;
         PlayerPrefs.SetInt("LoadGame", 0);
         StopAllCoroutines();
         StartCoroutine(GlitchAndLoad("MainScene_Map"));

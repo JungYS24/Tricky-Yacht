@@ -265,12 +265,13 @@ public class DiceManager : MonoBehaviour
             if (shopManager != null) shopManager.currentGold = BalanceConfig.Current.startGold;
             ui?.UpdateGoldUI(shopManager != null ? shopManager.currentGold : 0);
             if (GoldCounter.Instance != null && shopManager != null) GoldCounter.Instance.SetInstant(shopManager.currentGold);
-            deckManager.InitializeMasterDeck(JourneyDice.FindSource(), StartingCharacterDie);
+            deckManager.InitializeMasterDeck(JourneyDice.FindSource(), StartingCharacterDie, CharacterStatus.Selected?.StartingDeckSlots);
 
             // 첫 시작은 무조건 숲(Forest)으로 고정. 테스트(testStartInVoid)면 공허(비차원)에서 시작한다(튜토리얼 제외).
             BiomeType startBiome = testStartInVoid && !TutorialMode.Active ? BiomeType.Void : BiomeType.Forest;
             currentBiome = biomeList.Find(b => b.biomeType == startBiome);
             if (currentBiome == null) currentBiome = biomeList.Find(b => b.biomeType == BiomeType.Forest);
+            GrantStartingFigure();
             saveStateReady = true;
             MapFlow.BeginNewMapRun();
         }
@@ -931,6 +932,12 @@ public class DiceManager : MonoBehaviour
         ? CharacterStatus.Selected.HP
         : BalanceConfig.Current.playerMaxHP;
 
+    private void GrantStartingFigure()
+    {
+        FigureItemSO figure = CharacterStatus.Selected?.Figure;
+        if (figure != null) InventoryManager.Instance?.AddItem(figure);
+    }
+
     // 몬스터 처치 1초 뒤 ProcessStageClear가 Invoke로 부른다(이름으로 불리므로 이름을 바꾸지 않는다).
     // 조우자는 지도의 조우 칸에서만 나오므로 여기서는 전리품 선택만 띄운다.
     public void ShowClownEvent()
@@ -1100,7 +1107,7 @@ public class DiceManager : MonoBehaviour
         playerStatus.ResetStatus(StartingMaxHP);
 
         //덱 초기화 (상점에서 샀던 특수 주사위들을 모두 버리고 캐릭터 주사위 11개 + 여정 주사위 1개로)
-        deckManager.InitializeMasterDeck(JourneyDice.FindSource(), StartingCharacterDie);
+        deckManager.InitializeMasterDeck(JourneyDice.FindSource(), StartingCharacterDie, CharacterStatus.Selected?.StartingDeckSlots);
 
         //골드 초기화 (ShopManager 참조)
         if (shopManager != null)
@@ -1125,6 +1132,7 @@ public class DiceManager : MonoBehaviour
         //몬스터 초기화
         enemy.ResetMonsterIndex();
         stageProgression.InitFirstBiome(biomeList);
+        GrantStartingFigure();
         // 새 지도로 다시 시작
         MapFlow.BeginNewMapRun();
     }
