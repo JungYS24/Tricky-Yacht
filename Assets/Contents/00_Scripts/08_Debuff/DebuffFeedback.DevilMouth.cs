@@ -178,6 +178,7 @@ public static partial class DebuffFeedback
             // 3) 콱: 닫히며 찌그러진 장으로 바로 넘어가고 흔들린다. 주사위는 이 순간 사라진다.
             Swallow();
             rig.Show(MouthShutFrame);
+            Sfx.Play(SfxId.Boss_Devour, BossSfx.DevourBiteVolume, BossSfx.DevourBitePitch);
             CameraShake.Instance?.ShakeImpact(1.2f);
             yield return WaitReal(DevourBiteHold);
 
@@ -191,6 +192,7 @@ public static partial class DebuffFeedback
                 rig.Show(MouthChewMidFrame);
                 yield return WaitReal(ChewCloseStep);
                 rig.Show(MouthShutFrame);
+                Sfx.Play(SfxId.Boss_Devour, BossSfx.DevourChewVolume, BossSfx.DevourChewPitch);
                 CameraShake.Instance?.ShakePixels(2f, 0.1f);
                 yield return WaitReal(ChewShutHold);
             }
@@ -327,7 +329,12 @@ public static partial class DebuffFeedback
             visual.body.color = new Color(1f, 0.55f, 0.5f, 0f); // 투명에서 붉은 빛을 띠며 나타난다
 
             float appear = land + 0.08f + i * SpitDieStagger;
-            seq.InsertCallback(appear, () => Smoke(slot, SpitSmokeColor, 0f, 1, 40f));
+            float brandVolume = i == 0 ? BossSfx.BrandFirstVolume : BossSfx.BrandNextVolume;
+            seq.InsertCallback(appear, () =>
+            {
+                Smoke(slot, SpitSmokeColor, 0f, 1, 40f);
+                Sfx.Play(SfxId.Boss_CurseBrand, brandVolume, BossSfx.BrandPitch);
+            });
             seq.Insert(appear, visual.body.DOColor(Color.white, SpitDieGrow).SetEase(Ease.OutQuad));
             seq.Insert(appear, visual.scaler.DOScale(emphasis, SpitDieGrow).SetEase(Ease.OutBack));
             InsertDieFly(ctx, visual, appear + SpitDieGrow + SpitDieHold);

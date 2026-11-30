@@ -94,6 +94,7 @@ public static partial class DebuffFeedback
             Image flash = CreateImage("Death Flash", null, Vector2.zero, stage);
             Stretch(flash.rectTransform);
             flash.color = Color.white;
+            Sfx.Play(SfxId.Boss_Shatter, BossSfx.ShatterVolume, BossSfx.ShatterPitch);
             CameraShake.Instance?.ShakeImpact(1.35f);
             BurstDevouredDice(body, stage);
             for (int i = DeathBurstFrom; i <= DeathBurstTo; i++)
