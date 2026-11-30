@@ -260,6 +260,7 @@ public class EncounterEventPanel : MonoBehaviour
         int shown = 0;
         while (shown < total)
         {
+            if (UIManager.IsSettingsOpen) { yield return null; continue; } // 설정창이 열려 있으면 글자 나오기를 멈춘다
             typing += Time.unscaledDeltaTime;
             int next = Mathf.Min(total, Mathf.FloorToInt(typing * DialogueCharsPerSecond) + 1);
             if (next > shown)
