@@ -293,3 +293,17 @@ UI,UI_DICE_TIP_CURSE_DESC,킵한 채 결산하면 최종 배수에 (1 - 눈 x 0.
 UI,UI_DICE_TIP_SPINE_DESC,킵한 채 결산하면 눈 x 2만큼 체력 감소.,"If scored while kept, lose HP equal to pips x 2.",キープしたまま決算すると、目 x 2だけHPが減少。,保留状态下结算时，失去点数 x 2的体力。,주사위 설명창 에셋 없는 가시 주사위 효과
 UI,UI_RESULT_FIGURES,보유 피규어,Figures Owned,所持フィギュア,持有手办,결과 판(게임오버·클리어) 결과 칸
 UI,UI_RESULT_GOLD,남은 골드,Gold Left,残りゴールド,剩余金币,결과 판(게임오버·클리어) 결과 칸
+UI,UI_CREDITS_DEV,개발,Development,開発,开发,엔딩 크레딧·설정 크레딧
+UI,UI_CREDITS_ART,아트,Art,アート,美术,엔딩 크레딧·설정 크레딧
+UI,UI_CREDITS_SOUND,사운드,Sound,サウンド,音频,엔딩 크레딧·설정 크레딧
+UI,UI_CREDITS_ASSETS,사용 에셋 · 도구,Assets & Tools,使用アセット・ツール,使用的素材与工具,엔딩 크레딧·설정 크레딧
+UI,UI_CREDITS_AI,제작에 사용한 AI 도구,AI Tools Used in Production,制作に使用したAIツール,制作中使用的AI工具,엔딩 크레딧·설정 크레딧
+UI,UI_CREDITS_REFERENCE,참조 · 영감,References & Inspiration,参考・インスピレーション,参考与灵感,엔딩 크레딧·설정 크레딧
+UI,UI_CREDITS_SPECIAL_THANKS,Special Thanks,Special Thanks,Special Thanks,Special Thanks,엔딩 크레딧·설정 크레딧
+UI,UI_CREDITS_EVERYONE,플레이해 주신 모든 분들,Everyone who played,プレイしてくださった皆さま,所有玩过本作的玩家,엔딩 크레딧·설정 크레딧
+UI,UI_CREDITS_THANK_YOU,플레이해 주셔서 감사합니다!,Thank you for playing!,プレイしていただきありがとうございました！,感谢您的游玩！,엔딩 크레딧·설정 크레딧
+UI,UI_CREDITS_SKIP,건너뛰기,Skip,スキップ,跳过,엔딩 크레딧·설정 크레딧
+UI,UI_CREDITS_NOTE_GEMINI,일러스트·아이콘 초안,Illustration & icon drafts,イラスト・アイコンの下書き,插画与图标草稿,엔딩 크레딧·설정 크레딧
+UI,UI_CREDITS_NOTE_RETRO,픽셀 애니메이션 초안,Pixel animation drafts,ドット絵アニメーションの下書き,像素动画草稿,엔딩 크레딧·설정 크레딧
+UI,UI_CREDITS_NOTE_ELEVEN,효과음·NPC 목소리,Sound effects & NPC voices,効果音・NPCボイス,音效与NPC语音,엔딩 크레딧·설정 크레딧
+UI,UI_CREDITS_NOTE_CLAUDE,작업 보조,Development assistance,作業補助,开发辅助,엔딩 크레딧·설정 크레딧
