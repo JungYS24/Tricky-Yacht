@@ -310,6 +310,8 @@ public static partial class DebuffFeedback
             tapped = false;
             while (true)
             {
+                // 설정창이 열려 있는 동안은 대사를 멈춘다(설정창을 누른 클릭으로 대사가 넘어가지 않게 tapped도 버린다).
+                if (UIManager.IsSettingsOpen) { tapped = false; yield return null; continue; }
                 float dt = Time.unscaledDeltaTime;
                 glare += dt;
                 int step = Mathf.FloorToInt(glare / AwakenGlareFrameTime) % Mathf.Max(1, glareSpan * 2);
@@ -563,6 +565,8 @@ public static partial class DebuffFeedback
                 tapped = false;
                 while (true)
                 {
+                    // 설정창이 열려 있는 동안은 대사를 멈춘다(설정창을 누른 클릭으로 대사가 넘어가지 않게 tapped도 버린다).
+                    if (UIManager.IsSettingsOpen) { tapped = false; yield return null; continue; }
                     float dt = Time.unscaledDeltaTime;
                     if (line.maxVisibleCharacters < total)
                     {

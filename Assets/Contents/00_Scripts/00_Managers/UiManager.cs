@@ -132,6 +132,7 @@ public class UIManager : MonoBehaviour
 
     public void OpenSettings()
     {
+        if (EndingCreditsRoll.IsPlaying) return; // 엔딩 연출 중에는 일시정지 창을 열지 않는다
         if (settingsPanel != null)
         {
             settingsPanel.transform.SetAsLastSibling();

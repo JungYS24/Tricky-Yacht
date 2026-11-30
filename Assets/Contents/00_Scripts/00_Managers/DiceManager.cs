@@ -766,6 +766,16 @@ public class DiceManager : MonoBehaviour
         // 사망은 이미 확정했지만 마지막 타격의 섬광/화염/다크가 끝날 때까지 유지합니다.
         yield return defeatedEnemy.WaitForHitPresentation();
         if (defeatedEnemy == null || enemy != defeatedEnemy || !defeatedEnemy.BeginDeathPresentation()) yield break;
+
+        // 공허 바이옴 보스(최종 보스) 처치: 보상 창·클리어 효과음 없이 처치 연출에서 바로 엔딩으로 이어진다.
+        bool finalVictory = IsFinalVictory;
+        if (finalVictory)
+        {
+            isStageClearing = true; // 연출 동안 다른 클리어 처리·입력을 막는다
+            // 처치 시트의 조각이 흩어지기 시작할 때부터 음악을 줄인다(포획 연출이면 포획이 끝난 뒤 줄인다).
+            if (!showCapture) StartCoroutine(FadeBgmForFinalVictory(defeatedEnemy));
+        }
+
         if (showCapture)
         {
             yield return peppermintCaptureEffect.PlayCapture(
@@ -780,7 +790,62 @@ public class DiceManager : MonoBehaviour
             yield return defeatedEnemy.PlayNormalDeathPresentation();
         }
 
+        if (finalVictory)
+        {
+            if (showCapture) BGMManager.Instance?.FadeOut(FinalBgmFadeOut);
+            yield return PlayFinalVictoryRoutine();
+            yield break;
+        }
+
         ProcessStageClear(false);
+    }
+
+    // ===== 최종 보스 처치 → 엔딩 크레딧 → 결과 판 =====
+
+    const float FinalBgmFadeOut = 1.5f;
+    const float FinalFadeToBlack = 1.2f;
+    const float FinalBlackHold = 0.6f;
+    const float FinalEndingBgmFadeIn = 2f;
+    const float FinalFadeFromBlack = 0.8f;
+
+    // 공허 바이옴에서 몬스터를 쓰러뜨리면 게임 클리어다(ProcessStageClear의 공허 분기와 같은 조건).
+    bool IsFinalVictory => currentBiome != null && currentBiome.biomeType == BiomeType.Void;
+
+    // 타락한 악마주사위 처치 시트가 있으면 조각이 흩어지기 시작하는 시각에, 없으면 바로 음악을 줄인다.
+    private IEnumerator FadeBgmForFinalVictory(Enemy boss)
+    {
+        bool sheet = boss != null && boss.CurrentBossAbility == BossAbilityType.DevilDice && boss.DevilAwakened && DebuffFeedback.HasDevilDeathFrames(boss);
+        if (sheet)
+        {
+            float wait = DebuffFeedback.DevilDeathScatterStart;
+            while (wait > 0f) { wait -= Time.unscaledDeltaTime; yield return null; }
+        }
+        BGMManager.Instance?.FadeOut(FinalBgmFadeOut);
+    }
+
+    // 처치 연출이 끝나는 순간 끊지 않고 화면을 검게 덮은 뒤 엔딩 크레딧을 올리고, 마지막에 결과 판(GAME CLEAR)을 보여 준다.
+    // 해금·세이브 삭제는 화면이 검게 덮인 직후에 해서, 크레딧 도중 게임을 꺼도 클리어가 기록된다.
+    private IEnumerator PlayFinalVictoryRoutine()
+    {
+        isStageClearing = true;
+        EndingCreditsRoll roll = EndingCreditsRoll.Create(); // 만들자마자 입력을 막는다
+        yield return roll.FadeToBlack(FinalFadeToBlack);
+
+        // 검은 화면 아래에서 전투 정리(ProcessStageClear의 공허 분기 전 처리와 같다. 사라지는 연출·효과음만 뺀다)
+        ClearCombatAftermath(showVanish: false);
+        UnlockConditionManager.Unlock(UnlockFlag.BeatVoidBiom);
+        GameSaveManager.Instance?.DeleteSave();
+
+        yield return roll.Wait(FinalBlackHold);
+        CreditsData data = CreditsData.Load();
+        if (data != null && data.endingBgm != null) BGMManager.Instance?.PlayWithFadeIn(data.endingBgm, FinalEndingBgmFadeIn);
+
+        yield return roll.PlayRoll(data);
+
+        // 결과 판을 검은 화면 아래에 띄운 뒤 걷어 낸다(결과 판 코드는 그대로).
+        ShowGameClear();
+        yield return roll.FadeFromBlack(FinalFadeFromBlack);
+        roll.Close();
     }
 
     // 악마주사위 각성: 이번 턴 결산(폭탄 연쇄 등)과 굴림이 모두 끝난 뒤 타락한 모습으로 되살아나 2페이즈 체력을 채우고,
@@ -855,33 +920,10 @@ public class DiceManager : MonoBehaviour
         if (isStageClearing) return; //이미 클리어 처리 중이면 중복 실행 방지
         isStageClearing = true;
         StartCoroutine(PlayStageClearSfxDelayed());
-        // 타락한 악마주사위(2페이즈)의 붉은 배경을 걷는다(테스트로 첫 전투에서 잡고 지도로 돌아가는 경우 포함).
-        DebuffFeedback.SetDevilBackground(false);
-
-        // 이번 전투 한정 디버프(도둑·족쇄)를 제거하고, 왼쪽 위 디버프 표시에서 연기처럼 사라지는 모습을 보여 준다.
-        var vanishing = new List<DiceData1>();
-        foreach (var die in deckManager.masterDeck)
-            if (die != null && (die.IsTemporaryDebuff || Debuffs.IsFightOnly(die))) vanishing.Add(die);
-        RemoveCombatDebuffs(temporaryOnly: true);
-        Debuffs.RemoveFightOnlyDebuffs();
-        currentCombatDebuffs.Clear();
-        DevilDiceBoss.ClearCurses(deckManager.masterDeck);
-        if (vanishing.Count > 0)
-        {
-            GameObject deckButton = Hud.Find("Deck_BTN");
-            DebuffFeedback.PlayTemporaryVanish(deckButton != null ? deckButton.transform : null, vanishing);
-        }
-        DebuffTrackerHud.Instance?.Refresh();
-
-        // 숙원의 방랑자: 체력 1로 버틴 전투에서 이겼으므로 전투 전 체력으로 되돌린다.
-        if (wandererRestoreHP > 0)
-        {
-            currentPlayerHP = Mathf.Min(wandererRestoreHP, playerMaxHP);
-            wandererRestoreHP = 0;
-            UpdateMainUI("");
-        }
+        ClearCombatAftermath(showVanish: true);
 
         // 공허 바이옴에서 보스를 잡았다면 최종 게임 클리어 처리
+        // (처치 연출에서 넘어오는 경우는 PlayFinalVictoryRoutine이 엔딩 크레딧과 함께 처리한다)
         if (currentBiome != null && currentBiome.biomeType == BiomeType.Void)
         {
             UnlockConditionManager.Unlock(UnlockFlag.BeatVoidBiom);
@@ -898,6 +940,37 @@ public class DiceManager : MonoBehaviour
         StageClearRewards.Give(this, pendingPeppermintSuccess);
 
         Invoke(nameof(ShowClownEvent), 1.0f);
+    }
+
+    // 전투에서 이긴 뒤 공통 정리: 붉은 배경, 이번 전투 한정 디버프, 숙원의 방랑자 체력.
+    // showVanish가 false면(엔딩으로 넘어갈 때) 디버프가 사라지는 연출만 생략한다.
+    private void ClearCombatAftermath(bool showVanish)
+    {
+        // 타락한 악마주사위(2페이즈)의 붉은 배경을 걷는다(테스트로 첫 전투에서 잡고 지도로 돌아가는 경우 포함).
+        DebuffFeedback.SetDevilBackground(false);
+
+        // 이번 전투 한정 디버프(도둑·족쇄)를 제거하고, 왼쪽 위 디버프 표시에서 연기처럼 사라지는 모습을 보여 준다.
+        var vanishing = new List<DiceData1>();
+        foreach (var die in deckManager.masterDeck)
+            if (die != null && (die.IsTemporaryDebuff || Debuffs.IsFightOnly(die))) vanishing.Add(die);
+        RemoveCombatDebuffs(temporaryOnly: true);
+        Debuffs.RemoveFightOnlyDebuffs();
+        currentCombatDebuffs.Clear();
+        DevilDiceBoss.ClearCurses(deckManager.masterDeck);
+        if (showVanish && vanishing.Count > 0)
+        {
+            GameObject deckButton = Hud.Find("Deck_BTN");
+            DebuffFeedback.PlayTemporaryVanish(deckButton != null ? deckButton.transform : null, vanishing);
+        }
+        DebuffTrackerHud.Instance?.Refresh();
+
+        // 숙원의 방랑자: 체력 1로 버틴 전투에서 이겼으므로 전투 전 체력으로 되돌린다.
+        if (wandererRestoreHP > 0)
+        {
+            currentPlayerHP = Mathf.Min(wandererRestoreHP, playerMaxHP);
+            wandererRestoreHP = 0;
+            UpdateMainUI("");
+        }
     }
 
     // 몇 번째 바이옴인지(0부터).
