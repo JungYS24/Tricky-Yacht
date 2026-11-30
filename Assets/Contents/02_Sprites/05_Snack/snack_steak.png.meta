@@ -142,10 +142,10 @@ TextureImporter:
       name: snack_steak_0
       rect:
         serializedVersion: 2
-        x: 14
-        y: 26
-        width: 228
-        height: 206
+        x: 18
+        y: 40
+        width: 218
+        height: 176
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
