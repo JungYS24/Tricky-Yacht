@@ -63,6 +63,7 @@ public class FigureDetailPanel : MonoBehaviour
     private readonly List<MonsterDrop> currentDrops = new List<MonsterDrop>();
     private int dropIndex;
     private static Dictionary<FigureItemSO, List<MonsterDrop>> dropsByFigure;
+    private FigurePopupSkin popupSkin; // 게임 중 팝업의 새 모양(FigurePopupSkin)
 
     private void Awake()
     {
@@ -182,7 +183,17 @@ public class FigureDetailPanel : MonoBehaviour
             ApplyCustomTextColors(isEncountered);
 
         RefreshBookSections(currentFigure, isEncountered);
-        FitPopupStage(figureImage, figureStage, figureStageShadow, PopupFigureIconBox);
+
+        // 게임 중 팝업(그림 무대가 있는 쪽)에만 새 모양을 입힌다. 도감 인스턴스에는 무대가 없다.
+        if (figureStage != null && popupSkin == null)
+        {
+            popupSkin = GetComponent<FigurePopupSkin>();
+            if (popupSkin == null) popupSkin = gameObject.AddComponent<FigurePopupSkin>();
+            popupSkin.EnsureBuilt();
+        }
+        bool skinned = popupSkin != null && popupSkin.enabled;
+        FitPopupStage(figureImage, figureStage, figureStageShadow, skinned ? FigurePopupSkin.IconBox : PopupFigureIconBox);
+        if (skinned) popupSkin.Refresh(currentIndex, currentOwnedFigures.Count);
 
         // 첫 번째거나 마지막 피규어면 화살표 비활성화 (버튼이 있을 때만 실행)
         if (leftButton != null)

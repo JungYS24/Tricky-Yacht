@@ -291,3 +291,5 @@ UI,UI_DICE_TIP_DEVIL_CURSE,악마의 저주,Devil Dice Curse,悪魔のサイコ�
 UI,UI_DICE_TIP_DEVIL_CURSE_DESC,킵한 채 결산하면 최종 배수에 (1 - 눈 x 0.05)를 곱합니다.,"If scored while kept, multiplies the final multiplier by (1 - pips x 0.05).",キープしたまま決算すると、最終倍率に(1 - 目 x 0.05)を掛けます。,保留状态下结算时，最终倍率乘以(1 - 点数 x 0.05)。,주사위 설명창 악마주사위 저주 효과
 UI,UI_DICE_TIP_CURSE_DESC,킵한 채 결산하면 최종 배수에 (1 - 눈 x 0.05)를 곱합니다.,"If scored while kept, multiplies the final multiplier by (1 - pips x 0.05).",キープしたまま決算すると、最終倍率に(1 - 目 x 0.05)を掛けます。,保留状态下结算时，最终倍率乘以(1 - 点数 x 0.05)。,주사위 설명창 에셋 없는 저주 주사위 효과
 UI,UI_DICE_TIP_SPINE_DESC,킵한 채 결산하면 눈 x 2만큼 체력 감소.,"If scored while kept, lose HP equal to pips x 2.",キープしたまま決算すると、目 x 2だけHPが減少。,保留状态下结算时，失去点数 x 2的体力。,주사위 설명창 에셋 없는 가시 주사위 효과
+UI,UI_RESULT_FIGURES,보유 피규어,Figures Owned,所持フィギュア,持有手办,결과 판(게임오버·클리어) 결과 칸
+UI,UI_RESULT_GOLD,남은 골드,Gold Left,残りゴールド,剩余金币,결과 판(게임오버·클리어) 결과 칸

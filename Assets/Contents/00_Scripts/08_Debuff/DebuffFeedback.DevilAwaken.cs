@@ -519,6 +519,7 @@ public static partial class DebuffFeedback
     // ---------- 보스방 등장 대사 ----------
 
     const float BossIntroLead = 0.5f;          // 전투 화면에 보스가 선 뒤 대사창이 뜨기까지
+    const float BossIntroDimOut = 0.35f;       // 대사가 끝난 뒤 어둠이 걷히는 시간
 
     // 보스방에 들어와 전투 화면에 보스가 선 뒤, 각성 대사와 같은 전투 화면 아래 대사창에 등장 대사를 한 줄씩 보여 준다.
     // 한 글자씩 나오고 누르면 그 줄이 바로 다 나온다. 다 나온 줄은 누르면(또는 줄 길이만큼 기다리면) 다음 줄로 넘어간다.
@@ -539,9 +540,13 @@ public static partial class DebuffFeedback
         var entry = new EventTrigger.Entry { eventID = EventTriggerType.PointerDown };
         entry.callback.AddListener(_ => tapped = true);
         trigger.triggers.Add(entry);
+        AwakenDim dim = null;
         try
         {
             yield return WaitReal(BossIntroLead);
+            // 대사 동안 보스만 원래 밝기로 두고 나머지(배경·판·UI)는 어둡게 한다(각성 연출과 같은 방식).
+            DiceManager dm = DiceManager.Instance;
+            dim = BeginAwakenDim(dm != null ? dm.enemy : null);
             TextMeshProUGUI line = CreateAwakenDialogue(stage);
             for (int i = 0; i < count; i++)
             {
@@ -576,60 +581,25 @@ public static partial class DebuffFeedback
                     yield return null;
                 }
             }
+            // 대사창을 내리고 어둠을 서서히 걷는다
+            line.transform.parent.gameObject.SetActive(false);
+            DialogueVoicePlayer.StopShared();
+            yield return FadeAwakenDimOut(dim, BossIntroDimOut);
+            dim = null;
         }
         finally
         {
             DialogueVoicePlayer.StopShared();
+            EndAwakenDim(dim); // 중간에 끊겨도 밝기와 UI 투명도를 되돌린다
             if (stage != null) UnityEngine.Object.Destroy(stage.gameObject);
         }
     }
 
-    // 전투 화면 아래 대사창: 조우자 대화창과 같은 스킨·글꼴·글자색. 돌려주는 글자는 대사창(부모) 안에 있다.
+    // 전투 화면 아래 대사창(등장 대사·각성 대사): 악마 주사위 전용 대사창(DebuffFeedback.BossDialogue.cs).
+    // 돌려주는 글자의 부모를 끄면 대사창 전체가 꺼진다.
     static TextMeshProUGUI CreateAwakenDialogue(RectTransform parent)
     {
-        DiceManager dm = DiceManager.Instance;
-        EncounterEventPanel panel = dm != null ? dm.encounterEventPanel : null;
-        TextMeshProUGUI reference = panel != null ? panel.dialogueText : null;
-
-        Image box = CreateImage("Awaken Dialogue", panel != null ? panel.dialogPanelSprite : null, Vector2.zero, parent);
-        box.preserveAspect = false;
-        RectTransform rect = box.rectTransform;
-        rect.anchorMin = new Vector2(0f, 0f);
-        rect.anchorMax = new Vector2(1f, 0f);
-        rect.pivot = new Vector2(0.5f, 0f);
-        rect.anchoredPosition = new Vector2(0f, 24f);
-        rect.sizeDelta = new Vector2(-48f, 180f);
-        if (box.sprite != null)
-        {
-            box.type = Image.Type.Sliced;
-            box.fillCenter = true;
-            box.pixelsPerUnitMultiplier = Mathf.Max(0.01f, panel.dialogBorderScale);
-        }
-        else box.color = new Color(0.07f, 0.1f, 0.17f, 0.94f);
-
-        var go = new GameObject("Awaken Line", typeof(RectTransform), typeof(TextMeshProUGUI));
-        var textRect = (RectTransform)go.transform;
-        textRect.SetParent(rect, false);
-        Stretch(textRect);
-        var label = go.GetComponent<TextMeshProUGUI>();
-        if (reference != null)
-        {
-            label.font = reference.font;
-            label.color = reference.color;
-            label.fontSize = Mathf.Min(reference.fontSize, 50f * Mathf.Max(0.1f, panel.encounterTextScale));
-        }
-        else
-        {
-            TMP_FontAsset font = NumberFont();
-            if (font != null) label.font = font;
-            label.color = new Color(0.965f, 0.918f, 0.816f);
-            label.fontSize = 42f;
-        }
-        label.margin = new Vector4(32f, 24f, 32f, 24f);
-        label.alignment = TextAlignmentOptions.TopLeft;
-        label.textWrappingMode = TextWrappingModes.Normal;
-        label.raycastTarget = false;
-        return label;
+        return CreateBossDialogue(parent);
     }
 
     // 'PHASE 2 · 타락한 악마주사위' 제목: 커졌다가 자리 잡고, 잠깐 머문 뒤 흐려진다.
@@ -716,20 +686,39 @@ public static partial class DebuffFeedback
             dim.added.Add(add);
         }
 
-        dim.tween = DOTween.To(() => 0f, k =>
-        {
-            float shade = 1f - AwakenDimDarken * k;
-            for (int i = 0; i < dim.sprites.Count; i++)
-            {
-                SpriteRenderer sprite = dim.sprites[i];
-                if (sprite == null) continue;
-                Color c = dim.colors[i];
-                sprite.color = new Color(c.r * shade, c.g * shade, c.b * shade, c.a);
-            }
-            for (int i = 0; i < dim.groups.Count; i++)
-                if (dim.groups[i] != null) dim.groups[i].alpha = dim.alphas[i] * Mathf.Lerp(1f, AwakenDimUiAlpha, k);
-        }, 1f, AwakenDimIn).SetEase(Ease.OutQuad).SetUpdate(true);
+        dim.tween = DOTween.To(() => 0f, k => ApplyAwakenDim(dim, k), 1f, AwakenDimIn).SetEase(Ease.OutQuad).SetUpdate(true);
         return dim;
+    }
+
+    // k = 0(원래 밝기) ~ 1(가장 어두움)
+    static void ApplyAwakenDim(AwakenDim dim, float k)
+    {
+        float shade = 1f - AwakenDimDarken * k;
+        for (int i = 0; i < dim.sprites.Count; i++)
+        {
+            SpriteRenderer sprite = dim.sprites[i];
+            if (sprite == null) continue;
+            Color c = dim.colors[i];
+            sprite.color = new Color(c.r * shade, c.g * shade, c.b * shade, c.a);
+        }
+        for (int i = 0; i < dim.groups.Count; i++)
+            if (dim.groups[i] != null) dim.groups[i].alpha = dim.alphas[i] * Mathf.Lerp(1f, AwakenDimUiAlpha, k);
+    }
+
+    // 어둠을 서서히 걷고 정리한다(보스 등장 대사가 끝날 때).
+    static IEnumerator FadeAwakenDimOut(AwakenDim dim, float seconds)
+    {
+        if (dim == null) yield break;
+        dim.tween?.Kill();
+        dim.tween = null;
+        float t = 0f;
+        while (t < seconds)
+        {
+            t += Time.unscaledDeltaTime;
+            ApplyAwakenDim(dim, 1f - Mathf.Clamp01(t / seconds));
+            yield return null;
+        }
+        EndAwakenDim(dim);
     }
 
     // 어둠을 바로 걷는다: 월드 그림 색과 UI 투명도를 원래대로 돌린다(붙였던 CanvasGroup은 뗀다). 여러 번 불러도 된다.

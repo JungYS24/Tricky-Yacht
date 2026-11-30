@@ -460,7 +460,7 @@ public class DiceManager : MonoBehaviour
     private IEnumerator PlayBossIntro(List<DiceData1> incoming)
     {
         bool handedOff = false;
-        if (enemy != null) enemy.HoldDevilIntroPose(true); // 대사 동안 보스는 기본 자세로 멈춰 있는다
+        // 대사 동안 보스는 멈추지 않고 기본(idle) 애니메이션을 계속한다. 화면은 대사 코드가 어둡게 한다.
         try
         {
             yield return DebuffFeedback.PlayBossIntroDialogue(DevilDiceBoss.IntroKeyPrefix, DevilDiceBoss.IntroFallback);
@@ -468,7 +468,6 @@ public class DiceManager : MonoBehaviour
         }
         finally
         {
-            if (enemy != null) enemy.HoldDevilIntroPose(false);
             // 대사 도중 끊겨도 넣을 주사위를 잃지 않고 전투 시작 잠금을 푼다.
             if (!handedOff)
             {
@@ -793,7 +792,7 @@ public class DiceManager : MonoBehaviour
         yield return boss.WaitForHitPresentation();
         if (boss == null || enemy != boss || currentPlayerHP <= 0) yield break;
 
-        int phase2Hp = Mathf.Max(1, Mathf.RoundToInt(boss.MaxHP * BalanceConfig.Current.devilPhase2HpMultiplier));
+        int phase2Hp = Enemy.DevilPhase2Hp(boss.MaxHP); // 1페이즈 체력 × 배수(개발자 키 모드면 프리셋 값)
         // 변신음(Devil_Energy_Rise)은 컷신이 껍질이 터질 때 낸다.
         // 체력 바는 각성 순간 비워 둔 채로 두고, 컷신이 보스가 자리 잡은 뒤 천천히 채운다(DebuffFeedback.PlayDevilAwaken).
         yield return DebuffFeedback.PlayDevilAwaken(boss, () => boss.AwakenDevil(phase2Hp, playFx: false, refillBar: false));
@@ -947,20 +946,29 @@ public class DiceManager : MonoBehaviour
 
     internal void ShowGameClear(bool demo = false)
     {
-        if (gameClearPanel != null)
-        {
-            gameClearPanel.SetActive(true);
-        }
+        string message = demo
+            ? LocalizationManager.GetUi(
+                "UI_DEMO_CLEAR",
+                "<color=#00FF00>DEMO CLEAR!</color>\n\n축하합니다!\n체험판의 세 바이옴을 모두 정복했습니다!\n이어지는 모험은 정식 출시에서 만나요!")
+            : LocalizationManager.GetUi(
+                "UI_GAME_CLEAR",
+                "<color=#00FF00>GAME CLEAR!</color>\n\n축하합니다!\n모든 시련을 이겨내고 공허를 정복했습니다!");
 
-        if (gameClearText != null)
+        // 클리어 판은 게임오버 판과 같은 오브젝트다. 새 결과 판 모양을 입힐 수 있으면
+        // 제목(명판 한 줄)·축하 문구·결과를 나눠 채우고, 아니면 예전처럼 명판 글자에 문구를 통째로 넣는다.
+        bool shown = gameOverPanel != null && gameClearPanel == gameOverPanel.gameObject
+            && gameOverPanel.SetupGameClear(currentStage, message);
+        if (!shown)
         {
-            gameClearText.text = demo
-                ? LocalizationManager.GetUi(
-                    "UI_DEMO_CLEAR",
-                    "<color=#00FF00>DEMO CLEAR!</color>\n\n축하합니다!\n체험판의 세 바이옴을 모두 정복했습니다!\n이어지는 모험은 정식 출시에서 만나요!")
-                : LocalizationManager.GetUi(
-                    "UI_GAME_CLEAR",
-                    "<color=#00FF00>GAME CLEAR!</color>\n\n축하합니다!\n모든 시련을 이겨내고 공허를 정복했습니다!");
+            if (gameClearPanel != null)
+            {
+                gameClearPanel.SetActive(true);
+            }
+
+            if (gameClearText != null)
+            {
+                gameClearText.text = message;
+            }
         }
 
         // 게임을 완전히 클리어했으므로 기존 세이브 데이터는 초기화(삭제)

@@ -225,6 +225,12 @@ public class Enemy : MonoBehaviour
         // 테스트(DiceManager.testDevilBossHp): 악마주사위 1페이즈 체력을 고정한다.
         if (dice != null && dice.testDevilBossHp > 0 && CurrentBossAbility == BossAbilityType.DevilDice && !TutorialMode.Active)
             finalMaxHP = dice.testDevilBossHp;
+        // 개발자 키(madhatter) 보스전 입장 모드: 프리셋의 보스 체력으로 1페이즈 체력을 고정한다(2페이즈는 배수대로 따라간다).
+        else if (DevKeyState.IsActive && CurrentBossAbility == BossAbilityType.DevilDice && !TutorialMode.Active)
+        {
+            int devBossHp = DevBossHp();
+            if (devBossHp > 0) finalMaxHP = devBossHp;
+        }
         BalanceConfig cfg = BalanceConfig.Current;
 
         // 여기서 최종적으로 체력을 확정(덮어씌워지는 문제 해결)
@@ -278,7 +284,7 @@ public class Enemy : MonoBehaviour
         // 테스트(DiceManager.testDevilBossPhase2): 악마주사위를 처음부터 2페이즈(타락한 악마주사위)로 시작한다. 각성 컷신은 없다.
         if (dice != null && dice.testDevilBossPhase2 && DevilDiceBoss.ShouldAwaken(this))
         {
-            AwakenDevil(Mathf.Max(1, Mathf.RoundToInt(MaxHP * cfg.devilPhase2HpMultiplier)), playFx: false);
+            AwakenDevil(DevilPhase2Hp(MaxHP), playFx: false);
             DevilDiceBoss.RollPattern(this);
         }
     }
@@ -905,6 +911,34 @@ public class Enemy : MonoBehaviour
         if (devilHeldSpeed < 0f) return;
         if (monsterAnimator != null) monsterAnimator.speed = devilHeldSpeed;
         devilHeldSpeed = -1f;
+    }
+
+    // 개발자 키 프리셋(Resources/DevBossPreset). 한 번 읽어 둔다.
+    static DevBossPreset devBossPreset;
+    static DevBossPreset LoadDevBossPreset()
+    {
+        if (devBossPreset == null) devBossPreset = Resources.Load<DevBossPreset>(DevBossPreset.ResourcePath);
+        return devBossPreset;
+    }
+
+    // 개발자 키 모드의 1페이즈 체력. 프리셋이 없거나 0이면 0(원래 체력을 쓴다).
+    static int DevBossHp()
+    {
+        DevBossPreset preset = LoadDevBossPreset();
+        return preset != null ? preset.bossHP : 0;
+    }
+
+    // 악마주사위 2페이즈 체력: 1페이즈 최대 체력 × BalanceConfig 배수.
+    // 개발자 키(madhatter) 모드면 프리셋의 2페이즈 체력을 쓴다(0이면 배수 그대로).
+    internal static int DevilPhase2Hp(int phase1MaxHp)
+    {
+        int hp = Mathf.Max(1, Mathf.RoundToInt(phase1MaxHp * BalanceConfig.Current.devilPhase2HpMultiplier));
+        if (DevKeyState.IsActive && !TutorialMode.Active)
+        {
+            DevBossPreset preset = LoadDevBossPreset();
+            if (preset != null && preset.bossPhase2HP > 0) hp = preset.bossPhase2HP;
+        }
+        return hp;
     }
 
     bool HasAnimatorParameter(int hash)

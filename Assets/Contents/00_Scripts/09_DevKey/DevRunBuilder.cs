@@ -20,10 +20,12 @@ public static class DevRunBuilder
             savedFakeDiceIndex = -1,
         };
 
-        // 캐릭터: 체력 가득, 프리셋 골드
-        int hp = preset.character != null && preset.character.InitialHP > 0
-            ? preset.character.InitialHP
-            : BalanceConfig.Current.playerMaxHP;
+        // 캐릭터: 체력 가득(프리셋 체력이 있으면 그 값), 프리셋 골드
+        int hp = preset.playerHP > 0
+            ? preset.playerHP
+            : preset.character != null && preset.character.InitialHP > 0
+                ? preset.character.InitialHP
+                : BalanceConfig.Current.playerMaxHP;
         data.playerMaxHP = hp;
         data.currentPlayerHP = hp;
         data.currentGold = preset.gold;
