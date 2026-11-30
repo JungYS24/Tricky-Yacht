@@ -28,7 +28,6 @@ public class MapPanel : MonoBehaviour
     // 여정 주사위 굴림 결과가 적용된 직후(튜토리얼 안내용)
     public static event System.Action<JourneyRollResult> JourneyRolled;
 
-    Sprite dotSprite;
     DiceManager boundDice;
     Coroutine journeyRollRoutine;
     bool journeyRolling;
@@ -43,22 +42,40 @@ public class MapPanel : MonoBehaviour
     const float BottomPad = 52f;
     const float TopPad = 80f;
 
-    // 점선: 선 하나를 이미지 하나로 그리고 점 무늬를 반복(Tiled)해 깐다.
-    const float DotSpacing = 18f;
-    const float DotSize = 8f;
-    static readonly Color DotColor = new Color(0.85f, 0.9f, 0.95f, 0.85f);
+    // 길: 선 하나를 Image(Tiled) 하나로 그리고 MapIconSet의 MapPath_* 무늬를 반복해 깐다.
+    // 두께(px)는 무늬 높이와 같다. 알파는 기본 길 0.55, 도달 불가 길 0.3.
+    const float PathVisitedWidth = 12f;
+    const float PathNextWidth = 14f;
+    const float PathIdleWidth = 10f;
+    const float PathIdleAlpha = 0.55f;
+    const float PathUnreachableAlpha = 0.3f;
+    const float BossNodeSize = 128f;
 
-    // 지금 그려 둔 지도. 같은 지도면 점선과 칸 버튼을 다시 만들지 않고 칸 상태만 바꾼다.
+    // 배경: 흐린 바이옴 위에 덮는 어둡게(#120A06, 알파 0.55). 흐린 배경을 못 만들면 예전처럼 검게 0.85로 가린다.
+    static readonly Color BackdropDimColor = new Color(0x12 / 255f, 0x0A / 255f, 0x06 / 255f, 0.55f);
+    static readonly Color FallbackDimColor = new Color(0f, 0f, 0f, 0.85f);
+
+    // 지금 그려 둔 지도. 같은 지도면 길과 칸 버튼을 다시 만들지 않고 상태만 바꾼다.
     MapData builtMap;
     RectTransform builtLineLayer;
     RectTransform builtNodeLayer;
     readonly Dictionary<int, Vector2> nodePositions = new Dictionary<int, Vector2>();
     readonly Dictionary<int, MapNodeView> nodeViews = new Dictionary<int, MapNodeView>();
+    readonly Dictionary<(int parent, int child), Image> pathImages = new Dictionary<(int parent, int child), Image>();
     readonly HashSet<int> selectableNodes = new HashSet<int>();
+    readonly HashSet<int> reachableNodes = new HashSet<int>();
+    readonly HashSet<int> visitedNodes = new HashSet<int>();
+    readonly Queue<int> reachQueue = new Queue<int>();
+
+    RawImage backdrop;
+    AspectRatioFitter backdropFitter;
+    RenderTexture backdropTexture;
+    Sprite backdropSource;
 
     public void Hide()
     {
         StopJourneyRoll();
+        ReleaseBackdrop();
         gameObject.SetActive(false);
     }
 
@@ -74,7 +91,62 @@ public class MapPanel : MonoBehaviour
             ? (RectTransform)combatUi.finishButton.transform
             : null;
         MapUiHierarchy.EnsureMap(this, combatRoll, bottomAction);
+        RefreshBackdrop(diceManager);
         Rebuild(diceManager);
+    }
+
+    // 지도 패널 맨 뒤(MapDim 뒤)에 흐린 바이옴 배경을 깐다. MapRoot는 HUD보다 뒤에 있으므로 버튼·HUD는 흐려지지 않는다.
+    // 바이옴 그림이 바뀔 때만 다시 만들고, 지도를 닫으면 해제한다.
+    void RefreshBackdrop(DiceManager diceManager)
+    {
+        RectTransform root = transform as RectTransform;
+        if (root == null) return;
+        BiomeDataSO biome = diceManager != null && diceManager.stageProgression != null ? diceManager.stageProgression.currentBiome : null;
+        Sprite source = biome != null ? biome.backgroundImage : null;
+        if (source != backdropSource || backdropTexture == null)
+        {
+            ReleaseBackdrop();
+            backdropTexture = MapBackdropBlur.Create(source);
+            backdropSource = backdropTexture != null ? source : null;
+        }
+
+        if (backdrop == null)
+        {
+            Transform found = root.Find("MapBackdrop");
+            GameObject go = found != null ? found.gameObject : new GameObject("MapBackdrop", typeof(RectTransform), typeof(RawImage), typeof(AspectRatioFitter));
+            if (found == null) go.transform.SetParent(root, false);
+            backdrop = go.GetComponent<RawImage>();
+            backdropFitter = go.GetComponent<AspectRatioFitter>();
+            backdrop.raycastTarget = false;
+            backdrop.color = Color.white;
+        }
+        // 화면을 꽉 채우고 넘치는 쪽은 잘라 낸다(바이옴 그림 비율 유지).
+        MapUiHierarchy.Stretch(backdrop.rectTransform);
+        if (backdropFitter != null)
+        {
+            backdropFitter.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
+            if (backdropSource != null)
+                backdropFitter.aspectRatio = backdropSource.textureRect.width / Mathf.Max(1f, backdropSource.textureRect.height);
+        }
+        backdrop.texture = backdropTexture;
+        backdrop.enabled = backdropTexture != null;
+        backdrop.transform.SetAsFirstSibling();
+
+        // 어둡게: 흐린 배경이 있으면 #120A06·0.55, 없으면 예전처럼 검게 0.85.
+        Transform dim = root.Find("MapDim");
+        Image dimImage = dim != null ? dim.GetComponent<Image>() : null;
+        if (dimImage != null)
+        {
+            dimImage.color = backdrop.enabled ? BackdropDimColor : FallbackDimColor;
+            dim.SetSiblingIndex(backdrop.transform.GetSiblingIndex() + 1);
+        }
+    }
+
+    void ReleaseBackdrop()
+    {
+        if (backdrop != null) backdrop.texture = null;
+        MapBackdropBlur.Release(ref backdropTexture);
+        backdropSource = null;
     }
 
     public void OnJourneyRoll()
@@ -106,7 +178,7 @@ public class MapPanel : MonoBehaviour
         FitLayer(lineLayer, content.sizeDelta);
         FitLayer(nodeLayer, content.sizeDelta);
 
-        // 점선과 칸 버튼은 지도가 바뀔 때만 새로 만든다. 같은 지도면 칸 상태(갈 수 있음·현재·방문)만 바꾼다.
+        // 길과 칸 버튼은 지도가 바뀔 때만 새로 만든다. 같은 지도면 칸·길 상태(갈 수 있음·현재·방문)만 바꾼다.
         if (NeedsBuild(map))
             BuildMap(map);
         RefreshNodes(diceManager, map, table);
@@ -136,10 +208,11 @@ public class MapPanel : MonoBehaviour
         ClearChildren(nodeLayer);
         nodeViews.Clear();
         nodePositions.Clear();
+        pathImages.Clear();
         builtMap = null;
     }
 
-    // 지도 한 장의 칸 위치, 점선, 칸 버튼을 만든다. 칸 위치의 흔들림은 시드로 정해져 매번 같다.
+    // 지도 한 장의 칸 위치, 길, 칸 버튼을 만든다. 칸 위치의 흔들림은 시드로 정해져 매번 같다.
     void BuildMap(MapData map)
     {
         ClearMap();
@@ -163,7 +236,8 @@ public class MapPanel : MonoBehaviour
             {
                 int childId = node.children[c];
                 if (!nodePositions.ContainsKey(childId)) continue;
-                DrawDottedLine(nodePositions[node.id], nodePositions[childId]);
+                Image path = DrawPath(nodePositions[node.id], nodePositions[childId]);
+                if (path != null) pathImages[(node.id, childId)] = path;
             }
         }
 
@@ -185,16 +259,25 @@ public class MapPanel : MonoBehaviour
         rect.anchorMin = new Vector2(0f, 0f);
         rect.anchorMax = new Vector2(0f, 0f);
         rect.pivot = new Vector2(0.5f, 0.5f);
-        rect.sizeDelta = new Vector2(78f, 78f);
+        rect.sizeDelta = new Vector2(MapNodeView.NodeSize, MapNodeView.NodeSize);
         rect.anchoredPosition = position;
         return view;
     }
 
-    // 칸 버튼마다 그림·갈 수 있음·현재 칸·방문 표시를 다시 입힌다. 갈 수 있는 칸은 한 번의 탐색으로 모은다.
+    // 칸 버튼마다 그림·상태(기본·선택 가능·현재·지나옴·도달 불가)를 다시 입히고, 길 상태도 다시 매긴다.
     void RefreshNodes(DiceManager diceManager, MapData map, MapTableData table)
     {
         StageManager stage = diceManager.stageProgression;
         diceManager.MapFlow.CollectSelectableNodes(selectableNodes);
+        int currentId = stage.currentNodeId;
+        visitedNodes.Clear();
+        AddAll(visitedNodes, stage.visitedNodeIds);
+        AddAll(visitedNodes, stage.passedNodeIds);
+        CollectReachable(map, currentId);
+
+        Sprite playerMarker = PlayerMarker();
+        Sprite nextRingSprite = iconSet != null ? iconSet.nextRing : null;
+        Sprite currentRingSprite = iconSet != null ? iconSet.currentRing : null;
         for (int i = 0; i < map.nodes.Count; i++)
         {
             MapNode node = map.nodes[i];
@@ -207,15 +290,120 @@ public class MapPanel : MonoBehaviour
             if (iconSet != null)
                 sprite = iconSet.GetSprite(iconKey, out tint);
             bool selectable = selectableNodes.Contains(node.id);
-            bool current = node.id == stage.currentNodeId;
-            bool visited = ListHas(stage.visitedNodeIds, node.id) || ListHas(stage.passedNodeIds, node.id);
-            view.Bind(diceManager, node.id, sprite, tint, selectable, current, visited);
-            if (current && iconSet != null)
-                view.SetCurrentMarker(iconSet.GetSprite(PlayerMarkerKey, out _));
-            // Bind가 크기를 1로 되돌리므로 보스 칸 크기는 그 뒤에 다시 키운다.
-            if (node.type == MapNodeType.Boss)
-                view.transform.localScale = new Vector3(2.8f, 2.8f, 1f);
+            bool current = node.id == currentId;
+            bool visited = visitedNodes.Contains(node.id);
+            bool unreachable = IsUnreachable(node.id, currentId);
+            // 보스 칸은 128(다른 칸과 도트 밀도가 같은 ×2 그림). 고리도 칸 크기에 비례한다.
+            float size = node.type == MapNodeType.Boss ? BossNodeSize : MapNodeView.NodeSize;
+            view.SetOverlaySprites(nextRingSprite, currentRingSprite);
+            view.Bind(diceManager, node.id, sprite, tint, selectable, current, visited, unreachable, size);
+            if (current)
+                view.SetCurrentMarker(playerMarker);
         }
+        RefreshPaths(map, currentId);
+    }
+
+    // 현재 위치 말: 고른 캐릭터의 말(Icon_Map_Player_{ID}), 없으면 기본 말(Icon_Map_Player).
+    Sprite PlayerMarker()
+    {
+        if (iconSet == null) return null;
+        string id = CharacterStatus.Selected != null ? CharacterStatus.Selected.Id : null;
+        if (!string.IsNullOrEmpty(id))
+        {
+            string key = PlayerMarkerKey + "_" + id;
+            if (iconSet.HasSprite(key)) return iconSet.GetSprite(key, out _);
+        }
+        return iconSet.GetSprite(PlayerMarkerKey, out _);
+    }
+
+    // 현재 칸에서 자식 길을 따라 앞으로 갈 수 있는 칸. 현재 칸이 없으면(출발 전) 모든 칸이 갈 수 있다.
+    void CollectReachable(MapData map, int currentId)
+    {
+        reachableNodes.Clear();
+        reachQueue.Clear();
+        if (currentId < 0) return;
+        reachQueue.Enqueue(currentId);
+        while (reachQueue.Count > 0)
+        {
+            MapNode node = FindNode(map, reachQueue.Dequeue());
+            if (node == null) continue;
+            for (int c = 0; c < node.children.Count; c++)
+            {
+                if (reachableNodes.Add(node.children[c]))
+                    reachQueue.Enqueue(node.children[c]);
+            }
+        }
+    }
+
+    // 도달 불가: 지나온 칸·현재 칸이 아니고, 현재 칸에서 앞으로도 갈 수 없는 칸.
+    bool IsUnreachable(int nodeId, int currentId)
+    {
+        if (currentId < 0 || nodeId == currentId) return false;
+        if (visitedNodes.Contains(nodeId) || selectableNodes.Contains(nodeId)) return false;
+        return !reachableNodes.Contains(nodeId);
+    }
+
+    // 길 상태: 지나온 길 > 갈 수 있는 길 > 도달 불가 길 > 기본 길 순으로 정한다.
+    void RefreshPaths(MapData map, int currentId)
+    {
+        foreach (KeyValuePair<(int parent, int child), Image> pair in pathImages)
+        {
+            Image image = pair.Value;
+            if (image == null) continue;
+            int parent = pair.Key.parent;
+            int child = pair.Key.child;
+            bool parentVisited = visitedNodes.Contains(parent);
+            bool childVisited = visitedNodes.Contains(child) || child == currentId;
+            Sprite sprite;
+            float width;
+            float alpha = 1f;
+            if (parentVisited && childVisited)
+            {
+                sprite = iconSet != null ? iconSet.pathVisited : null;
+                width = PathVisitedWidth;
+            }
+            else if (parent == currentId && selectableNodes.Contains(child))
+            {
+                sprite = iconSet != null ? iconSet.pathNext : null;
+                width = PathNextWidth;
+            }
+            else
+            {
+                sprite = iconSet != null ? iconSet.pathIdle : null;
+                width = PathIdleWidth;
+                alpha = IsUnreachable(parent, currentId) ? PathUnreachableAlpha : PathIdleAlpha;
+            }
+            ApplyPathStyle(image, sprite, width, alpha);
+        }
+    }
+
+    void ApplyPathStyle(Image image, Sprite sprite, float width, float alpha)
+    {
+        RectTransform rect = image.rectTransform;
+        rect.sizeDelta = new Vector2(rect.sizeDelta.x, width);
+        image.sprite = sprite;
+        image.type = Image.Type.Tiled;
+        // 무늬 한 칸이 화면에서 원본 픽셀 크기 그대로 깔리도록 캔버스 기준 PPU에 맞춘다.
+        Canvas canvas = image.canvas;
+        float referencePpu = canvas != null ? canvas.referencePixelsPerUnit : 100f;
+        float spritePpu = sprite != null ? sprite.pixelsPerUnit : 100f;
+        image.pixelsPerUnitMultiplier = referencePpu / Mathf.Max(0.01f, spritePpu);
+        image.color = new Color(1f, 1f, 1f, alpha);
+    }
+
+    static MapNode FindNode(MapData map, int id)
+    {
+        for (int i = 0; i < map.nodes.Count; i++)
+        {
+            if (map.nodes[i].id == id) return map.nodes[i];
+        }
+        return null;
+    }
+
+    static void AddAll(HashSet<int> target, List<int> ids)
+    {
+        if (ids == null) return;
+        for (int i = 0; i < ids.Count; i++) target.Add(ids[i]);
     }
 
     MapNodeView CreateRuntimeNode()
@@ -534,31 +722,22 @@ public class MapPanel : MonoBehaviour
     void OnDisable()
     {
         KillResultPopup();
+        ReleaseBackdrop();
     }
 
-    // 실행 중에 만든 점 무늬 텍스처는 씬이 바뀌어도 자동으로 지워지지 않을 수 있어 직접 지운다.
+    // 흐린 배경 RenderTexture는 씬이 바뀌어도 자동으로 지워지지 않을 수 있어 직접 지운다.
     void OnDestroy()
     {
-        if (dotSprite == null) return;
-        Texture2D texture = dotSprite.texture;
-        Destroy(dotSprite);
-        if (texture != null) Destroy(texture);
-        dotSprite = null;
+        ReleaseBackdrop();
     }
 
-    static bool ListHas(List<int> ids, int id)
-    {
-        return ids != null && ids.Contains(id);
-    }
-
-    // 두 칸 사이 점선. 예전에는 점마다 오브젝트를 만들었지만, 이제 선 하나를 이미지 하나로 두고
-    // 점 하나가 들어간 18px 무늬를 반복해 깐다(Tiled). 점 크기·색은 예전과 같고 간격만 18px로 고정된다.
-    void DrawDottedLine(Vector2 from, Vector2 to)
+    // 두 칸 사이 길. 선 하나를 이미지 하나(Tiled)로 둔다. 무늬·두께·알파는 RefreshPaths가 상태에 맞춰 입힌다.
+    // 길 레이어(Lines)는 노드 레이어(Nodes)보다 앞 형제라 칸 뒤에 그려진다.
+    Image DrawPath(Vector2 from, Vector2 to)
     {
         Vector2 delta = to - from;
         float distance = delta.magnitude;
-        if (distance < 1f) return;
-        if (dotSprite == null) dotSprite = MakeDotTile(lineLayer);
+        if (distance < 1f) return null;
 
         var go = new GameObject("Line", typeof(RectTransform), typeof(Image));
         go.transform.SetParent(lineLayer, false);
@@ -567,41 +746,12 @@ public class MapPanel : MonoBehaviour
         rect.anchorMax = Vector2.zero;
         rect.pivot = new Vector2(0f, 0.5f);
         rect.anchoredPosition = from;
-        rect.sizeDelta = new Vector2(distance, DotSize);
+        rect.sizeDelta = new Vector2(distance, PathIdleWidth);
         rect.localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(delta.y, delta.x) * Mathf.Rad2Deg);
         var image = go.GetComponent<Image>();
-        image.sprite = dotSprite;
         image.type = Image.Type.Tiled;
-        image.color = DotColor;
         image.raycastTarget = false;
-    }
-
-    // 가로 18px × 세로 8px 무늬 한 칸. 가운데에 예전과 같은 지름 8px 점이 하나 있다.
-    // 반복(Repeat)으로 두면 Tiled 이미지가 선 하나를 사각형 하나로 그린다.
-    static Sprite MakeDotTile(Transform layer)
-    {
-        int width = Mathf.RoundToInt(DotSpacing);
-        int height = Mathf.RoundToInt(DotSize);
-        var texture = new Texture2D(width, height, TextureFormat.RGBA32, false);
-        texture.wrapMode = TextureWrapMode.Repeat;
-        var pixels = new Color32[width * height];
-        float centerX = width * 0.5f - 0.5f;
-        float centerY = height * 0.5f - 0.5f;
-        for (int y = 0; y < height; y++)
-        {
-            for (int x = 0; x < width; x++)
-            {
-                float dx = x - centerX;
-                float dy = y - centerY;
-                pixels[y * width + x] = dx * dx + dy * dy <= 10f ? new Color32(255, 255, 255, 255) : new Color32(0, 0, 0, 0);
-            }
-        }
-        texture.SetPixels32(pixels);
-        texture.Apply();
-        // 캔버스 기준 PPU에 맞추면 무늬 한 칸이 화면에서 정확히 18×8로 깔린다.
-        Canvas canvas = layer != null ? layer.GetComponentInParent<Canvas>() : null;
-        float ppu = canvas != null ? canvas.referencePixelsPerUnit : 100f;
-        return Sprite.Create(texture, new Rect(0f, 0f, width, height), new Vector2(0.5f, 0.5f), ppu, 0, SpriteMeshType.FullRect);
+        return image;
     }
 
     static void ClearChildren(Transform parent)
