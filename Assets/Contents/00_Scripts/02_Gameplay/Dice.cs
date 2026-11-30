@@ -44,7 +44,6 @@ public class Dice : MonoBehaviour, IPointerDownHandler
 
     private Tween scoreFeedbackTween;
     private UiHoverIdleJuice hoverJuice;
-    private StampBadge stampBadge;
 
 
     private void Awake()
@@ -55,6 +54,9 @@ public class Dice : MonoBehaviour, IPointerDownHandler
         if (hoverJuice == null)
             hoverJuice = gameObject.AddComponent<UiHoverIdleJuice>();
         RefreshHoverJuice();
+
+        // 펠트 위에 놓인 느낌이 나도록 주사위 아래로 살짝 삐져나오는 그림자
+        GroundShadow.Attach(spriteRenderer, 0.95f, 0.22f, 0.02f, 0.55f, -1, true);
     }
 
     // 면 효과 계산용 면 번호. 기록된 번호가 현재 눈과 어긋나면 눈 값이 같은 첫 면으로 대신한다.
@@ -80,22 +82,16 @@ public class Dice : MonoBehaviour, IPointerDownHandler
         //}
         if (myData.customDiceShell != null)
         {
-            spriteRenderer.sprite = myData.customDiceShell;
+            SetFaceSprite(myData.customDiceShell);
         }
 
-        // 고정 주사위이거나, 이름에 '홀수' 또는 '짝수'가 들어가면 숫자 이미지를 사용하도록 설정
+        // 6면이 같은 고정 주사위만 JustDice 숫자 스프라이트를 쓴다. 홀수·짝수는 전용 테이블을 쓴다.
         bool isFixed = myData.faceValues.All(f => f == myData.faceValues[0]);
-        bool isOddEven = myData.specialEffect == SpecialDieEffect.Odd || myData.specialEffect == SpecialDieEffect.Even;
-
-        useNumberSprite = isFixed || isOddEven;
+        useNumberSprite = isFixed;
 
         currentValue = initialValue;
         currentFaceIndex = faceIndex >= 0 ? faceIndex : myData.FindFaceIndex(initialValue);
         ShowFace(currentFaceIndex);
-
-        // 스탬프가 찍힌 주사위만 표시를 붙인다. 풀에서 다시 쓰는 주사위는 스탬프가 없으면 숨긴다.
-        if (stampBadge == null && myData.stampType != StampType.None) stampBadge = StampBadge.Get(this);
-        if (stampBadge != null) stampBadge.Bind(spriteRenderer, myData.stampType);
 
         // 디버프 주사위는 뒤에 은은한 보랏빛을 깔아 굴릴 때도 알아볼 수 있게 한다.
         DebuffDiceGlow.Sync(this, spriteRenderer);
@@ -113,9 +109,9 @@ public class Dice : MonoBehaviour, IPointerDownHandler
     void ShowFace(int faceIndex)
     {
         if (spriteRenderer == null) return;
-        if (myData != null && myData.customFaceSprites != null && myData.customFaceSprites.Length >= 6 && faceIndex >= 0)
+        if (faceIndex >= 0 && SpecialDiceSprites.TryGetSpecialFaceSprite(myData, faceIndex, out Sprite special) && special != null)
         {
-            spriteRenderer.sprite = myData.customFaceSprites[Mathf.Clamp(faceIndex, 0, myData.customFaceSprites.Length - 1)];
+            SetFaceSprite(special);
             return;
         }
         int value = currentValue;
@@ -133,18 +129,16 @@ public class Dice : MonoBehaviour, IPointerDownHandler
         {
             if (myData != null && myData.customFaceSprites != null && myData.customFaceSprites.Length > 0)
             {
-                spriteRenderer.sprite = myData.customFaceSprites[0];
+                SetFaceSprite(myData.customFaceSprites[0]);
             }
             return;
         }
 
-        // 커스텀 이미지가 있는 경우 (88 주사위 완벽 대응)
-        if (myData != null && myData.customFaceSprites != null && myData.customFaceSprites.Length > 0)
+        // 커스텀 면 또는 홀수·짝수 전용 테이블. null이면 이번 프레임은 건너뛴다.
+        if (SpecialDiceSprites.TryGetSpecialFaceSprite(myData, value - 1, out Sprite special) && special != null)
         {
-            // 커스텀 이미지가 1장뿐이라면 무조건 0번을, 여러 장이라면 눈금에 맞게 안전하게 가져옵니다.
-            int safeIndex = (myData.customFaceSprites.Length == 1) ? 0 : Mathf.Clamp(value - 1, 0, myData.customFaceSprites.Length - 1);
-            spriteRenderer.sprite = myData.customFaceSprites[safeIndex];
-            return; // 여기서 바로 함수를 끝내서 에러를 차단합니다!
+            SetFaceSprite(special);
+            return;
         }
 
         //기존 1~6 일반 숫자/눈금 처리 (안전장치 추가)
@@ -152,14 +146,23 @@ public class Dice : MonoBehaviour, IPointerDownHandler
 
         if (useNumberSprite && fixedNumberSprites != null && fixedNumberSprites.Length >= 6)
         {
-            spriteRenderer.sprite = fixedNumberSprites[safeDefaultIndex];
+            SetFaceSprite(fixedNumberSprites[safeDefaultIndex]);
         }
         else if (diceFaceSprites != null && diceFaceSprites.Length > 0)
         {
             // SetData에서 커스텀 이미지로 덮어씌워졌을 경우를 대비해 배열 길이에 맞게 안전하게 가져옴
             int finalIndex = Mathf.Clamp(value - 1, 0, diceFaceSprites.Length - 1);
-            spriteRenderer.sprite = diceFaceSprites[finalIndex];
+            SetFaceSprite(diceFaceSprites[finalIndex]);
         }
+    }
+
+    // 주사위 그림은 모두 여기서 정한다. 스탬프가 찍혀 있으면 문양을 새긴 그림으로 바꿔 끼운다(캐시라 굴릴 때도 가볍다).
+    // 코팅·킵 색은 renderer.color로 곱하므로 새긴 문양도 코팅 위에 새겨진 것처럼 같이 물든다.
+    private void SetFaceSprite(Sprite sprite)
+    {
+        if (spriteRenderer == null) return;
+        StampType stamp = myData != null ? myData.stampType : StampType.None;
+        spriteRenderer.sprite = StampEngraveCache.Get(sprite, stamp);
     }
 
     private void ApplyDiceColor()
@@ -180,6 +183,13 @@ public class Dice : MonoBehaviour, IPointerDownHandler
 
         finalColor.a = myData.diceColor.a;
 
+        // 악마주사위가 저주를 건 주사위는 보랏빛으로 물든다.
+        if (myData.devilCursed)
+        {
+            finalColor *= new Color(0.75f, 0.4f, 1f, 1f);
+            finalColor.a = myData.diceColor.a;
+        }
+
         if (isKept)
         {
             finalColor *= keptDarkness;
@@ -187,13 +197,44 @@ public class Dice : MonoBehaviour, IPointerDownHandler
         }
 
         spriteRenderer.color = finalColor;
+    }
 
-        // 스탬프는 코팅 색을 받지 않고 킵했을 때 어두워지는 것만 따른다.
-        if (stampBadge != null)
+    // 판 밖 연출(조우 제물 등)에서 덱 주사위를 그릴 때 쓴다. 가장 큰 눈 면을 판 위와 같은 규칙으로 고르고 코팅 색을 돌려준다.
+    // 프리팹의 Dice로 불러도 된다(이 인스턴스의 상태는 건드리지 않음).
+    public Sprite PreviewFace(DiceData1 data, out Color tint)
+    {
+        tint = Color.white;
+        if (data == null) return null;
+
+        int face = 0;
+        int[] faces = data.faceValues;
+        if (faces != null)
+            for (int i = 1; i < faces.Length; i++)
+                if (faces[i] > faces[face]) face = i;
+        int value = faces != null && faces.Length > 0 ? faces[face] : 6;
+
+        Sprite sprite = null;
+        if (SpecialDiceSprites.TryGetSpecialFaceSprite(data, face, out Sprite special) && special != null)
+            sprite = special;
+        else if (value <= 0 && data.customFaceSprites != null && data.customFaceSprites.Length > 0)
+            sprite = data.customFaceSprites[0];
+        else if (SpecialDiceSprites.TryGetSpecialFaceSprite(data, value - 1, out special) && special != null)
+            sprite = special;
+        else
         {
-            float shade = isKept ? keptDarkness : 1f;
-            stampBadge.SetTint(new Color(shade, shade, shade, myData.diceColor.a));
+            bool isFixed = faces != null && faces.Length > 0 && faces.All(f => f == faces[0]);
+            if (isFixed && fixedNumberSprites != null && fixedNumberSprites.Length >= 6)
+                sprite = fixedNumberSprites[Mathf.Clamp(value - 1, 0, 5)];
+            else if (diceFaceSprites != null && diceFaceSprites.Length > 0)
+                sprite = diceFaceSprites[Mathf.Clamp(value - 1, 0, diceFaceSprites.Length - 1)];
         }
+
+        tint = data.type == DiceType.Prism
+            ? Color.HSVToRGB(Mathf.Repeat(Time.time * 0.6f, 1f), 0.55f, coatingBrightness)
+            : data.diceColor * coatingBrightness;
+        if (data.devilCursed) tint *= new Color(0.75f, 0.4f, 1f, 1f);
+        tint.a = 1f;
+        return StampEngraveCache.Get(sprite, data.stampType);
     }
 
     private System.Collections.IEnumerator IdleAnimationRoutine(int[] faces)
@@ -281,7 +322,7 @@ public class Dice : MonoBehaviour, IPointerDownHandler
         }
 
         // 상점이 열려있거나 피규어 상세 패널이 열려있으면 클릭 취소
-        if (ShopManager.IsShopOpen || FigureDetailPanel.IsPanelOpen || DebuffDetailPanel.IsPanelOpen || LootSelectionPanel.IsPanelOpen || DeckUI.IsPanelOpen || TicketDetailPanel.IsPanelOpen || CoatingSelectionPanel.IsPanelOpen || UIManager.IsSettingsOpen)
+        if (ShopManager.IsShopOpen || FigureDetailPanel.IsPanelOpen || DebuffDetailPanel.IsPanelOpen || LootSelectionPanel.IsPanelOpen || DeckUI.IsPanelOpen || CoatingSelectionPanel.IsPanelOpen || UIManager.IsSettingsOpen)
             return;
 
         //상점 선택 패널(상점/다음 스테이지) 또는 바이옴 선택 패널이 열려있을 때 클릭 차단
@@ -289,15 +330,6 @@ public class Dice : MonoBehaviour, IPointerDownHandler
         {
             if (DiceManager.Instance.ui != null && DiceManager.Instance.ui.shopChoicePanel.activeInHierarchy) return;
             if (DiceManager.Instance.biomeSelectionPanel != null && DiceManager.Instance.biomeSelectionPanel.panelRoot.activeInHierarchy) return;
-        }
-
-        //튜토리얼 중 클릭 제한 로직
-        if (TutorialManager.Instance != null && TutorialManager.Instance.isTutorialActive)
-        {
-            if (!TutorialManager.Instance.IsDiceClickable(this))
-            {
-                return; // 허락되지 않은 주사위면 여기서 클릭 취소
-            }
         }
 
         isKept = !isKept;

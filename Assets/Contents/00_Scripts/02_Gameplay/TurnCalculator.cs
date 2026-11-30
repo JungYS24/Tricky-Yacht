@@ -22,11 +22,16 @@ public struct TurnCalcResult
     public int stampDamage;     // 스페이드: 족보에 안 쓰인 주사위의 눈만큼, 배수 없이 최종 피해에 더함
     public int stampGold;       // 다이아: expectedGold와 따로 모아 결산에서 더함
     public int stampShield;     // 하트: 결산 때 얻는 보호막
+
+    public int oddBonusChips;     // 홀수 주사위: 결산 포함 1개당 칩
+    public float evenBonusMult;   // 짝수 주사위: 결산 포함 1개당 배수
+
+    public int bombDamage;        // 폭탄 주사위: 기본 공격 다음에 따로 들어가는 즉시 피해(연쇄 배수·올림까지 적용된 값)
 }
 
 public enum DiceScoreBonusKind
 {
-    IceChips, MercuryChips, PrismMult, IceMult, MarsMult, SpadeChips
+    IceChips, MercuryChips, PrismMult, IceMult, MarsMult, SpadeChips, OddChips, EvenMult
 }
 
 public struct DiceScoreBonus
@@ -34,7 +39,7 @@ public struct DiceScoreBonus
     public Dice source;
     public DiceScoreBonusKind kind;
     public float amount;
-    public bool IsChips => kind == DiceScoreBonusKind.IceChips || kind == DiceScoreBonusKind.MercuryChips || kind == DiceScoreBonusKind.SpadeChips;
+    public bool IsChips => kind == DiceScoreBonusKind.IceChips || kind == DiceScoreBonusKind.MercuryChips || kind == DiceScoreBonusKind.SpadeChips || kind == DiceScoreBonusKind.OddChips;
 
     public DiceScoreBonus(Dice source, DiceScoreBonusKind kind, float amount)
     {
@@ -51,6 +56,7 @@ public struct TurnScoreBonuses
     public float stageMult;
     public float snackMult;
     public float permanentMult;
+    public int permanentChips; // 여우 지갑 등 회차 동안 유지되는 칩수
 }
 
 public struct TurnScoreResult
@@ -70,6 +76,52 @@ public static class TurnCalculator
     public const int DiamondGoldPerPip = 5;
     public const int CloverKeepChancePercent = 30;
 
+    public const int OddChipsPerDie = 5;
+    public const float EvenMultPerDie = 0.2f;
+
+    // 폭탄 주사위 수치. 눈 × 2, 6 이상은 그 주사위만 2배.
+    // 연쇄: 1개 ×1, 2개 ×1.5, 3개 ×2, 4개 ×2.5, 5개 ×3 (2개째부터 1개당 ×0.5, 최대 ×3). 마지막에 소수점 올림.
+    public const int BombDamagePerPip = 2;
+    public const int BombCritFace = 6;
+    public const int BombCritMultiplier = 2;
+    public const int BombChainTenthsPerExtraDie = 5;  // 0.1 단위(정수로 계산해 소수 오차로 올림이 틀어지지 않게)
+    public const int BombChainMaxTenths = 30;         // ×3
+
+    // 폭탄 주사위 원래 피해(눈 × 2, 크리티컬 포함)를 모은 값에 연쇄 배수를 곱하고 올린다.
+    public static int ApplyBombChain(int rawDamage, int bombCount)
+    {
+        if (rawDamage <= 0 || bombCount <= 0) return 0;
+        return (rawDamage * BombChainTenths(bombCount) + 9) / 10;
+    }
+
+    // 마룡의 폭탄 등 폭탄 피해 % 증가. 연쇄 배수까지 적용된 피해에 마지막으로 곱하고 올림한다(정수 계산).
+    public static int ApplyBombDamageMultiplier(int bombDamage, float multiplier)
+    {
+        if (bombDamage <= 0) return 0;
+        int percent = Mathf.Max(0, Mathf.RoundToInt(multiplier * 100f));
+        if (percent == 100) return bombDamage;
+        return (bombDamage * percent + 99) / 100;
+    }
+
+    // 연쇄 배수(0.1 단위). 1개 10, 2개 15 … 5개 30. 계산과 연출 표시가 같은 값을 쓴다.
+    public static int BombChainTenths(int bombCount)
+    {
+        if (bombCount <= 0) return 0;
+        return Mathf.Min(10 + (bombCount - 1) * BombChainTenthsPerExtraDie, BombChainMaxTenths);
+    }
+
+    // 폭탄 주사위 한 개의 원래 피해(눈 × 2, 6 이상은 2배). 폭탄 면이 아니거나 눈이 0이면 0.
+    public static int BombDieDamage(Dice d, out bool crit)
+    {
+        crit = false;
+        if (d == null || d.myData == null || d.currentValue <= 0) return 0;
+        if (d.myData.GetFaceEffect(d.ResolveFaceIndex()) != SpecialDieEffect.Bomb) return 0;
+        int bomb = d.currentValue * BombDamagePerPip;
+        crit = d.currentValue >= BombCritFace;
+        if (crit) bomb *= BombCritMultiplier;
+        return bomb;
+    }
+
     // 하트 면 회복량. 전투 결산과 지도 굴림이 같은 계산을 쓴다.
     public static int CalculateHeartHeal(int pips, float healMultiplier)
     {
@@ -88,10 +140,10 @@ public static class TurnCalculator
 
     public static TurnScoreResult CalculateScore(TurnCalcResult dice, float handMult, TurnScoreBonuses bonuses)
     {
-        // 최종 칩 = 주사위 기본합 + 얼음/위성/스페이드 + 피규어/스테이지 보너스 + 스낵 보너스
-        int chips = dice.baseSum + dice.iceBonusChips + dice.satelliteBonusChips + dice.stampBonusChips + bonuses.stageChips + bonuses.snackChips;
-        // 최종 배수 = 족보 배수 + 피규어/스테이지 배수 + 스낵 배수 + 프리즘/위성 배수
-        float multiplier = handMult + bonuses.stageMult + bonuses.snackMult + dice.prismMultTotal + dice.satelliteBonusMult + dice.iceBonusMult + bonuses.permanentMult;
+        // 최종 칩 = 주사위 기본합 + 얼음/위성/스페이드/홀수 + 피규어/스테이지 보너스 + 스낵 보너스
+        int chips = dice.baseSum + dice.iceBonusChips + dice.satelliteBonusChips + dice.stampBonusChips + dice.oddBonusChips + bonuses.stageChips + bonuses.snackChips + bonuses.permanentChips;
+        // 최종 배수 = 족보 배수 + 피규어/스테이지 배수 + 스낵 배수 + 프리즘/위성/짝수 배수
+        float multiplier = handMult + bonuses.stageMult + bonuses.snackMult + dice.prismMultTotal + dice.satelliteBonusMult + dice.iceBonusMult + dice.evenBonusMult + bonuses.permanentMult;
         multiplier *= dice.curseMultiplier;
         return new TurnScoreResult { chips = chips, multiplier = multiplier, damage = Mathf.FloorToInt(chips * multiplier) };
     }
@@ -179,11 +231,13 @@ public static class TurnCalculator
         float extraIceMult = FigureEffectManager.Instance != null ? FigureEffectManager.Instance.GetIceMultiplierBonus() : 0f;
         List<int> handValues = null;
         HandRank hand = HandRank.HighCard;
+        int bombRawDamage = 0;
+        int bombCount = 0;
 
         foreach (var d in targetDice)
         {
             res.baseSum += d.currentValue;
-            if (d.myData.debuffType == DebuffDiceType.Curse)
+            if (d.myData.debuffType == DebuffDiceType.Curse || d.myData.devilCursed)
                 res.curseMultiplier *= Mathf.Clamp01(1f - d.currentValue * 0.05f);
 
             // 주사위 전체 효과 대신 이번에 나온 면의 효과로 분기한다(면별 효과가 없으면 기존 효과와 같다).
@@ -200,6 +254,22 @@ public static class TurnCalculator
                     break;
                 case SpecialDieEffect.Thorn:
                     res.selfDamage += d.currentValue;
+                    break;
+                case SpecialDieEffect.Bomb:
+                    int bomb = BombDieDamage(d, out _); // 눈이 0이면 0: 터지지 않고 연쇄에도 세지 않는다
+                    if (bomb <= 0) break;
+                    bombRawDamage += bomb;
+                    bombCount++;
+                    break;
+                case SpecialDieEffect.Odd:
+                    if (d.currentValue <= 0) break;
+                    res.oddBonusChips += OddChipsPerDie;
+                    bonusSteps?.Add(new DiceScoreBonus(d, DiceScoreBonusKind.OddChips, OddChipsPerDie));
+                    break;
+                case SpecialDieEffect.Even:
+                    if (d.currentValue <= 0) break;
+                    res.evenBonusMult += EvenMultPerDie;
+                    bonusSteps?.Add(new DiceScoreBonus(d, DiceScoreBonusKind.EvenMult, EvenMultPerDie));
                     break;
             }
 
@@ -275,6 +345,9 @@ public static class TurnCalculator
                     break;
             }
         }
+        res.bombDamage = ApplyBombChain(bombRawDamage, bombCount);
+        float bombMult = FigureEffectManager.Instance != null ? FigureEffectManager.Instance.GetBombDamageMultiplier() : 1f;
+        res.bombDamage = ApplyBombDamageMultiplier(res.bombDamage, bombMult);
         return res;
     }
 }

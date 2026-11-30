@@ -7,58 +7,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine.SceneManagement;
 using DG.Tweening;
-
-//생명주기 관리용 순수 데이터 클래스
-public class StageContext
-{
-    public float stageBonusMult = 0f;
-    public int stageBonusChips = 0;
-    public float combatWinGoldMultiplier = 1.0f;
-    public int extraAttackCount = 0;
-    public bool isEnemySkillNullified = false;
-    public bool isNextEnemyAttackFixedToOne = false;
-    public int figureBonusFlameDamage = 0;
-    public int accumulatedFlameDamage = 0;
-    public bool isPeppermintActive = false;
-    public float snackBonusFigureDropRate = 0f;
-    public bool firstNormalAttackDone = false;
-    // 현재 스테이지에서 사용한 1회 제한 노드
-    public HashSet<string> usedFigureNodes = new HashSet<string>();
-
-    public void ResetForNewStage()
-    {
-        stageBonusMult = 0f;
-        stageBonusChips = 0;
-        combatWinGoldMultiplier = 1.0f;
-        extraAttackCount = 0;
-        isEnemySkillNullified = false;
-        isNextEnemyAttackFixedToOne = false;
-        figureBonusFlameDamage = 0;
-        accumulatedFlameDamage = 0;
-        isPeppermintActive = false;
-        snackBonusFigureDropRate = 0f;
-        usedFigureNodes.Clear();
-        firstNormalAttackDone = false;
-    }
-}
-
-public class TurnContext
-{
-    public int debuffRerollPenalty;
-    public float snackBonusMult = 0f;
-    public int snackBonusChips = 0;
-    public int snackBonusRerolls = 0;
-    public int figureBonusRerolls = 0;
-
-    public void ResetForNewTurn()
-    {
-        debuffRerollPenalty = 0;
-        snackBonusMult = 0f;
-        snackBonusChips = 0;
-        snackBonusRerolls = 0;
-        // figureBonusRerolls는 결산 버튼 클릭 시 수동 리셋됨
-    }
-}
+using UnityEngine.Events;
 
 public class DiceManager : MonoBehaviour
 {
@@ -98,13 +47,26 @@ public class DiceManager : MonoBehaviour
     public SpriteRenderer biomeBackgroundImage; // Canvas에 있는 Biome_Image 연결
     public List<BiomeDataSO> biomeList;                // 만들어둔 Biome 데이터들 (숲, 화산 등)
 
+    [Header("테스트")]
+    [Tooltip("켜면 런의 첫 전투에 최종보스 악마주사위(비차원 보스)가 나온다. 보스전 테스트용")]
+    public bool testDevilBossFirstBattle = false;
+    [Tooltip("0보다 크면 악마주사위 1페이즈 최대 체력을 이 값으로 고정한다(바이옴 성장 무시). 2페이즈 체력은 BalanceConfig 배율을 따른다. 0이면 끔")]
+    public int testDevilBossHp = 0;
+    [Tooltip("켜면 악마주사위가 처음부터 2페이즈(타락한 악마주사위)로 나온다. 각성 컷신 없이 바로 타락한 모습·2페이즈 체력·붉은 배경. 2페이즈 연출 테스트용")]
+    public bool testDevilBossPhase2 = false;
+    [Tooltip("켜면 새 런을 숲 대신 공허(비차원) 바이옴에서 시작한다(배경·BGM·지도 모두 공허). 악마주사위를 잡으면 게임 클리어 화면까지 이어진다. 보스전 테스트용. 이어하기는 저장된 바이옴 그대로")]
+    public bool testStartInVoid = false;
+
+    // 맵의 보스방(악마주사위)에서 들어온 전투면 MapFlowController가 켠다. 다음 StartNewStage가 등장 대사를 보여 준 뒤 첫 턴을 시작하고 끈다.
+    [HideInInspector] public bool pendingBossIntro;
+
     [Header("엔딩 UI 설정")]
     public GameObject gameClearPanel;
     public Button mainFromClearButton;
     public TMPro.TextMeshProUGUI gameClearText;
 
     public BiomeSelectionPanel biomeSelectionPanel;
-    private BiomeNavigator biomeNavigator = new BiomeNavigator();
+    internal readonly BiomeNavigator biomeNavigator = new BiomeNavigator();
 
     [Header("사운드 설정")]
     public AudioSource sfxSource;
@@ -121,11 +83,9 @@ public class DiceManager : MonoBehaviour
     public EncounterEventPanel encounterEventPanel;
 
     [Header("지도 시스템")]
-    public bool useMapFlow;
     public TextAsset mapTableAsset;
     public MapPanel mapPanel;
     public RestPanel restPanel;
-    public OpelPanel opelPanel;
     public MapIconSet mapIconSet;
 
     // 다음 전투에 강제할 몬스터. Enemy.Initialize가 쓰면 비웁니다.
@@ -134,15 +94,18 @@ public class DiceManager : MonoBehaviour
     [System.NonSerialized] public bool isEliteBattle;
     [System.NonSerialized] public bool mapBossBattle;
 
-    MapTableData cachedMapTable;
-    bool pendingBiomeTransition;
-
-    public bool UsesMapFlow => useMapFlow && (TutorialManager.Instance == null || !TutorialManager.Instance.isTutorialActive);
+    // 지도 진행과 지도 화면 HUD 배치는 따로 맡깁니다(아래 "지도" 연결 참고). 처음 쓸 때 만듭니다.
+    MapFlowController mapFlow;
+    TravelHudLayout hud;
+    internal MapFlowController MapFlow => mapFlow ??= new MapFlowController(this);
+    internal TravelHudLayout Hud => hud ??= new TravelHudLayout();
 
     [Header("조우자 특수 효과 상태 (임시 저장용)")]
     [HideInInspector] public bool isNextEnemyHPBoosted = false; // 눈먼 점술가 패널티
     [HideInInspector] public bool isNextCombatHPTiedToOne = false; // 숙원의 방랑자 패널티
-    [HideInInspector] public int extraShopSlots = 0; //  슬롯 영구 확장
+    [HideInInspector] public int wandererRestoreHP = 0; // 숙원의 방랑자: 체력 1로 싸우는 전투에서 이기면 되돌릴 체력. 0이면 없음
+    [HideInInspector] public int extraShopSlots = 0; // 상점 칸 증감. 밀렵꾼 봉인이면 음수
+    [HideInInspector] public int rewardLegendaryPity = 0; // 전리품 레전드 천장: 보스 화면을 뺀, 레전드가 안 나온 연속 화면 수
     [HideInInspector] public int perfumerWeaknessTurns = 0; // 조향사 시련 턴 수
     [HideInInspector] public bool isNextShopFree = false; //녹슨 닻의 선장 무료 상점
 
@@ -215,6 +178,7 @@ public class DiceManager : MonoBehaviour
     public bool isCalculating = false;  //끝내기 버튼                                
     public Dictionary<string, int> figureKillCounts = new Dictionary<string, int>();// 피규어 획득 후 처치 기록. 스테이지가 바뀌어도 유지
     public float permanentFigureMultiplier = 0f;
+    public int permanentFigureChips = 0; // 현재 회차 동안 유지되는 피규어 칩수 (여우 지갑 등)
 
     //족보별 배수
     [Header("족보 배수 설정")]
@@ -226,6 +190,9 @@ public class DiceManager : MonoBehaviour
     public float multFourOfAKind = 1.8f;
     public float multStraight = 2.0f;
     public float multYacht = 2.5f;
+    private float[] defaultHandMultipliers; // Awake에서 위 값을 기억해 두고 ResetHandMultipliers에서 되돌림
+    static readonly HandType[] AllHandTypes = (HandType[])Enum.GetValues(typeof(HandType));
+    float unknownHandMult; // 없는 족보 값이 들어왔을 때 쓰는 임시 칸(항상 1배, 실제 배수는 안 바뀜)
 
 
     private readonly List<Dice> keptDice = new List<Dice>(5);
@@ -237,6 +204,7 @@ public class DiceManager : MonoBehaviour
     public static DiceManager Instance { get; private set; }
 
     public static event System.Action OnDeckUpdateNeeded;//덱 주사위 실시간 변경 변수
+    public static event System.Action MapCombatStarted; // 지도 노드에서 전투가 시작된 직후(튜토리얼 안내용)
 
 
     void Awake()
@@ -259,13 +227,16 @@ public class DiceManager : MonoBehaviour
             enemy = Instantiate(enemyPrefab, enemySpawnPoint.position, Quaternion.identity);
         }
 
-        board = new DiceBoardController(dicePrefab, keepSlotParent, rollSlotParent, serializedActiveDice, deckManager, ApplyDrawDebuff);
+        board = new DiceBoardController(dicePrefab, keepSlotParent, rollSlotParent, serializedActiveDice, deckManager, Debuffs.ApplyDrawDebuff);
         DebuffTrackerHud.Create(this); // 덱의 디버프 주사위를 왼쪽 위에 종류별로 보여 주는 표시
 
         // 주사위 상태 변경 이벤트 구독 연동
         Dice.OnDiceStateChanged += HandleDiceChanged;
 
+        maxRerolls = BalanceConfig.Current.maxRerolls;
         defaultMaxRerolls = maxRerolls;
+        defaultHandMultipliers = new float[AllHandTypes.Length];
+        for (int i = 0; i < AllHandTypes.Length; i++) defaultHandMultipliers[i] = HandMult(AllHandTypes[i]);
 
         if (mainFromClearButton != null)
             mainFromClearButton.onClick.AddListener(OnGameClearMainButtonClick);
@@ -290,26 +261,31 @@ public class DiceManager : MonoBehaviour
         }
         else
         {
-            currentPlayerHP = playerMaxHP;
-            deckManager.InitializeMasterDeck(JourneyDice.FindSource());
+            playerStatus.ResetStatus(StartingMaxHP);
+            if (shopManager != null) shopManager.currentGold = BalanceConfig.Current.startGold;
+            ui?.UpdateGoldUI(shopManager != null ? shopManager.currentGold : 0);
+            if (GoldCounter.Instance != null && shopManager != null) GoldCounter.Instance.SetInstant(shopManager.currentGold);
+            deckManager.InitializeMasterDeck(JourneyDice.FindSource(), StartingCharacterDie, CharacterStatus.Selected?.StartingDeckSlots);
 
-            // 첫 시작은 무조건 숲(Forest)으로 고정
-            currentBiome = biomeList.Find(b => b.biomeType == BiomeType.Forest);
+            // 첫 시작은 무조건 숲(Forest)으로 고정. 테스트(testStartInVoid)면 공허(비차원)에서 시작한다(튜토리얼 제외).
+            BiomeType startBiome = testStartInVoid && !TutorialMode.Active ? BiomeType.Void : BiomeType.Forest;
+            currentBiome = biomeList.Find(b => b.biomeType == startBiome);
+            if (currentBiome == null) currentBiome = biomeList.Find(b => b.biomeType == BiomeType.Forest);
+            GrantStartingFigure();
             saveStateReady = true;
-            if (UsesMapFlow)
-                BeginNewMapRun();
-            else
-                StartNewStage();
+            MapFlow.BeginNewMapRun();
         }
 
-        // 지도 흐름이 아닌 경우(튜토리얼 등)에도 디버프 표시가 화면에 자리 잡도록 한 번 배치합니다.
-        if (DebuffTrackerHud.Instance != null) DebuffTrackerHud.Instance.Place(travelScreen);
+        // 디버프 표시가 화면에 자리 잡도록 한 번 배치합니다.
+        if (DebuffTrackerHud.Instance != null) DebuffTrackerHud.Instance.Place(MapFlow.TravelScreen);
 
         //튜토리얼 종료 후 메인 게임 진입 시, 현재 설정된 1스테이지(숲) 바이옴의 브금을 강제로 재생!
         if (BGMManager.Instance != null && currentBiome != null)
         {
             BGMManager.Instance.ChangeBGM(currentBiome.biomeBGM);
         }
+
+        if (TutorialMode.ShowsOverlay) TutorialOverlay.Spawn(this);
     }
 
     void OnDestroy()
@@ -328,25 +304,23 @@ public class DiceManager : MonoBehaviour
         isRestoringSave = true;
         try
         {
-            bool resumeCombat = UsesMapFlow && data.mapSaveVersion >= 1 && !string.IsNullOrEmpty(data.savedMonsterName);
-            bool idleMap = UsesMapFlow && !resumeCombat;
+            bool resumeCombat = data.mapSaveVersion >= 1 && !string.IsNullOrEmpty(data.savedMonsterName);
+            bool idleMap = !resumeCombat;
             GameStateRestorer.Restore(this, data, defaultMaxRerolls, ref pendingPeppermintSuccess, idleMap);
-            if (UsesMapFlow)
-                RestoreMapProgress(data);
+            MapFlow.RestoreMapProgress(data);
 
             if (idleMap)
             {
                 isCalculating = false;
-                ShowMapScreen();
+                MapFlow.ShowMapScreen();
                 if (data.mapSaveVersion >= 1 && !stageProgression.currentNodeCleared && stageProgression.currentNodeId >= 0)
-                    OpenCurrentNode(stageProgression.FindNode(stageProgression.currentNodeId));
+                    MapFlow.OpenCurrentNode(stageProgression.FindNode(stageProgression.currentNodeId));
                 FigureEffectManager.Instance?.EvaluateLowHPTriggers(this, shopManager);
                 saveStateReady = true;
                 return;
             }
 
-            if (UsesMapFlow)
-                ShowCombatScreen();
+            MapFlow.ShowCombatScreen();
 
             if (board.TryRestoreState(data))
             {
@@ -385,104 +359,22 @@ public class DiceManager : MonoBehaviour
         board.CaptureForSave(data);
     }
 
-    internal readonly List<DiceData1> currentCombatDebuffs = new List<DiceData1>();
-
-    private void AddNodeDebuffs()
-    {
-        MapNode node = stageProgression.FindNode(stageProgression.currentNodeId);
-        if (node == null) return;
-        switch (node.type)
-        {
-            case MapNodeType.Elite:
-                for (int i = 0; i < 3; i++)
-                    AddCombatDebuff(UnityEngine.Random.Range(0, 2) == 0 ? DebuffDiceType.Thief : DebuffDiceType.Shackle);
-                break;
-            case MapNodeType.Portal:
-                AddCombatDebuff(UnityEngine.Random.Range(0, 2) == 0 ? DebuffDiceType.Spine : DebuffDiceType.Curse);
-                break;
-            case MapNodeType.Boss:
-                AddCombatDebuff(DebuffDiceType.Fake);
-                break;
-        }
-    }
-
-    private void AddCombatDebuff(DebuffDiceType type)
-    {
-        DiceItemSO source = FindDebuffSource(type);
-        DiceData1 die = deckManager.AddDebuffDice(type, source);
-        if (source == null) ApplyDebuffAppearance(die);
-        currentCombatDebuffs.Add(die);
-    }
-
-    internal DiceItemSO FindDebuffSource(DebuffDiceType type)
-    {
-        var database = GameSaveManager.Instance != null ? GameSaveManager.Instance.masterItemDatabase : null;
-        return database != null ? database.Find(item => item is DiceItemSO dice && dice.debuffType == type) as DiceItemSO : null;
-    }
-
-    // 기존 아이템 DB의 눈별 에셋에서 외형을 모은다. 디버프 종류와 눈 값은 덱 생성 규칙을 유지한다.
-    internal void ApplyDebuffAppearance(DiceData1 die)
-    {
-        DiceItemSO sourceAsset = FindDebuffSource(die.debuffType);
-        if (sourceAsset != null)
-        {
-            die.customDiceShell = sourceAsset.customDiceShell;
-            die.customFaceSprites = sourceAsset.customFaceSprites != null ? (Sprite[])sourceAsset.customFaceSprites.Clone() : null;
-            return;
-        }
-        if (die.debuffType == DebuffDiceType.Fake)
-        {
-            die.customDiceShell = fakeDiceShell;
-            die.customFaceSprites = new Sprite[] { fakeDiceFace, fakeDiceFace, fakeDiceFace, fakeDiceFace, fakeDiceFace, fakeDiceFace };
-            return;
-        }
-        string assetName;
-        switch (die.debuffType)
-        {
-            case DebuffDiceType.Thief: assetName = "Thief Dice"; break;
-            case DebuffDiceType.Shackle: assetName = "Captive Dice"; break;
-            case DebuffDiceType.Spine: assetName = "Spine_Dice_"; break;
-            case DebuffDiceType.Curse: assetName = "Cursed Dice_"; break;
-            default: return;
-        }
-        bool numbered = die.debuffType == DebuffDiceType.Spine || die.debuffType == DebuffDiceType.Curse;
-        var sprites = new Sprite[6];
-        for (int i = 0; i < 6; i++)
-        {
-            string sourceName = assetName + (numbered ? (i + 1).ToString() : "");
-            DiceItemSO source = GameSaveManager.Instance != null
-                ? GameSaveManager.Instance.masterItemDatabase.Find(item => item is DiceItemSO && item.name == sourceName) as DiceItemSO
-                : null;
-            if (source == null) continue;
-            if (i == 0) die.customDiceShell = source.customDiceShell;
-            sprites[i] = source.customFaceSprites != null && source.customFaceSprites.Length > 0
-                ? source.customFaceSprites[0] : null;
-        }
-        die.customFaceSprites = sprites;
-    }
-
-    public void RemoveCombatDebuffs(bool temporaryOnly = false, bool currentEnemyOnly = false)
-    {
-        System.Predicate<DiceData1> match = die => die != null && die.IsDebuff
-            && (!temporaryOnly || die.IsTemporaryDebuff)
-            && (!currentEnemyOnly || currentCombatDebuffs.Contains(die));
-        board?.RemoveDiceMatching(match);
-        if (currentEnemyOnly)
-        {
-            deckManager.masterDeck.RemoveAll(match);
-            deckManager.drawPile.RemoveAll(match);
-            deckManager.discardPile.RemoveAll(match);
-        }
-        else if (temporaryOnly) deckManager.RemoveTemporaryDebuffDice();
-        else deckManager.RemoveAllDebuffDice();
-        currentCombatDebuffs.RemoveAll(match);
-    }
+    // ===== 전투 디버프 주사위 =====
+    // 넣기·빼기·외형·뽑을 때 발동은 CombatDebuffController가 맡습니다. 처음 쓸 때 만듭니다.
+    // 아래는 바깥 스크립트(세이브, 복원, 피규어, 디버프 표시)가 예전 이름 그대로 쓰는 연결입니다.
+    CombatDebuffController debuffs;
+    internal CombatDebuffController Debuffs => debuffs ??= new CombatDebuffController(this);
+    internal DiceBoardController Board => board;
+    internal List<DiceData1> currentCombatDebuffs => Debuffs.currentCombatDebuffs;
+    internal DiceItemSO FindDebuffSource(DebuffDiceType type) => Debuffs.FindDebuffSource(type);
+    internal void ApplyDebuffAppearance(DiceData1 die) => Debuffs.ApplyDebuffAppearance(die);
+    public void RemoveCombatDebuffs(bool temporaryOnly = false, bool currentEnemyOnly = false) => Debuffs.RemoveCombatDebuffs(temporaryOnly, currentEnemyOnly);
 
     public void StartNewStage()
     {
         if (isStartingCombat) return;
         board.ClearBoard();
-        DiscardDrawTriggers();
+        Debuffs.DiscardDrawTriggers();
         InventoryManager.Instance?.SnackUses.ResetForStage();
         isStageClearing = false;
         enemyDeathHandled = false;
@@ -496,11 +388,14 @@ public class DiceManager : MonoBehaviour
         ui?.UpdateFlameStackUI(stageContext.accumulatedFlameDamage);
 
         RemoveCombatDebuffs(temporaryOnly: true);
+        Debuffs.RemoveFightOnlyDebuffs();
         currentCombatDebuffs.Clear();
+        DevilDiceBoss.ClearCurses(deckManager.masterDeck);
 
         //(숙원의 방랑자 패널티 적용)
         if (isNextCombatHPTiedToOne)
         {
+            wandererRestoreHP = currentPlayerHP; // 이 전투에서 이기면 되돌릴 체력
             currentPlayerHP = 1; // 플레이어 체력을 1로 고정
             isNextCombatHPTiedToOne = false; // 적용했으니 스위치를 다시 끔
         }
@@ -522,12 +417,25 @@ public class DiceManager : MonoBehaviour
         if (currentBiome != null) enemy.Initialize(currentStage, currentBiome);
         else enemy.Initialize(currentStage, null);
 
-        AddNodeDebuffs();
+        Debuffs.AddNodeDebuffs();
 
         // 몬스터 생성 완료 직후 로직
         if (FigureEffectManager.Instance != null)
         {
             FigureEffectManager.Instance.EvaluateCombatStartTriggers(this, shopManager);
+        }
+
+        // 보스방(악마주사위) 등장: 전투 화면에 보스가 선 뒤 대사창으로 등장 대사를 보여 주고, 대사가 끝나면 첫 턴을 시작한다.
+        bool bossIntro = pendingBossIntro && currentPlayerHP > 0 && !enemy.IsDead;
+        pendingBossIntro = false;
+        if (bossIntro)
+        {
+            List<DiceData1> incoming = currentCombatDebuffs.Count > 0 ? new List<DiceData1>(currentCombatDebuffs) : null;
+            if (incoming != null) foreach (var die in incoming) deckManager.masterDeck.Remove(die);
+            isStartingCombat = true;
+            HandleDiceChanged();
+            StartCoroutine(PlayBossIntro(incoming));
+            return;
         }
 
         // 소지 중인 영구 디버프가 아니라, 이번 전투에서 실제로 추가하는 주사위만 연출한다.
@@ -548,10 +456,44 @@ public class DiceManager : MonoBehaviour
         }
     }
 
+    // 보스방 등장 대사 → (이번 전투 디버프 주사위가 있으면 그 등장 연출) → 첫 턴. 대사 동안 판은 비어 있다.
+    private IEnumerator PlayBossIntro(List<DiceData1> incoming)
+    {
+        bool handedOff = false;
+        if (enemy != null) enemy.HoldDevilIntroPose(true); // 대사 동안 보스는 기본 자세로 멈춰 있는다
+        try
+        {
+            yield return DebuffFeedback.PlayBossIntroDialogue(DevilDiceBoss.IntroKeyPrefix, DevilDiceBoss.IntroFallback);
+            handedOff = true;
+        }
+        finally
+        {
+            if (enemy != null) enemy.HoldDevilIntroPose(false);
+            // 대사 도중 끊겨도 넣을 주사위를 잃지 않고 전투 시작 잠금을 푼다.
+            if (!handedOff)
+            {
+                if (incoming != null) deckManager.masterDeck.AddRange(incoming);
+                isStartingCombat = false;
+                HandleDiceChanged();
+            }
+        }
+
+        if (incoming != null && incoming.Count > 0 && currentPlayerHP > 0 && enemy != null && !enemy.IsDead)
+        {
+            yield return PlayCombatIntro(incoming); // 끝나면 첫 턴을 시작하고 잠금을 푼다
+            yield break;
+        }
+        if (incoming != null) deckManager.masterDeck.AddRange(incoming);
+        isStartingCombat = false;
+        HandleDiceChanged();
+        deckManager.PrepareDeckForNewStage();
+        StartNewRound(returnPreviousDiceToDiscard: false);
+        FigureEffectManager.Instance?.EvaluateLowHPTriggers(this, shopManager);
+    }
+
     private IEnumerator PlayCombatIntro(List<DiceData1> incoming)
     {
-        CacheHud();
-        hudObjects.TryGetValue("Deck_BTN", out GameObject deckButton);
+        GameObject deckButton = Hud.Find("Deck_BTN");
         Transform target = deckButton != null ? deckButton.transform : null;
         bool committed = false;
         try
@@ -573,7 +515,7 @@ public class DiceManager : MonoBehaviour
             HandleDiceChanged();
         }
         // 첫 손패가 제자리에 놓인 뒤 뽑을 때 발동한 디버프를 보여 준다.
-        FlushDrawTriggers();
+        Debuffs.FlushDrawTriggers();
     }
 
     // 보스 등장 연출에서 가짜 주사위로 바뀌기 전에 보여 줄 일반 주사위 눈(6).
@@ -582,6 +524,16 @@ public class DiceManager : MonoBehaviour
         Dice template = dicePrefab != null ? dicePrefab.GetComponent<Dice>() : null;
         if (template == null || template.diceFaceSprites == null || template.diceFaceSprites.Length == 0) return null;
         return template.diceFaceSprites[template.diceFaceSprites.Length - 1];
+    }
+
+    // 판 밖 연출(조우 제물 등)에서 덱 주사위를 판 위 모습 그대로 그릴 그림과 색. 디버프 주사위는 전용 그림을 쓴다.
+    public Sprite DeckDiePreview(DiceData1 die, out Color tint)
+    {
+        tint = Color.white;
+        if (die == null) return null;
+        if (die.IsDebuff) return DebuffFeedback.DieSprite(die);
+        Dice template = dicePrefab != null ? dicePrefab.GetComponent<Dice>() : null;
+        return template != null ? template.PreviewFace(die, out tint) : null;
     }
 
     void StartNewRound(bool isFromLoad = false, bool returnPreviousDiceToDiscard = true)
@@ -597,6 +549,13 @@ public class DiceManager : MonoBehaviour
         }
 
         board.SpawnDice(returnPreviousDiceToDiscard, currentStage, applyDrawEffects: !isFromLoad);
+        // 악마주사위 1페이즈 장난의 저주: 매 턴 보드의 주사위 1개에 저주를 건다. 지난 턴의 저주는 풀린다.
+        // 타락한 뒤(2페이즈)에는 새 저주를 걸지 않는다.
+        if (!isFromLoad && DevilDiceBoss.IsActive(enemy))
+        {
+            DevilDiceBoss.ClearCurses(deckManager.masterDeck);
+            if (DevilDiceBoss.Phase(enemy) < 2) StartDevilCurse();
+        }
         HandleDiceChanged();
         // 전투 시작 연출 중이면 첫 드로우 연출이 끝난 뒤 PlayCombatIntro가 보여 준다.
         if (!isStartingCombat) StartCoroutine(FlushDrawTriggersAfter(0.15f));
@@ -609,48 +568,30 @@ public class DiceManager : MonoBehaviour
         }
     }
 
+    // 장난의 저주: 대상 주사위를 고른 뒤 연출(보스 오라 → 보라 안개 → 주사위 변신)을 보여 주고, 안개가 닿는 순간 실제로 바꾼다.
+    // 연출 동안에는 굴리기·킵을 막는다(isCalculating). StartNewRound의 HandleDiceChanged보다 먼저 막아 버튼이 켜지지 않게 한다.
+    void StartDevilCurse()
+    {
+        Dice target = DevilDiceBoss.PickCurseTarget(board.ActiveDice, out DebuffDiceType type);
+        if (target == null) return;
+        isCalculating = true;
+        StartCoroutine(PlayDevilCurse(target, type));
+    }
+
+    IEnumerator PlayDevilCurse(Dice target, DebuffDiceType type)
+    {
+        DevilDiceBoss.PlayCurseCast(enemy);
+        yield return DebuffFeedback.PlayDevilCurse(enemy, target, () => DevilDiceBoss.ApplyCurse(target, type, Debuffs.CreateLooseDebuff));
+        isCalculating = false;
+        HandleDiceChanged();
+    }
+
     public int RemainingRerolls => Mathf.Max(0, maxRerolls + snackBonusRerolls + figureBonusRerolls - turnContext.debuffRerollPenalty - currentRerolls);
-
-    // 뽑는 즉시 효과를 적용하고, 화면 연출은 주사위가 보드에 놓인 뒤 FlushDrawTriggers에서 보여 준다.
-    private readonly List<DebuffFeedback.DrawTrigger> pendingDrawTriggers = new List<DebuffFeedback.DrawTrigger>();
-
-    private void ApplyDrawDebuff(DiceData1 die)
-    {
-        if (die == null || !die.TriggersDebuffOnDraw) return;
-        if (die.debuffType == DebuffDiceType.Thief && shopManager != null)
-        {
-            int stolen = Mathf.Min(100, Mathf.Max(0, shopManager.currentGold));
-            shopManager.currentGold -= stolen;
-            // 화면 골드 숫자는 코인이 빠져나가는 연출에서 내린다.
-            pendingDrawTriggers.Add(new DebuffFeedback.DrawTrigger { data = die, stolenGold = stolen });
-        }
-        else if (die.debuffType == DebuffDiceType.Shackle)
-        {
-            turnContext.debuffRerollPenalty++;
-            pendingDrawTriggers.Add(new DebuffFeedback.DrawTrigger { data = die });
-        }
-    }
-
-    private void FlushDrawTriggers()
-    {
-        if (pendingDrawTriggers.Count == 0) return;
-        var triggers = new List<DebuffFeedback.DrawTrigger>(pendingDrawTriggers);
-        pendingDrawTriggers.Clear();
-        DebuffFeedback.PlayDrawTriggers(triggers, activeDiceList, ui, shopManager);
-    }
 
     private IEnumerator FlushDrawTriggersAfter(float delay)
     {
         yield return new WaitForSeconds(delay);
-        FlushDrawTriggers();
-    }
-
-    // 연출을 보여 주지 못하고 넘어가는 경우(새 전투·재시작) 화면 골드만 실제 값에 맞춘다.
-    private void DiscardDrawTriggers()
-    {
-        if (pendingDrawTriggers.Count == 0) return;
-        pendingDrawTriggers.Clear();
-        shopManager?.SyncGoldDisplay();
+        Debuffs.FlushDrawTriggers();
     }
 
     public void ForceUpdateUI() => HandleDiceChanged();
@@ -739,140 +680,51 @@ public class DiceManager : MonoBehaviour
     IEnumerator FinishTurnRoutine()
     {
         isResolvingTurn = true;
-        try { yield return FinishTurnCore(); }
+        try { yield return CombatFlowController.ResolveTurn(this); }
         finally { isResolvingTurn = false; }
     }
 
-    private IEnumerator FinishTurnCore()
-    {
-        //데이터 독립 추출 (UI 버퍼 의존 X, 킵된 주사위만 스냅샷 수집)
-        board.CollectKept(keptDice, keptValues);
-
-        // 안전장치: 킵한 주사위가 정확히 5개가 아니면 결산 중단
-        if (keptValues.Count != 5)
-        {
-            isCalculating = false;
-            HandleDiceChanged();
-            yield break;
-        }
-
-        // 끝내기 직후: 스테이크 회복, 가니쉬/페퍼민트 소멸, 보존된 라임 복귀를 먼저 처리
-        SnackUseController snacks = InventoryManager.Instance != null ? InventoryManager.Instance.SnackUses : null;
-        if (snacks != null) yield return snacks.PlayFinishStart();
-
-        // 족보 판정 (TurnCalculator가 주는 정확한 배수와 이름을 그대로 사용)
-        float handMult = 1.0f;
-        HandRank handRank = TurnCalculator.CalculateHand(keptValues, this, out handMult);
-        currentHandRank = handRank;
-        string handName = LocalizationManager.GetHandDisplayName(handRank);
-
-        yield return resolutionPresenter.PlayDiceValues(keptDice, resolutionTiming);
-
-        // 가시 디버프는 눈이 뜬 직후 회복·점수 계산보다 먼저 찌른다. 체력이 0이 되면 남은 결산 없이 사망 처리로 끝낸다.
-        var spineDice = new List<Dice>();
-        foreach (var d in keptDice)
-            if (d != null && d.myData != null && d.myData.debuffType == DebuffDiceType.Spine && d.currentValue > 0) spineDice.Add(d);
-        bool downedByThorn = false;
-        yield return CombatFlowController.ProcessDebuffThorn(this, spineDice, TurnCalculator.CalculateSpineDamage(keptDice), () => downedByThorn = true);
-        if (downedByThorn)
-        {
-            if (snacks != null) yield return snacks.CompleteResolution();
-            ui?.ClearMergedHandDamageText();
-            yield break;
-        }
-
-        yield return resolutionPresenter.PlayHand(this, keptDice, handRank, handMult, resolutionTiming);
-
-        // 피규어 계산에 필요한 기본 눈금 합만 먼저 구함
-        int baseSumBeforeFigures = 0;
-        foreach (int value in keptValues)
-        {
-            baseSumBeforeFigures += value;
-        }
-
-        int chipsBeforeFigures = snackBonusChips;
-        float multBeforeFigures = snackBonusMult;
-
-        // 피규어 발동 및 선택창 처리가 끝날 때까지 대기
-        if (FigureEffectManager.Instance != null)
-        {
-            yield return StartCoroutine(FigureEffectManager.Instance.EvaluateTurnEndTriggersCoroutine(keptValues, handRank, baseSumBeforeFigures, this, shopManager));
-        }
-
-        // 피규어 적용 이후의 회복 배수와 적 체력을 사용
-        float healMultUI = FigureEffectManager.Instance != null ? FigureEffectManager.Instance.GetHealMultiplier() : 1.0f;
-
-        int simEnemyHP = enemy != null ? enemy.CurrentHP : 0;
-
-        // 변경된 코팅·위성을 반영하여 주사위 효과 계산
-        TurnCalcResult calcResult = TurnCalculator.CalculateDiceEffects(keptDice, simEnemyHP, healMultUI, diceScoreBonuses, handRank);
-        int extraIceChipsForDisplay = FigureEffectManager.Instance != null ? FigureEffectManager.Instance.GetIceChipsBonus() : 0;
-
-        // 주사위별 기본 눈금 표시. 코팅·위성 칩은 아래 순차 결산에서 표시합니다.
-        foreach (var d in keptDice)
-        {
-            if (d == null || d.myData == null) continue;
-
-            // 기존 피규어 발동 알림은 유지
-            if (d.myData.isCoated && d.myData.type == DiceType.Ice)
-            {
-                if (extraIceChipsForDisplay > 0) FigureEffectManager.Instance?.NotifyPassiveApplied(FigureEffectType.AddIceChips);
-                if (calcResult.iceBonusMult > 0f) FigureEffectManager.Instance?.NotifyPassiveApplied(FigureEffectType.AddIceMultiplier);
-            }
-        }
-
-        var bonuses = new TurnScoreBonuses
-        {
-            stageChips = stageBonusChips,
-            snackChips = snackBonusChips,
-            stageMult = stageBonusMult,
-            snackMult = snackBonusMult,
-            permanentMult = permanentFigureMultiplier
-        };
-        TurnScoreResult total = TurnCalculator.CalculateScore(calcResult, handMult, bonuses);
-        yield return resolutionPresenter.PlayScore(ui, keptDice, handRank, handName, handMult, calcResult, diceScoreBonuses, bonuses, chipsBeforeFigures, multBeforeFigures, total, resolutionTiming, snacks);
-        if (snacks != null) yield return snacks.CompleteResolution();
-
-        // 다크 데미지 별도 계산 (최신 HP 기준)
-        int darkDamageTotal = TurnCalculator.CalculateDarkDamage(keptDice, simEnemyHP);
-        // 스페이드 스탬프 추가 피해는 배수 없이 최종 피해에 더한다
-        int finalDamage = total.damage + calcResult.stampDamage;
-
-        yield return resolutionPresenter.PlayFinalDamage(ui, finalDamage + darkDamageTotal, resolutionTiming);
-
-        // 화염 및 기타 수치 종합
-        int totalFlameDamage = calcResult.flameDamageThisTurn + figureBonusFlameDamage;
-        figureBonusFlameDamage = 0;
-        int finalHeal = calcResult.expectedHeal;
-        int expectedGold = calcResult.expectedGold + calcResult.stampGold; // 코인 주사위·다이아 스탬프 등에서 얻은 골드
-
-        // 코인 면이나 다이아 스탬프로 골드를 준 주사위(코인 날아가기 연출 대상)
-        var coinDice = new List<Dice>();
-        foreach (var d in keptDice)
-        {
-            if (TurnCalculator.GetCoinFlyGold(d) > 0) coinDice.Add(d);
-        }
-
-        // 완벽하게 쪼개진 수치들을 전투 지휘관(CombatFlowController)에게 전달
-        yield return StartCoroutine(CombatFlowController.ProcessTurnResolution(this, finalDamage, darkDamageTotal, finalHeal, expectedGold, totalFlameDamage, handName, calcResult.selfDamage, coinDice,
-            calcResult.stampShield));
-        ui?.ClearMergedHandDamageText();
-    }
+    // 턴 결산(CombatFlowController.ResolveTurn)이 쓰는 값. 목록은 매 턴 새로 만들지 않고 다시 쓴다.
+    internal List<Dice> KeptDice => keptDice;
+    internal List<int> KeptValues => keptValues;
+    internal List<DiceScoreBonus> DiceScoreBonuses => diceScoreBonuses;
+    internal TurnResolutionPresenter ResolutionPresenter => resolutionPresenter;
 
 
     //티켓 아이템 먹었을 때 호출할 함수
     public void UpgradeHand(HandType handType, float amount)
     {
+        HandMult(handType) *= amount;
+    }
+
+    // 티켓으로 올린 족보 배수를 인스펙터 기본값으로 되돌린다 (재시작, 심연의 딜러)
+    public void ResetHandMultipliers()
+    {
+        if (defaultHandMultipliers == null) return;
+        for (int i = 0; i < AllHandTypes.Length; i++)
+            HandMult(AllHandTypes[i]) = defaultHandMultipliers[i];
+    }
+
+    // 티켓 도감에 보여줄 현재 배수
+    public float GetHandMultiplier(HandType handType) => HandMult(handType);
+
+    // 족보 종류별 배수 칸. 티켓 강화·도감·되돌리기가 모두 이 한 곳을 거친다.
+    // 없는 족보 값이면 임시 칸(1배)을 돌려줘서 실제 배수는 바뀌지 않는다.
+    ref float HandMult(HandType handType)
+    {
         switch (handType)
         {
-            case HandType.HighCard: multHighCard *= amount; break;
-            case HandType.OnePair: multOnePair *= amount; break;
-            case HandType.TwoPair: multTwoPair *= amount; break;
-            case HandType.Triple: multTriple *= amount; break;
-            case HandType.FullHouse: multFullHouse *= amount; break;
-            case HandType.FourOfAKind: multFourOfAKind *= amount; break;
-            case HandType.Straight: multStraight *= amount; break;
-            case HandType.Yacht: multYacht *= amount; break;
+            case HandType.HighCard: return ref multHighCard;
+            case HandType.OnePair: return ref multOnePair;
+            case HandType.TwoPair: return ref multTwoPair;
+            case HandType.Triple: return ref multTriple;
+            case HandType.FullHouse: return ref multFullHouse;
+            case HandType.FourOfAKind: return ref multFourOfAKind;
+            case HandType.Straight: return ref multStraight;
+            case HandType.Yacht: return ref multYacht;
+            default:
+                unknownHandMult = 1.0f;
+                return ref unknownHandMult;
         }
     }
 
@@ -881,6 +733,14 @@ public class DiceManager : MonoBehaviour
         if (enemy == null || !enemy.IsDead || isStageClearing || enemyDeathHandled)
             return;
         enemyDeathHandled = true;
+
+        // 최종보스 1페이즈: 쓰러뜨려도 보상·클리어 대신 각성(2페이즈)으로 넘어간다.
+        if (DevilDiceBoss.ShouldAwaken(enemy))
+        {
+            isCalculating = true; // 각성이 끝나고 새 턴이 시작될 때까지 입력을 막는다
+            StartCoroutine(AwakenDevilRoutine(enemy));
+            return;
+        }
 
         // 포획 보상으로 새 피규어를 얻기 전에 기존 보유 피규어의 처치 수 기록
         FigureEffectManager.Instance?.RecordEnemyKill(this);
@@ -924,6 +784,71 @@ public class DiceManager : MonoBehaviour
         ProcessStageClear(false);
     }
 
+    // 악마주사위 각성: 이번 턴 결산(폭탄 연쇄 등)과 굴림이 모두 끝난 뒤 타락한 모습으로 되살아나 2페이즈 체력을 채우고,
+    // 악마의 눈을 굴리고 타락의 낙인을 넣은 다음 새 턴을 시작한다.
+    // 각성 컷신(DebuffFeedback.PlayDevilAwaken, 약 10초): 눈 감으며 쓰러짐 → 보라 오라와 떠오름 → 눈 뜸·대사 → 각성 애니메이션 → 흰 플래시 아래에서 AwakenDevil → PHASE 2 제목.
+    private IEnumerator AwakenDevilRoutine(Enemy boss)
+    {
+        while (isResolvingTurn || isRolling) yield return null;
+        yield return boss.WaitForHitPresentation();
+        if (boss == null || enemy != boss || currentPlayerHP <= 0) yield break;
+
+        int phase2Hp = Mathf.Max(1, Mathf.RoundToInt(boss.MaxHP * BalanceConfig.Current.devilPhase2HpMultiplier));
+        // 변신음(Devil_Energy_Rise)은 컷신이 껍질이 터질 때 낸다.
+        // 체력 바는 각성 순간 비워 둔 채로 두고, 컷신이 보스가 자리 잡은 뒤 천천히 채운다(DebuffFeedback.PlayDevilAwaken).
+        yield return DebuffFeedback.PlayDevilAwaken(boss, () => boss.AwakenDevil(phase2Hp, playFx: false, refillBar: false));
+        if (boss == null || enemy != boss) yield break;
+        enemyDeathHandled = false;
+        ToastPopupController.Instance?.ShowToast(LocalizationManager.GetSys("SYS_DEVIL_PHASE2", "악마주사위: 이제 원페어·투페어는 피해를 주지 못합니다!"));
+        yield return new WaitForSeconds(1.4f);
+
+        // 악마의 눈: 2페이즈 첫 공격의 턴 수와 공격력을 정한다.
+        DevilDiceBoss.RollPattern(boss);
+        yield return new WaitForSeconds(0.8f);
+
+        yield return PlayDevilBrand();
+        GameSaveManager.Instance?.SaveGame(this, InventoryManager.Instance, shopManager);
+        StartNewRound();
+    }
+
+    // 타락한 악마주사위(2페이즈) 타락의 낙인: 다음 턴을 시작하기 전에 가시·저주 디버프 주사위를 덱에 넣는다(이번 전투 한정).
+    // 보스가 입을 벌려 검붉은 연기를 뱉고, 연기가 테이블 가운데로 내려가 그 속에서 디버프 주사위가 나타난 뒤 덱으로 들어간다(DebuffFeedback.PlayDevilSpit).
+    // 넣은 주사위는 뽑을 더미에도 섞어 바로 나올 수 있게 한다.
+    internal IEnumerator PlayDevilBrand()
+    {
+        if (!DevilDiceBoss.IsActive(enemy) || DevilDiceBoss.Phase(enemy) < 2 || currentPlayerHP <= 0) yield break;
+        int count = BalanceConfig.Current.devilBrandCount;
+        if (count <= 0) yield break;
+
+        List<DiceData1> incoming = Debuffs.AddDevilBrandDebuffs(count);
+        foreach (var die in incoming) deckManager.masterDeck.Remove(die);
+        GameObject deckButton = Hud.Find("Deck_BTN");
+        Transform target = deckButton != null ? deckButton.transform : null;
+        bool committed = false;
+        try
+        {
+            yield return DebuffFeedback.PlayDevilSpit(enemy, incoming, target, rollSlotParent);
+            CommitBrand(incoming);
+            committed = true;
+        }
+        finally
+        {
+            // 연출 도중 중단돼도 넣을 주사위를 잃지 않는다.
+            if (!committed) CommitBrand(incoming);
+        }
+    }
+
+    void CommitBrand(List<DiceData1> incoming)
+    {
+        foreach (var die in incoming)
+        {
+            deckManager.masterDeck.Add(die);
+            deckManager.drawPile.Insert(UnityEngine.Random.Range(0, deckManager.drawPile.Count + 1), die);
+        }
+        DebuffTrackerHud.Instance?.Refresh();
+        HandleDiceChanged();
+    }
+
     // --- 스테이지 클리어 공통 시스템 ---
 
     public void ProcessStageClear(bool fromPeppermint)
@@ -931,86 +856,96 @@ public class DiceManager : MonoBehaviour
         if (isStageClearing) return; //이미 클리어 처리 중이면 중복 실행 방지
         isStageClearing = true;
         StartCoroutine(PlayStageClearSfxDelayed());
+        // 타락한 악마주사위(2페이즈)의 붉은 배경을 걷는다(테스트로 첫 전투에서 잡고 지도로 돌아가는 경우 포함).
+        DebuffFeedback.SetDevilBackground(false);
 
         // 이번 전투 한정 디버프(도둑·족쇄)를 제거하고, 왼쪽 위 디버프 표시에서 연기처럼 사라지는 모습을 보여 준다.
         var vanishing = new List<DiceData1>();
         foreach (var die in deckManager.masterDeck)
-            if (die != null && die.IsTemporaryDebuff) vanishing.Add(die);
+            if (die != null && (die.IsTemporaryDebuff || Debuffs.IsFightOnly(die))) vanishing.Add(die);
         RemoveCombatDebuffs(temporaryOnly: true);
+        Debuffs.RemoveFightOnlyDebuffs();
         currentCombatDebuffs.Clear();
+        DevilDiceBoss.ClearCurses(deckManager.masterDeck);
         if (vanishing.Count > 0)
         {
-            CacheHud();
-            hudObjects.TryGetValue("Deck_BTN", out GameObject deckButton);
+            GameObject deckButton = Hud.Find("Deck_BTN");
             DebuffFeedback.PlayTemporaryVanish(deckButton != null ? deckButton.transform : null, vanishing);
         }
         DebuffTrackerHud.Instance?.Refresh();
 
+        // 숙원의 방랑자: 체력 1로 버틴 전투에서 이겼으므로 전투 전 체력으로 되돌린다.
+        if (wandererRestoreHP > 0)
+        {
+            currentPlayerHP = Mathf.Min(wandererRestoreHP, playerMaxHP);
+            wandererRestoreHP = 0;
+            UpdateMainUI("");
+        }
+
         // 공허 바이옴에서 보스를 잡았다면 최종 게임 클리어 처리
         if (currentBiome != null && currentBiome.biomeType == BiomeType.Void)
         {
+            UnlockConditionManager.Unlock(UnlockFlag.BeatVoidBiom);
             ShowGameClear();
             return;
         }
 
-        int baseClearReward = 500;
-        baseClearReward = Mathf.FloorToInt(baseClearReward * combatWinGoldMultiplier); // 투탕카멘 2배 적용
-        combatWinGoldMultiplier = 1.0f; // 초기화
+        // 보스 전용 BGM을 틀었던 전투면 런이 이어지므로 바이옴 BGM으로 되돌린다.
+        if (enemy != null && enemy.CurrentMonsterData != null && enemy.CurrentMonsterData.bossBGM != null
+            && currentBiome != null && currentBiome.biomeBGM != null)
+            BGMManager.Instance?.ChangeBGM(currentBiome.biomeBGM);
 
-        if (shopManager != null)
-        {
-            //스테이지 클리어 기본 골드 카운팅 연출 실행: GrantGold에서 지급과 UI 갱신을 함께 처리
-            shopManager.GrantGold(baseClearReward);
-        }
-
-        //스테이지 클리어 시 패시브(Passive) 피규어 효과 일괄 발동
-        if (FigureEffectManager.Instance != null)
-        {
-            FigureEffectManager.Instance.EvaluateStageClearTriggers(this, shopManager);
-        }
-
-        if (pendingPeppermintSuccess)
-        {
-            if (enemy.dropFigureData != null)
-            {
-                InventoryManager.Instance.AddItem(enemy.dropFigureData);
-            }
-        }
+        // 처치 골드, 보스 처치 회복, 클리어 피규어 효과, 피규어 획득은 StageClearRewards가 이 순서대로 준다.
+        StageClearRewards.Give(this, pendingPeppermintSuccess);
 
         Invoke(nameof(ShowClownEvent), 1.0f);
     }
 
-    public void ShowClownEvent()
+    // 몇 번째 바이옴인지(0부터).
+    public int CurrentBiomeTier => stageProgression.biomeIndex;
+
+    // 이 바이옴에서 이미 치른 전투 수(지금 전투 제외). 지나친 노드는 싸우지 않았으므로 방문 기록만 센다.
+    public int CombatsClearedInBiome
     {
-        // 튜토리얼 중에는 조우자 이벤트를 아예 스킵하고 무조건 전리품으로 감.
-        if (TutorialManager.Instance != null && TutorialManager.Instance.isTutorialActive)
+        get
         {
-            if (currentStage == 3) return; // 3스테이지(보스전)는 아무것도 안 띄우고 종료
-            ShowLootSelection();
-            return;
-        }
-
-        // 지도에서는 조우자가 노드로만 나옵니다.
-        if (useMapFlow)
-        {
-            ShowLootSelection();
-            return;
-        }
-
-        //7, 17, 27, 37... 등 10라운드 주기로 끝자리가 7인 스테이지 클리어 시 조우자 등장
-        if (currentStage % 10 == 1 && encounterEventPanel != null)
-        {
-            // 조우자 이벤트를 시작할 때 현재 바이옴 타입을 넘겨주어 등장 가능한 조우자만 필터링
-            encounterEventPanel.StartEvent(currentBiome.biomeType);
-        }
-        else
-        {
-            // 그 외의 일반 스테이지는 조우자 없이 바로 전리품 선택으로 넘어감
-            ShowLootSelection();
+            int count = 0;
+            List<int> visited = stageProgression.visitedNodeIds;
+            if (visited == null) return 0;
+            for (int i = 0; i < visited.Count; i++)
+            {
+                int id = visited[i];
+                if (id == stageProgression.currentNodeId) continue;
+                MapNode node = stageProgression.FindNode(id);
+                // 전투 칸(일반·엘리트·차원문)에 보스까지 센다. MapTableData.IsCombatNode는 보스를 빼므로 따로 더한다.
+                if (node != null && (MapTableData.IsCombatNode(node.type) || node.type == MapNodeType.Boss)) count++;
+            }
+            return count;
         }
     }
 
-    private void ShowGameClear()
+    // 캐릭터 선택에서 고른 시작 체력. 고르지 않고 들어왔으면 기본 최대 체력.
+    // 캐릭터 선택에서 고른 캐릭터의 전용 주사위. 없으면(폰 바르한·튜토리얼 등) 기본 주사위로 시작한다.
+    public static DiceItemSO StartingCharacterDie => CharacterStatus.Selected != null ? CharacterStatus.Selected.Dice : null;
+
+    public static int StartingMaxHP => CharacterStatus.Selected != null && CharacterStatus.Selected.HP > 0
+        ? CharacterStatus.Selected.HP
+        : BalanceConfig.Current.playerMaxHP;
+
+    private void GrantStartingFigure()
+    {
+        FigureItemSO figure = CharacterStatus.Selected?.Figure;
+        if (figure != null) InventoryManager.Instance?.AddItem(figure);
+    }
+
+    // 몬스터 처치 1초 뒤 ProcessStageClear가 Invoke로 부른다(이름으로 불리므로 이름을 바꾸지 않는다).
+    // 조우자는 지도의 조우 칸에서만 나오므로 여기서는 전리품 선택만 띄운다.
+    public void ShowClownEvent()
+    {
+        ShowLootSelection();
+    }
+
+    internal void ShowGameClear(bool demo = false)
     {
         if (gameClearPanel != null)
         {
@@ -1019,9 +954,13 @@ public class DiceManager : MonoBehaviour
 
         if (gameClearText != null)
         {
-            gameClearText.text = LocalizationManager.GetUi(
-                "UI_GAME_CLEAR",
-                "<color=#00FF00>GAME CLEAR!</color>\n\n축하합니다!\n모든 시련을 이겨내고 공허를 정복했습니다!");
+            gameClearText.text = demo
+                ? LocalizationManager.GetUi(
+                    "UI_DEMO_CLEAR",
+                    "<color=#00FF00>DEMO CLEAR!</color>\n\n축하합니다!\n체험판의 세 바이옴을 모두 정복했습니다!\n이어지는 모험은 정식 출시에서 만나요!")
+                : LocalizationManager.GetUi(
+                    "UI_GAME_CLEAR",
+                    "<color=#00FF00>GAME CLEAR!</color>\n\n축하합니다!\n모든 시련을 이겨내고 공허를 정복했습니다!");
         }
 
         // 게임을 완전히 클리어했으므로 기존 세이브 데이터는 초기화(삭제)
@@ -1107,23 +1046,6 @@ public class DiceManager : MonoBehaviour
         Sfx.Play(SfxId.Stage_Clear);
     }
 
-    // 현재 족보 이름에 맞는 진짜 배수를 찾아오는 함수
-    public float GetHandMultiplier(HandRank rank)
-    {
-        switch (rank)
-        {
-            case HandRank.HighCard: return multHighCard;
-            case HandRank.OnePair: return multOnePair;
-            case HandRank.TwoPair: return multTwoPair;
-            case HandRank.Triple: return multTriple;
-            case HandRank.Straight: return multStraight;
-            case HandRank.FullHouse: return multFullHouse;
-            case HandRank.FourOfAKind: return multFourOfAKind;
-            case HandRank.Yacht: return multYacht;
-            default: return 1.0f;
-        }
-    }
-
     private readonly MainUIPresenter mainUIPresenter = new MainUIPresenter();
 
     public void UpdateMainUI(string handName)
@@ -1135,40 +1057,11 @@ public class DiceManager : MonoBehaviour
 
     public void PromptShopChoice() { ui?.HideResult(); ui?.ShowShopChoice(); }
     public void GoToShop() { ui?.HideShopChoice(); shopManager?.OpenShop(); }
+    // 전투 후 "상점 갈래?" 선택에서 다음으로 넘어가기 버튼(Awake에서 연결). 지도로 돌아가거나 보스 처치 후면 바이옴 선택으로 간다.
     public void SkipShopAndNextStage()
     {
         ui?.HideShopChoice();
-        if (UsesMapFlow)
-            OnShopClosedDuringMap();
-        else
-            NextStage();
-    }
-
-    //발표용 떄문에 튜토리얼 수정
-    public void NextStage()
-    {
-        bool isTutorial = TutorialManager.Instance != null && TutorialManager.Instance.isTutorialActive;
-
-        // StageManager에게 라운드 증가를 지시하고, 지금이 바이옴을 넘길 타이밍인지 판정받음
-        bool shouldChangeBiome = stageProgression.AdvanceToNextStage(isTutorial);
-
-        if (shouldChangeBiome)
-        {
-            ui?.HideShopChoice();
-            List<BiomeType> nextOptions = biomeNavigator.GetNextBiomeOptions(currentBiome.biomeType, currentStage - 1);
-            biomeSelectionPanel.OpenPanel(this, nextOptions);
-        }
-        else
-        {
-            // 튜토리얼 중이거나, 바이옴 넘어갈 타이밍이 아닐 때는 그대로 게임 진행
-            ui?.HideShopChoice();
-            StartNewStage();
-
-            if (GameSaveManager.Instance != null)
-            {
-                GameSaveManager.Instance.SaveGame(this, InventoryManager.Instance, shopManager);
-            }
-        }
+        OnShopClosedDuringMap();
     }
 
     // 바이옴 선택 버튼을 눌렀을 때 실행될 함수
@@ -1177,33 +1070,13 @@ public class DiceManager : MonoBehaviour
         if (biomeSelectionPanel != null) biomeSelectionPanel.ClosePanel();
 
         stageProgression.SetNewBiome(biomeList, selectedType); // 이관된 로직
-        if (UsesMapFlow)
-        {
-            MapTableData table = GetMapTable();
-            if (selectedType == BiomeType.Void)
-            {
-                int voidStage = table != null ? table.Config.BiomeCountToVoid * 10 + 1 : 101;
-                currentStage = voidStage;
-                ShowCombatScreen();
-                StartNewStage();
-            }
-            else
-            {
-                stageProgression.BeginBiome(table, selectedType);
-                ShowMapScreen();
-            }
-
-            if (GameSaveManager.Instance != null)
-                GameSaveManager.Instance.SaveGame(this, InventoryManager.Instance, shopManager);
-            return;
-        }
-
-        StartNewStage();
+        // 비차원(Void)도 지도로 진행한다. 적·엘리트 노드는 MapGenerator 가 차원문으로 바꾼다.
+        MapTableData table = GetMapTable();
+        stageProgression.BeginBiome(table, selectedType);
+        MapFlow.ShowMapScreen();
 
         if (GameSaveManager.Instance != null)
-        {
             GameSaveManager.Instance.SaveGame(this, InventoryManager.Instance, shopManager);
-        }
     }
 
 
@@ -1224,20 +1097,22 @@ public class DiceManager : MonoBehaviour
     {
         if (isStartingCombat) return;
         permanentFigureMultiplier = 0f;
+        permanentFigureChips = 0;
+        rewardLegendaryPity = 0;
         //재시작시 가짜 주사위 참조 안전하게 비우기
         currentCombatDebuffs.Clear();
-        pendingDrawTriggers.Clear(); // 골드는 아래에서 초기값으로 다시 맞춘다
+        Debuffs.DropDrawTriggers(); // 골드는 아래에서 초기값으로 다시 맞춘다
 
         // 낡은 변수 대신 우리가 만든 상태 초기화 함수를 씀
-        playerStatus.ResetStatus(100);
+        playerStatus.ResetStatus(StartingMaxHP);
 
-        //덱 초기화 (상점에서 샀던 특수 주사위들을 모두 버리고 기본 11개 + 여정 주사위 1개로)
-        deckManager.InitializeMasterDeck(JourneyDice.FindSource());
+        //덱 초기화 (상점에서 샀던 특수 주사위들을 모두 버리고 캐릭터 주사위 11개 + 여정 주사위 1개로)
+        deckManager.InitializeMasterDeck(JourneyDice.FindSource(), StartingCharacterDie, CharacterStatus.Selected?.StartingDeckSlots);
 
         //골드 초기화 (ShopManager 참조)
         if (shopManager != null)
         {
-            shopManager.currentGold = 50000; // 초기 소지금
+            shopManager.currentGold = BalanceConfig.Current.startGold; // 초기 소지금
             ui?.UpdateGoldUI(shopManager.currentGold);
             // 재시작 및 메인 이동 시 초기 소지금 카운팅 연출 실행 (또는 초기화용)
             if (GoldCounter.Instance != null) GoldCounter.Instance.SetInstant(shopManager.currentGold);
@@ -1252,23 +1127,26 @@ public class DiceManager : MonoBehaviour
         turnContext.figureBonusRerolls = 0;
         Debug.Log("게임이 완전히 초기화되었습니다. 다시 시작합니다.");
         //티켓으로 올렸던 배수를 다시 기본값으로 돌려줌
-        multHighCard = 1.0f;
-        multOnePair = 1.2f;
-        multTwoPair = 1.4f;
-        multTriple = 1.5f;
-        multFullHouse = 1.7f;
-        multFourOfAKind = 1.8f;
-        multStraight = 2.0f;
-        multYacht = 2.5f;
+        ResetHandMultipliers();
 
         //몬스터 초기화
         enemy.ResetMonsterIndex();
         stageProgression.InitFirstBiome(biomeList);
-        // 새로운 스테이지 시작
-        if (UsesMapFlow)
-            BeginNewMapRun();
-        else
-            StartNewStage();
+        GrantStartingFigure();
+        // 새 지도로 다시 시작
+        MapFlow.BeginNewMapRun();
+    }
+
+    // 최대 체력을 영구적으로 올리는 곳(피규어, 체력 아이템, 시너지)은 모두 이 함수를 거칩니다.
+    // 올라간 뒤 OnMaxHPIncreased 피규어(피안화)를 한 번 발동합니다.
+    public void IncreaseMaxHP(int amount, bool healCurrent = true)
+    {
+        if (amount <= 0) return;
+
+        playerMaxHP += amount;
+        if (healCurrent) currentPlayerHP += amount;
+
+        FigureEffectManager.Instance?.EvaluateMaxHPIncreasedTriggers(this, shopManager);
     }
 
     public IEnumerator ShowGameOverPanelDelayed()
@@ -1284,824 +1162,54 @@ public class DiceManager : MonoBehaviour
         }
     }
 
-    public MapTableData GetMapTable()
-    {
-        if (cachedMapTable == null && mapTableAsset != null)
-            cachedMapTable = MapTableData.Parse(mapTableAsset.text);
-        return cachedMapTable;
-    }
-
-    public string GetMapStageLabel(string biomeName)
-    {
-        if (!useMapFlow || stageProgression.currentMap == null) return null;
-        MapTableData table = GetMapTable();
-        int total = table != null ? table.Config.MaxPathLength : MapPathLength(stageProgression.currentMap);
-        MapNode node = stageProgression.FindNode(stageProgression.currentNodeId);
-        if (node == null) return biomeName;
-        if (node.type == MapNodeType.Boss) return $"{biomeName} BOSS";
-        return $"{biomeName} {node.row + 1}/{total}";
-    }
-
-    static int MapPathLength(MapData map)
-    {
-        int length = 1;
-        if (map == null || map.nodes == null) return length;
-        for (int i = 0; i < map.nodes.Count; i++)
-        {
-            if (map.nodes[i] != null && map.nodes[i].row > length)
-                length = map.nodes[i].row;
-        }
-        return length;
-    }
-
-    public bool CanRollJourney()
-    {
-        if (!UsesMapFlow) return false;
-        if (stageProgression.pendingJourneyMove > 0) return false;
-        if (stageProgression.currentNodeId >= 0 && !stageProgression.currentNodeCleared) return false;
-        return true;
-    }
-
-    public bool IsMapNodeSelectable(int nodeId)
-    {
-        MapNode node = stageProgression.FindNode(nodeId);
-        if (node == null) return false;
-        int move = stageProgression.pendingJourneyMove;
-        if (move <= 0) return false;
-        if (stageProgression.currentNodeId >= 0 && !stageProgression.currentNodeCleared) return false;
-        MapTableData table = GetMapTable();
-        bool forceStop = table == null || table.Config.ShopRowForceStop;
-        return MapJourney.IsReachable(stageProgression.currentMap, stageProgression.currentNodeId, nodeId, move, forceStop);
-    }
-
-    public void EnterMapNode(int nodeId)
-    {
-        if (!UsesMapFlow) return;
-        MapNode node = stageProgression.FindNode(nodeId);
-        if (node == null || !IsMapNodeSelectable(nodeId)) return;
-
-        Sfx.Play(SfxId.Journey_Step);
-
-        MapTableData table = GetMapTable();
-        bool forceStop = table == null || table.Config.ShopRowForceStop;
-        int move = stageProgression.pendingJourneyMove;
-        List<int> passed = MapJourney.PassedOnWay(stageProgression.currentMap, stageProgression.currentNodeId, nodeId, move, forceStop);
-        if (stageProgression.passedNodeIds == null) stageProgression.passedNodeIds = new List<int>();
-        for (int i = 0; i < passed.Count; i++)
-        {
-            if (!stageProgression.passedNodeIds.Contains(passed[i]))
-                stageProgression.passedNodeIds.Add(passed[i]);
-        }
-
-        stageProgression.pendingJourneyMove = 0;
-        stageProgression.currentNodeId = nodeId;
-        stageProgression.currentNodeCleared = false;
-        if (stageProgression.visitedNodeIds == null) stageProgression.visitedNodeIds = new List<int>();
-        if (!stageProgression.visitedNodeIds.Contains(nodeId))
-            stageProgression.visitedNodeIds.Add(nodeId);
-
-        pendingBiomeTransition = false;
-        if (table != null) stageProgression.ApplyNodeDifficulty(node, table.Config);
-        SaveMapProgress();
-        OpenCurrentNode(node);
-    }
-
-    // 지도 굴림에 쓰는 덱의 여정 주사위. 못 찾으면 null이며, 굴림은 기본 면 구성으로 대신한다.
-    public DiceData1 GetJourneyDiceData() => JourneyDice.Find(deckManager.masterDeck);
-
-    // 여정 주사위 면 스프라이트. 해골/하트/골드처럼 눈 값이 같아도 면 번호로 고른다.
-    public Sprite GetJourneyFaceSprite(DiceData1 die, int faceIndex)
-    {
-        if (die != null && die.customFaceSprites != null && die.customFaceSprites.Length > 0)
-        {
-            int index = die.customFaceSprites.Length == 1 ? 0 : Mathf.Clamp(faceIndex, 0, die.customFaceSprites.Length - 1);
-            if (die.customFaceSprites[index] != null) return die.customFaceSprites[index];
-        }
-        Dice prefabDice = dicePrefab != null ? dicePrefab.GetComponent<Dice>() : null;
-        if (prefabDice != null && prefabDice.diceFaceSprites != null && prefabDice.diceFaceSprites.Length > 0)
-        {
-            int pip = die != null && die.faceValues != null && faceIndex >= 0 && faceIndex < die.faceValues.Length
-                ? die.faceValues[faceIndex] : JourneyDice.MapPipsFromFaceIndex(faceIndex);
-            return prefabDice.diceFaceSprites[Mathf.Clamp(pip - 1, 0, prefabDice.diceFaceSprites.Length - 1)];
-        }
-        return null;
-    }
-
-    // 굴림 연출 중 빠르게 바꿔 보여 줄 면 스프라이트 하나(무작위 면)
-    public Sprite RandomJourneyFaceSprite()
-    {
-        DiceData1 die = GetJourneyDiceData() ?? JourneyDice.CreateDefault();
-        return GetJourneyFaceSprite(die, JourneyDice.RollFaceIndex(die));
-    }
-
-    // 여정 주사위의 면 하나를 굴려 결과를 계산한다. 상태는 바꾸지 않는다.
-    // 덱에서 여정 주사위를 못 찾아도 기본 면 구성으로 굴려 멈추지 않는다.
-    public JourneyRollResult RollJourneyFace()
-    {
-        DiceData1 die = GetJourneyDiceData();
-        if (die == null || die.faceValues == null || die.faceValues.Length == 0)
-            die = JourneyDice.CreateDefault();
-
-        int faceIndex = JourneyDice.RollFaceIndex(die);
-        // 지도 효과량은 면 번호(1~6). 전투 눈금(faceValues)과 섞지 않는다.
-        int mapPips = JourneyDice.MapPipsFromFaceIndex(faceIndex);
-        SpecialDieEffect effect = die.GetFaceEffect(faceIndex);
-        MapTableData table = GetMapTable();
-
-        var result = new JourneyRollResult
-        {
-            faceIndex = faceIndex,
-            pips = mapPips,
-            effect = effect,
-            faceSprite = GetJourneyFaceSprite(die, faceIndex)
-        };
-
-        // 지도에서는 면 효과만 쓴다. 코팅·위성 효과는 전투 결산에서만 적용한다.
-        switch (effect)
-        {
-            case SpecialDieEffect.Thorn:
-                result.outcome = JourneyOutcome.Damage;
-                result.amount = Mathf.Max(0, mapPips);
-                break;
-            case SpecialDieEffect.Heart:
-                result.outcome = JourneyOutcome.Heal;
-                float healMult = FigureEffectManager.Instance != null ? FigureEffectManager.Instance.GetHealMultiplier() : 1f;
-                result.amount = Mathf.Max(0, TurnCalculator.CalculateHeartHeal(mapPips, healMult));
-                break;
-            case SpecialDieEffect.Coin:
-                result.outcome = JourneyOutcome.Gold;
-                int goldPerPip = table != null ? table.Config.JourneyMapGoldPerPip : 10;
-                result.amount = Mathf.Max(0, mapPips * goldPerPip);
-                break;
-            default:
-                result.outcome = JourneyOutcome.Move;
-                result.amount = Mathf.Max(1, mapPips);
-                break;
-        }
-        return result;
-    }
-
-    // 굴림 결과를 적용한다. 이동이면 true(이동 칸 수 대기), 그 외 효과는 바로 적용하고 false를 돌려준다.
-    public bool ApplyJourneyResult(JourneyRollResult result)
-    {
-        return ApplyJourneyResult(result, out _, false);
-    }
-
-    // appliedAmount: 실제로 깎인 체력 / 회복된 체력 / 지급된 골드(이동이면 0)
-    // deferGoldUi: 골드 숫자 갱신을 코인 날아가기 연출에 맡길 때 true(실제 골드는 바로 올라간다)
-    public bool ApplyJourneyResult(JourneyRollResult result, out int appliedAmount, bool deferGoldUi)
-    {
-        appliedAmount = 0;
-        if (!CanRollJourney()) return false;
-        bool move = result.outcome == JourneyOutcome.Move;
-        if (move)
-            stageProgression.pendingJourneyMove = Mathf.Max(1, result.amount);
-        else
-        {
-            stageProgression.pendingJourneyMove = 0;
-            appliedAmount = ApplyJourneyEffect(result, deferGoldUi);
-        }
-        SaveMapProgress();
-        return move;
-    }
-
-    int ApplyJourneyEffect(JourneyRollResult result, bool deferGoldUi)
-    {
-        MapTableData table = GetMapTable();
-        switch (result.outcome)
-        {
-            case JourneyOutcome.Damage:
-                {
-                    // 지도 피해는 최소 체력 아래로 내려가지 않는다. 이미 그보다 낮으면 더 깎지 않는다.
-                    int minHp = table != null ? table.Config.JourneyDamageMinHp : 1;
-                    int hpBefore = currentPlayerHP;
-                    currentPlayerHP = Mathf.Min(currentPlayerHP, Mathf.Max(minHp, currentPlayerHP - result.amount));
-                    int hpLost = Mathf.Max(0, hpBefore - currentPlayerHP);
-                    UpdateMainUI("");
-                    // 몬스터에게 맞았을 때와 같은 화면 붉어짐·피격음(실제로 깎인 체력이 있을 때만)
-                    if (hpLost > 0)
-                    {
-                        HurtVignetteController.Get(this).PlayShieldOrHealthHit(ui, 0, hpLost, playerStatus.currentShield);
-                        PlayPlayerHurtSound();
-                    }
-                    return hpLost;
-                }
-            case JourneyOutcome.Gold:
-                // 전투와 같은 경로로 지급한다(피규어 골드 증가 효과 포함). 화면 숫자는 deferGoldUi면 코인 연출이 올린다.
-                return shopManager != null ? shopManager.GrantGold(result.amount, deferGoldUi) : 0;
-            case JourneyOutcome.Heal:
-                {
-                    int hpBefore = currentPlayerHP;
-                    playerStatus.Heal(result.amount);
-                    UpdateMainUI("");
-                    return Mathf.Max(0, currentPlayerHP - hpBefore);
-                }
-        }
-        return 0;
-    }
-
-    public MonsterDataSO RollPortalMonster(MapNode node)
-    {
-        var pool = new List<MonsterDataSO>();
-        if (biomeList == null || node == null) return null;
-        for (int i = 0; i < biomeList.Count; i++)
-        {
-            BiomeDataSO biome = biomeList[i];
-            if (biome == null || biome.biomeType == BiomeType.Void) continue;
-            if (biome.biomeMonsters != null)
-            {
-                for (int m = 0; m < biome.biomeMonsters.Count; m++)
-                {
-                    if (biome.biomeMonsters[m] != null)
-                        pool.Add(biome.biomeMonsters[m]);
-                }
-            }
-            if (biome.bossMonster != null)
-                pool.Add(biome.bossMonster);
-        }
-        if (pool.Count == 0) return null;
-
-        int mapSeed = stageProgression.currentMap != null ? stageProgression.currentMap.seed : 0;
-        var rng = new System.Random(unchecked(mapSeed + node.id));
-        return pool[rng.Next(pool.Count)];
-    }
-
-    public void ReturnToMap()
-    {
-        stageProgression.currentNodeCleared = true;
-        pendingBiomeTransition = false;
-        isStageClearing = false;
-        isCalculating = false;
-        ShowMapScreen();
-        SaveMapProgress();
-    }
-
-    public void OnMapLootFinished()
-    {
-        MapNode node = stageProgression.FindNode(stageProgression.currentNodeId);
-        bool boss = node != null && node.type == MapNodeType.Boss;
-        if (boss) pendingBiomeTransition = true;
-
-        MapTableData table = GetMapTable();
-        if (table != null && table.Config.PostBattleShop)
-            PromptShopChoice();
-        else if (boss)
-            OpenBiomeTransition();
-        else
-            ReturnToMap();
-    }
-
-    public void OnShopClosedDuringMap()
-    {
-        if (pendingBiomeTransition)
-            OpenBiomeTransition();
-        else
-            ReturnToMap();
-    }
-
-    void BeginNewMapRun()
-    {
-        MapTableData table = GetMapTable();
-        if (table == null)
-        {
-            Debug.LogWarning("[Map] Map_Table이 없어 직선 진행으로 시작합니다.");
-            StartNewStage();
-            return;
-        }
-
-        stageProgression.BeginRun(UnityEngine.Random.Range(1, int.MaxValue));
-        if (currentBiome == null && biomeList != null)
-            currentBiome = biomeList.Find(b => b.biomeType == BiomeType.Forest);
-        BiomeType biome = currentBiome != null ? currentBiome.biomeType : BiomeType.Forest;
-        stageProgression.BeginBiome(table, biome);
-        EnsureMapUi();
-        ShowMapScreen();
-        SaveMapProgress();
-    }
-
-    void RestoreMapProgress(SaveData data)
-    {
-        MapTableData table = GetMapTable();
-        if (data.mapSaveVersion < 1)
-        {
-            stageProgression.BeginRun(UnityEngine.Random.Range(1, int.MaxValue));
-            stageProgression.biomeIndex = Mathf.Max(0, (currentStage - 1) / 10);
-        }
-        else
-        {
-            stageProgression.runSeed = data.runSeed;
-            stageProgression.biomeIndex = data.biomeIndex;
-            stageProgression.currentNodeId = data.currentNodeId;
-            stageProgression.currentNodeCleared = data.currentNodeCleared;
-            stageProgression.visitedNodeIds = data.visitedNodeIds != null
-                ? new List<int>(data.visitedNodeIds)
-                : new List<int>();
-            stageProgression.passedNodeIds = data.passedNodeIds != null
-                ? new List<int>(data.passedNodeIds)
-                : new List<int>();
-            stageProgression.pendingJourneyMove = data.pendingJourneyMove;
-        }
-
-        BiomeType biome = currentBiome != null ? currentBiome.biomeType : BiomeType.Forest;
-        stageProgression.currentMap = biome == BiomeType.Void || table == null
-            ? null
-            : MapGenerator.Generate(stageProgression.runSeed, stageProgression.biomeIndex, biome, table);
-        if (!MapProgressMatches(stageProgression))
-        {
-            stageProgression.currentNodeId = -1;
-            stageProgression.currentNodeCleared = false;
-            stageProgression.ClearMapTrail();
-        }
-        EnsureMapUi();
-    }
-
-    void OpenBiomeTransition()
-    {
-        pendingBiomeTransition = false;
-        stageProgression.currentNodeCleared = true;
-        stageProgression.biomeIndex++;
-        isStageClearing = false;
-        isCalculating = false;
-        HideMapOverlays();
-        SetBoardVisible(false);
-
-        MapTableData table = GetMapTable();
-        int threshold = table != null ? table.Config.BiomeCountToVoid : 10;
-        BiomeType current = currentBiome != null ? currentBiome.biomeType : BiomeType.Forest;
-        List<BiomeType> options = biomeNavigator.GetNextBiomeOptions(current, stageProgression.biomeIndex, threshold);
-        if (biomeSelectionPanel != null)
-            biomeSelectionPanel.OpenPanel(this, options);
-        SaveMapProgress();
-    }
-
-    void OpenCurrentNode(MapNode node)
-    {
-        if (node == null) return;
-        switch (node.type)
-        {
-            case MapNodeType.Enemy:
-                BeginMapCombat(false, false, null);
-                break;
-            case MapNodeType.Elite:
-                // TODO: 엘리트 몬스터 풀
-                BeginMapCombat(true, false, null);
-                break;
-            case MapNodeType.Boss:
-                BeginMapCombat(false, true, null);
-                break;
-            case MapNodeType.Portal:
-                BeginMapCombat(false, false, RollPortalMonster(node));
-                break;
-            case MapNodeType.Encounter:
-                HideMapOverlays();
-                SetBoardVisible(false);
-                if (encounterEventPanel != null && currentBiome != null)
-                    encounterEventPanel.StartEvent(currentBiome.biomeType);
-                else
-                    ReturnToMap();
-                PlaceTravelChrome();
-                SetHudActive("Book_Button", false);
-                SetHudActive("Deck_BTN", false);
-                break;
-            case MapNodeType.ShopNyaon:
-            case MapNodeType.ShopRonan:
-            case MapNodeType.ShopOpel:
-                HideMapOverlays();
-                SetBoardVisible(false);
-                if (shopManager != null)
-                    shopManager.OpenMapShop(MerchantFor(node.type));
-                else
-                    ReturnToMap();
-                PlaceTravelChrome();
-                break;
-            case MapNodeType.Rest:
-                HideMapOverlays();
-                SetBoardVisible(false);
-                if (restPanel != null) restPanel.Open(this);
-                else ReturnToMap();
-                PlaceTravelChrome();
-                break;
-        }
-    }
-
-    void BeginMapCombat(bool elite, bool boss, MonsterDataSO forcedMonster)
-    {
-        isEliteBattle = elite;
-        mapBossBattle = boss;
-        pendingForcedMonster = forcedMonster;
-        ShowCombatScreen();
-        StartNewStage();
-    }
-
-    static ShopManager.MapMerchant MerchantFor(MapNodeType type)
-    {
-        switch (type)
-        {
-            case MapNodeType.ShopRonan: return ShopManager.MapMerchant.Ronan;
-            case MapNodeType.ShopOpel: return ShopManager.MapMerchant.Opel;
-            default: return ShopManager.MapMerchant.Nyaon;
-        }
-    }
-
-    void ShowMapScreen()
-    {
-        EnsureMapUi();
-        if (restPanel != null) restPanel.Hide();
-        if (opelPanel != null) opelPanel.Hide();
-        SetBoardVisible(false);
-        if (mapPanel != null)
-        {
-            mapPanel.iconSet = mapIconSet;
-            mapPanel.Show(this);
-        }
-        PlaceTravelChrome();
-        UpdateMainUI("");
-    }
-
-    void ShowCombatScreen()
-    {
-        HideMapOverlays();
-        SetBoardVisible(true);
-    }
-
-    void HideMapOverlays()
-    {
-        if (mapPanel != null) mapPanel.Hide();
-        if (restPanel != null) restPanel.Hide();
-        if (opelPanel != null) opelPanel.Hide();
-    }
-
-    static bool MapProgressMatches(StageManager stage)
-    {
-        if (stage == null || stage.currentMap == null) return true;
-        if (stage.currentNodeId >= 0 && stage.FindNode(stage.currentNodeId) == null)
-            return false;
-        if (!NodeListMatches(stage, stage.visitedNodeIds)) return false;
-        if (!NodeListMatches(stage, stage.passedNodeIds)) return false;
-        return true;
-    }
-
-    static bool NodeListMatches(StageManager stage, List<int> ids)
-    {
-        if (ids == null) return true;
-        for (int i = 0; i < ids.Count; i++)
-        {
-            if (stage.FindNode(ids[i]) == null)
-                return false;
-        }
-        return true;
-    }
-
-    void SetBoardVisible(bool visible)
-    {
-        if (rollSlotParent != null) rollSlotParent.gameObject.SetActive(visible);
-        if (keepSlotParent != null) keepSlotParent.gameObject.SetActive(visible);
-        if (ui != null)
-        {
-            if (ui.rollButton != null) ui.rollButton.gameObject.SetActive(visible);
-            if (ui.finishButton != null) ui.finishButton.gameObject.SetActive(visible);
-            if (ui.flameStackRoot != null) ui.flameStackRoot.SetActive(visible);
-            if (ui.resultPanel != null && !visible) ui.resultPanel.SetActive(false);
-            if (!visible)
-            {
-                ui.HideResult();
-                ui.HideShopChoice();
-            }
-        }
-        SetCombatHud(visible);
-        if (visible)
-        {
-            CacheHud();
-            RestoreCombatChrome();
-            if (hudObjects.TryGetValue("ScorePanel", out GameObject score) && score != null)
-            {
-                Image scoreImage = score.GetComponent<Image>();
-                if (scoreImage != null) scoreImage.raycastTarget = true;
-            }
-        }
-        if (!visible && enemy != null)
-            enemy.gameObject.SetActive(false);
-        if (!visible)
-        {
-            HideBoardDice();
-            PlaceTravelChrome();
-        }
-        // 디버프 표시는 전투 화면에서는 나무 패널 옆, 지도 화면에서는 체력 칸 아래로 옮깁니다.
-        travelScreen = !visible;
-        if (DebuffTrackerHud.Instance != null) DebuffTrackerHud.Instance.Place(travelScreen);
-    }
-
-    bool travelScreen;
+    // ===== 지도 =====
+    // 지도 진행은 MapFlowController, 지도 화면의 HUD 배치는 TravelHudLayout이 맡습니다.
+    // 아래는 바깥 스크립트(MapPanel, RestPanel, LootSelectionPanel 등)가 예전 이름 그대로 부를 수 있게 남긴 연결입니다.
+    public MapTableData GetMapTable() => MapFlow.GetMapTable();
+    public string GetMapStageLabel(string biomeName) => MapFlow.GetMapStageLabel(biomeName);
+    public bool CanRollJourney() => MapFlow.CanRollJourney();
+    public bool IsMapNodeSelectable(int nodeId) => MapFlow.IsMapNodeSelectable(nodeId);
+    public void EnterMapNode(int nodeId) => MapFlow.EnterMapNode(nodeId);
+    // 여정 주사위(찾기·면 그림·굴리기)는 JourneyDice가 맡는다.
+    public DiceData1 GetJourneyDiceData() => JourneyDice.FindInDeck(this);
+    public Sprite GetJourneyFaceSprite(DiceData1 die, int faceIndex) => JourneyDice.FaceSprite(this, die, faceIndex);
+    public Sprite RandomJourneyFaceSprite() => JourneyDice.RandomFaceSprite(this);
+    public JourneyRollResult RollJourneyFace() => JourneyDice.Roll(this);
+    public bool ApplyJourneyResult(JourneyRollResult result, out int appliedAmount, bool deferGoldUi) => MapFlow.ApplyJourneyResult(result, out appliedAmount, deferGoldUi);
+    public void ReturnToMap() => MapFlow.ReturnToMap();
+    public void OnMapLootFinished() => MapFlow.OnMapLootFinished();
+    public void OnShopClosedDuringMap() => MapFlow.OnShopClosedDuringMap();
 
     // 디버프 표시처럼 실행 중에 붙는 HUD가 기존 HUD 위치를 기준으로 자리를 잡을 때 씁니다.
-    internal RectTransform HudRect(string objectName)
+    internal RectTransform HudRect(string objectName) => Hud.RectOf(objectName);
+
+    // 이벤트는 선언한 클래스 안에서만 부를 수 있어서 MapFlowController가 이 함수로 알립니다.
+    internal void RaiseMapCombatStarted() => MapCombatStarted?.Invoke();
+
+    // 주사위 프리팹의 Dice 컴포넌트. 여정 주사위 굴림 연출이 면을 여러 번 바꿀 때 매번 꺼내지 않도록 한 번만 꺼내 둔다.
+    // 이 씬의 DiceManager가 들고 있어서 씬이 바뀌면 같이 정리된다.
+    Dice dicePrefabDice;
+    internal Dice DicePrefabDice => dicePrefabDice != null ? dicePrefabDice : (dicePrefabDice = dicePrefab != null ? dicePrefab.GetComponent<Dice>() : null);
+
+    public static event UnityAction<int> OnChangeMaxHP;
+
+    /// <summary>
+    /// 플레이어의 최대 체력을 변경합니다.
+    /// 이벤트를 발생시킵니다.
+    /// </summary>
+    /// <param name="value"></param>
+    public void ChangeMaxHPWithNotification(int value)
     {
-        CacheHud();
-        return PlacementRect(objectName);
+        playerMaxHP = value;
+        OnChangeMaxHP?.Invoke(value);
     }
 
-    void PlaceTravelChrome()
+    /// <summary>
+    /// 플레이어의 최대 체력을 이벤트를 발생시키지 않고 조용히 변경합니다.
+    /// </summary>
+    /// <param name="value"></param>
+    public void ChangeMaxHP(int value)
     {
-        CacheHud();
-        if (biomeBackgroundImage != null)
-        {
-            biomeBackgroundImage.gameObject.SetActive(true);
-            biomeBackgroundImage.enabled = true;
-            biomeBackgroundImage.transform.SetAsFirstSibling();
-            if (stageProgression != null && stageProgression.currentBiome != null && stageProgression.currentBiome.backgroundImage != null)
-                biomeBackgroundImage.sprite = stageProgression.currentBiome.backgroundImage;
-        }
-
-        if (mapPanel != null && mapPanel.gameObject.activeSelf)
-            mapPanel.transform.SetSiblingIndex(1);
-
-        RaiseHud("ScorePanel");
-        if (hudObjects.TryGetValue("ScorePanel", out GameObject score) && score != null)
-        {
-            Image scoreImage = score.GetComponent<Image>();
-            if (scoreImage != null) scoreImage.raycastTarget = false;
-        }
-        RaiseHud("FigureSlotArea");
-        RaiseHud("Setting_BTN");
-        EnableHudControl("Book_Button");
-        EnableHudControl("Deck_BTN");
-        EnableHudControl("Setting_BTN");
-        EnableHudControl("CoinPanel");
-        EnableHudControl("HeartPanel");
-        EnableHudControl("FigureSlotArea");
-        ApplyTravelChrome();
-    }
-
-    class HudRectSnapshot
-    {
-        public RectTransform rect;
-        public Transform parent;
-        public int siblingIndex;
-        public Vector2 anchorMin;
-        public Vector2 anchorMax;
-        public Vector2 pivot;
-        public Vector2 anchoredPosition;
-        public Vector2 sizeDelta;
-        public Vector3 localScale;
-        public bool raycast;
-        public bool hasImage;
-    }
-
-    readonly Dictionary<string, HudRectSnapshot> combatPlacements = new Dictionary<string, HudRectSnapshot>();
-    bool combatPlacementsSaved;
-    bool travelPlacementApplied;
-
-    static readonly string[] TravelPlacementNames = { "Book_Button", "Deck_BTN", "CoinPanel", "HeartPanel" };
-
-    void SaveCombatPlacements()
-    {
-        if (combatPlacementsSaved) return;
-        CacheHud();
-        combatPlacementsSaved = true;
-        for (int i = 0; i < TravelPlacementNames.Length; i++)
-        {
-            string objectName = TravelPlacementNames[i];
-            if (!hudObjects.TryGetValue(objectName, out GameObject target) || target == null) continue;
-            RectTransform rect = target.GetComponent<RectTransform>();
-            if (rect == null) continue;
-            Image image = target.GetComponent<Image>();
-            combatPlacements[objectName] = new HudRectSnapshot
-            {
-                rect = rect,
-                parent = rect.parent,
-                siblingIndex = rect.GetSiblingIndex(),
-                anchorMin = rect.anchorMin,
-                anchorMax = rect.anchorMax,
-                pivot = rect.pivot,
-                anchoredPosition = rect.anchoredPosition,
-                sizeDelta = rect.sizeDelta,
-                localScale = rect.localScale,
-                raycast = image != null && image.raycastTarget,
-                hasImage = image != null
-            };
-        }
-    }
-
-    void ApplyTravelChrome()
-    {
-        SaveCombatPlacements();
-        if (!hudObjects.TryGetValue("ScorePanel", out GameObject score) || score == null) return;
-        RectTransform canvas = score.transform.parent as RectTransform;
-        if (canvas == null) return;
-
-        RectTransform deck = PlacementRect("Deck_BTN");
-        RectTransform book = PlacementRect("Book_Button");
-        RectTransform coin = PlacementRect("CoinPanel");
-        RectTransform heart = PlacementRect("HeartPanel");
-
-        if (deck != null)
-            PlaceBottomLeftCenter(deck, canvas, new Vector2(130f, 120f));
-        if (book != null)
-            PlaceBottomLeftCenter(book, canvas, new Vector2(130f, 300f));
-        FitTravelStatusPanels(coin, heart);
-        Vector2 coinPos = new Vector2(312f, -32f);
-        // 남색 패널에서는 골드·체력 칸이 같은 폭이라 지도 화면에서도 오른쪽 끝을 맞춥니다.
-        Vector2 heartPos = new Vector2(coinPos.x, coinPos.y - 66f);
-        if (coin != null)
-        {
-            PlaceAnchored(coin, canvas, new Vector2(0f, 1f), coinPos);
-            SetPanelRaycast(coin, false);
-        }
-        if (heart != null)
-        {
-            PlaceAnchored(heart, canvas, new Vector2(0f, 1f), heartPos);
-            SetPanelRaycast(heart, false);
-        }
-        travelPlacementApplied = true;
-    }
-
-    void RestoreCombatChrome()
-    {
-        SaveCombatPlacements();
-        if (!travelPlacementApplied) return;
-        foreach (KeyValuePair<string, HudRectSnapshot> pair in combatPlacements)
-        {
-            HudRectSnapshot snap = pair.Value;
-            if (snap.rect == null) continue;
-            snap.rect.SetParent(snap.parent, false);
-            snap.rect.anchorMin = snap.anchorMin;
-            snap.rect.anchorMax = snap.anchorMax;
-            snap.rect.pivot = snap.pivot;
-            snap.rect.sizeDelta = snap.sizeDelta;
-            snap.rect.anchoredPosition = snap.anchoredPosition;
-            snap.rect.localScale = snap.localScale;
-            snap.rect.SetSiblingIndex(Mathf.Clamp(snap.siblingIndex, 0, snap.parent.childCount - 1));
-            if (snap.hasImage)
-            {
-                Image image = snap.rect.GetComponent<Image>();
-                if (image != null) image.raycastTarget = snap.raycast;
-            }
-        }
-        travelPlacementApplied = false;
-    }
-
-    void FitTravelStatusPanels(RectTransform coin, RectTransform heart)
-    {
-        float width = 0f;
-        if (coin != null && combatPlacements.TryGetValue("CoinPanel", out HudRectSnapshot coinSnap))
-            width = Mathf.Max(width, coinSnap.sizeDelta.x);
-        if (heart != null && combatPlacements.TryGetValue("HeartPanel", out HudRectSnapshot heartSnap))
-            width = Mathf.Max(width, heartSnap.sizeDelta.x);
-        ApplyTravelPanel(coin, "CoinPanel", width);
-        ApplyTravelPanel(heart, "HeartPanel", width);
-    }
-
-    void ApplyTravelPanel(RectTransform rect, string objectName, float width)
-    {
-        if (rect == null || !combatPlacements.TryGetValue(objectName, out HudRectSnapshot snap)) return;
-        Vector2 size = snap.sizeDelta;
-        if (width > 0f) size.x = width;
-        rect.sizeDelta = size;
-        rect.localScale = snap.localScale * 0.7f;
-    }
-
-    static void PlaceBottomLeftCenter(RectTransform rect, RectTransform canvas, Vector2 center)
-    {
-        rect.SetParent(canvas, false);
-        rect.anchorMin = Vector2.zero;
-        rect.anchorMax = Vector2.zero;
-        rect.anchoredPosition = center;
-        rect.SetAsLastSibling();
-    }
-
-    static void PlaceAnchored(RectTransform rect, RectTransform canvas, Vector2 anchor, Vector2 position)
-    {
-        rect.SetParent(canvas, false);
-        rect.anchorMin = anchor;
-        rect.anchorMax = anchor;
-        rect.anchoredPosition = position;
-        rect.SetAsLastSibling();
-    }
-
-    void HideBoardDice()
-    {
-        Dice[] dice = FindObjectsByType<Dice>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
-        for (int i = 0; i < dice.Length; i++)
-        {
-            if (dice[i] != null) dice[i].gameObject.SetActive(false);
-        }
-    }
-
-    void SetHudActive(string objectName, bool active)
-    {
-        if (!hudObjects.TryGetValue(objectName, out GameObject target) || target == null) return;
-        target.SetActive(active);
-    }
-
-    RectTransform PlacementRect(string objectName)
-    {
-        if (!hudObjects.TryGetValue(objectName, out GameObject target) || target == null) return null;
-        return target.GetComponent<RectTransform>();
-    }
-
-    static void SetPanelRaycast(RectTransform rect, bool enabled)
-    {
-        Image image = rect.GetComponent<Image>();
-        if (image != null) image.raycastTarget = enabled;
-    }
-
-    void RaiseHud(string objectName)
-    {
-        if (!hudObjects.TryGetValue(objectName, out GameObject target) || target == null) return;
-        target.SetActive(true);
-        target.transform.SetAsLastSibling();
-    }
-
-    void EnableHudControl(string objectName)
-    {
-        if (!hudObjects.TryGetValue(objectName, out GameObject target) || target == null) return;
-        target.SetActive(true);
-        Button button = target.GetComponent<Button>();
-        if (button != null) button.interactable = true;
-    }
-
-    static readonly string[] CombatHudNames =
-    {
-        "ScorePanel_Outer", "Hand Description Text", "Active Figure Text", "Stage_Panel",
-        "Drop_Rate_Panel", "slot_counter_Dice", "slot_counter_chip (1)", "plaque_chips_mult", "panel_score", "Snack"
-    };
-
-    static readonly string[] TravelHudNames =
-    {
-        "CoinPanel", "HeartPanel", "FigureSlotArea", "Setting_BTN", "Book_Button", "Deck_BTN"
-    };
-
-    readonly Dictionary<string, GameObject> hudObjects = new Dictionary<string, GameObject>();
-    bool hudCached;
-
-    void SetCombatHud(bool combat)
-    {
-        CacheHud();
-        for (int i = 0; i < CombatHudNames.Length; i++)
-        {
-            if (hudObjects.TryGetValue(CombatHudNames[i], out GameObject target) && target != null)
-                target.SetActive(combat);
-        }
-        if (hudObjects.TryGetValue("EnemyHPSlider", out GameObject enemyHp) && enemyHp != null)
-            enemyHp.SetActive(combat);
-        if (!combat)
-        {
-            for (int i = 0; i < TravelHudNames.Length; i++)
-            {
-                if (hudObjects.TryGetValue(TravelHudNames[i], out GameObject target) && target != null)
-                    target.SetActive(true);
-            }
-        }
-    }
-
-    void CacheHud()
-    {
-        if (hudCached) return;
-        hudCached = true;
-        var transforms = FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None);
-        var wanted = new HashSet<string>();
-        for (int i = 0; i < CombatHudNames.Length; i++) wanted.Add(CombatHudNames[i]);
-        for (int i = 0; i < TravelHudNames.Length; i++) wanted.Add(TravelHudNames[i]);
-        wanted.Add("ScorePanel");
-        wanted.Add("EnemyHPSlider");
-        for (int i = 0; i < transforms.Length; i++)
-        {
-            if (transforms[i] == null || !wanted.Contains(transforms[i].name)) continue;
-            if (!hudObjects.ContainsKey(transforms[i].name))
-                hudObjects[transforms[i].name] = transforms[i].gameObject;
-        }
-    }
-
-    void EnsureMapUi()
-    {
-        Canvas canvas = FindFirstObjectByType<Canvas>();
-        if (mapPanel == null && canvas != null)
-        {
-            var go = new GameObject("MapRoot", typeof(RectTransform), typeof(MapPanel));
-            go.transform.SetParent(canvas.transform, false);
-            mapPanel = go.GetComponent<MapPanel>();
-            go.SetActive(false);
-        }
-        if (restPanel == null)
-            Debug.LogWarning("[Map] RestPanel이 씬에 없습니다. MainScene_Map의 배치를 확인하세요.");
-        if (opelPanel == null && canvas != null)
-        {
-            var go = new GameObject("OpelPanel", typeof(RectTransform), typeof(OpelPanel));
-            go.transform.SetParent(canvas.transform, false);
-            opelPanel = go.GetComponent<OpelPanel>();
-            go.SetActive(false);
-        }
-        if (mapIconSet == null)
-        {
-            mapIconSet = ScriptableObject.CreateInstance<MapIconSet>();
-            mapIconSet.FillDefaultColors();
-        }
-        if (mapPanel != null) mapPanel.iconSet = mapIconSet;
-    }
-
-    void SaveMapProgress()
-    {
-        if (GameSaveManager.Instance != null)
-            GameSaveManager.Instance.SaveGame(this, InventoryManager.Instance, shopManager);
+        playerMaxHP = value;
     }
 }

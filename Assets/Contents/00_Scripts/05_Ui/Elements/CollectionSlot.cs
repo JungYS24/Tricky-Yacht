@@ -7,6 +7,10 @@ public class CollectionSlot : MonoBehaviour
     public Image figureIcon;
     public TextMeshProUGUI nameText;
     public Button slotButton;
+    [SerializeField] private GameObject selectionOutline;
+    [SerializeField] private GameObject columnDivider;
+    [SerializeField] private GameObject rowDivider;
+
 
     [Header("미해금 상태 처리용")]
     public Sprite unknownQuestionSprite;
@@ -66,5 +70,24 @@ public class CollectionSlot : MonoBehaviour
         {
             manager.OpenFigureDetail(currentFigure);
         }
+    }
+
+    public void SetSelected(FigureItemSO figure)
+    {
+        bool selected = figure != null && figure == currentFigure;
+        if (slotButton.targetGraphic != null)
+            slotButton.targetGraphic.color = selected
+                ? new Color(0.60f, 0.69f, 0.46f, 0.31f)
+                : Color.clear;
+        if (selectionOutline != null) selectionOutline.SetActive(selected);
+    }
+
+    public void SetDividers(bool hasRightNeighbor, bool hasBelowNeighbor, float rowSpacing)
+    {
+        if (columnDivider != null) columnDivider.SetActive(hasRightNeighbor);
+        if (rowDivider == null) return;
+        rowDivider.SetActive(hasBelowNeighbor);
+        if (hasBelowNeighbor && rowDivider.transform is RectTransform dividerRect)
+            dividerRect.anchoredPosition = new Vector2(dividerRect.anchoredPosition.x, -rowSpacing * 0.5f);
     }
 }

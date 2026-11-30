@@ -4,7 +4,8 @@
 public enum BossAbilityType
 {
     None,       // 일반 몬스터 또는 능력 없음
-    FakeDice    // 가짜 주사위 변이 능력
+    FakeDice,   // 가짜 주사위 변이 능력
+    DevilDice   // 최종보스 악마주사위 (DevilDiceBoss)
 }
 
 [CreateAssetMenu(fileName = "NewMonsterData", menuName = "ScriptableObjects/MonsterData")]
@@ -21,7 +22,12 @@ public class MonsterDataSO : ScriptableObject
     public Sprite monsterSprite;
     public RuntimeAnimatorController animatorController;
 
+    [Header("Boss BGM (보스 전용, 비우면 바이옴 BGM 유지)")]
+    public AudioClip bossBGM;
+    public AudioClip bossPhase2BGM;
+
     [Header("Monster Stats")]
+    public MonsterGrade monsterGrade = MonsterGrade.Normal;
     public int maxHp;
     public int baseAtk;
     public float evasionRate;

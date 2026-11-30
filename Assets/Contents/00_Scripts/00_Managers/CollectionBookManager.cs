@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.InputSystem;
+using UnityEngine.Serialization;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -49,10 +50,10 @@ public class CollectionBookManager : MonoBehaviour
     [Header("책갈피 탭")]
     public Button figureTabButton;
     public Button synergyTabButton;
-    public Button achievementTabButton; // 업적은 아직 기능 없음
+    [FormerlySerializedAs("achievementTabButton")] public Button ticketTabButton; // 예전 업적 탭 자리
     public TextMeshProUGUI figureTabLabel;
     public TextMeshProUGUI synergyTabLabel;
-    public TextMeshProUGUI achievementTabLabel;
+    [FormerlySerializedAs("achievementTabLabel")] public TextMeshProUGUI ticketTabLabel;
     public Color tabSelectedColor = Color.white;
     public Color tabUnselectedColor = new Color(0.72f, 0.72f, 0.72f, 1f);
     public float tabSelectedOffsetX = -16f; // 선택된 탭이 책 밖으로 더 나오는 거리
@@ -61,6 +62,8 @@ public class CollectionBookManager : MonoBehaviour
     public GameObject figurePageRoot;
     public GameObject synergyPageRoot;
     public SynergyWikiDisplayer synergyWiki;
+    public GameObject ticketPageRoot;
+    public TicketBookPage ticketPage;
 
     [Header("피규어 페이지 헤더")]
     public TextMeshProUGUI titleText;
@@ -69,17 +72,28 @@ public class CollectionBookManager : MonoBehaviour
     public Button nextBiomeButton;
 
     [Header("피규어 페이지 넘김")]
-    public int slotsPerPage = 15;
+    public int slotsPerPage = 9;
     public Button prevPageButton;
     public Button nextPageButton;
     public TextMeshProUGUI pageText;
 
+    [SerializeField] private RectTransform figureGridWindow;
+    [SerializeField] private RectTransform figureIndexFooter;
+
+    private GridLayoutGroup figureGrid;
+    private float normalFigureRowSpacing;
+    private Vector2 normalFigureWindowSize;
+    private Vector2 normalFigureWindowPosition;
+    private Vector2 normalFigureFooterPosition;
+
     private readonly List<CollectionSlot> slotPool = new List<CollectionSlot>();
     private List<FigureItemSO> currentFilteredList = new List<FigureItemSO>();
     private readonly Dictionary<Button, Vector2> tabBasePositions = new Dictionary<Button, Vector2>();
+    private FigureItemSO selectedFigure;
     private int currentPage;
     private bool isInitialized;
-    private bool isSynergyPageOpen;
+    private enum BookTab { Figure, Synergy, Ticket }
+    private BookTab openTab;
 
     public TextMeshProUGUI currentFilterText;
 
@@ -111,6 +125,7 @@ public class CollectionBookManager : MonoBehaviour
 
         masterFigureDatabase = masterFigureDatabase.OrderBy(f => (int)f.sourceBiomes.FirstOrDefault()).ToList();
 
+        CacheFigureIndexLayout();
         GenerateFilterButtons(); // 시작할 때 필터 버튼 자동 생성
 
         if (dimButton != null) dimButton.onClick.AddListener(CloseCollectionBook);
@@ -119,13 +134,15 @@ public class CollectionBookManager : MonoBehaviour
             figureTabButton.onClick.AddListener(ShowFigurePage);
         if (synergyTabButton != null && !HasPersistentMethod(synergyTabButton, nameof(ShowSynergyPage)))
             synergyTabButton.onClick.AddListener(ShowSynergyPage);
+        if (ticketTabButton != null && !HasPersistentMethod(ticketTabButton, nameof(ShowTicketPage)))
+            ticketTabButton.onClick.AddListener(ShowTicketPage);
         if (prevBiomeButton != null) prevBiomeButton.onClick.AddListener(() => StepBiomeFilter(-1));
         if (nextBiomeButton != null) nextBiomeButton.onClick.AddListener(() => StepBiomeFilter(1));
         if (prevPageButton != null) prevPageButton.onClick.AddListener(() => ChangePage(-1));
         if (nextPageButton != null) nextPageButton.onClick.AddListener(() => ChangePage(1));
         if (detailPanel != null) detailPanel.synergyClicked = ShowSynergy;
 
-        foreach (var tab in new[] { figureTabButton, synergyTabButton, achievementTabButton })
+        foreach (var tab in new[] { figureTabButton, synergyTabButton, ticketTabButton })
         {
             if (tab != null) tabBasePositions[tab] = ((RectTransform)tab.transform).anchoredPosition;
         }
@@ -137,10 +154,13 @@ public class CollectionBookManager : MonoBehaviour
         if (keyboard == null || !keyboard.escapeKey.wasPressedThisFrame) return;
 
         // 정렬 드롭다운 → 상세 → 필터창 → 도감 순서로 하나씩 닫는다.
-        if (isSynergyPageOpen && synergyWiki != null && synergyWiki.IsOrderDropdownExpanded)
+        if (openTab == BookTab.Synergy && synergyWiki != null && synergyWiki.IsOrderDropdownExpanded)
             synergyWiki.CloseOrderDropdown();
         else if (detailPanel != null && detailPanel.panelRoot != null && detailPanel.panelRoot.activeSelf)
+        {
             detailPanel.ClosePanel();
+            foreach (CollectionSlot slot in slotPool) slot.SetSelected(null);
+        }
         else if (biomeFilterPanelRoot != null && biomeFilterPanelRoot.activeSelf)
             CloseBiomeFilterPanel();
         else
@@ -197,9 +217,10 @@ public class CollectionBookManager : MonoBehaviour
 #if UNITY_EDITOR
         Debug.Log("[CollectionBook] tab -> figure");
 #endif
-        isSynergyPageOpen = false;
+        openTab = BookTab.Figure;
         if (figurePageRoot != null) figurePageRoot.SetActive(true);
         if (synergyPageRoot != null) synergyPageRoot.SetActive(false);
+        if (ticketPageRoot != null) ticketPageRoot.SetActive(false);
         UpdateTabVisuals();
         RefreshCollectionBoard();
     }
@@ -211,15 +232,35 @@ public class CollectionBookManager : MonoBehaviour
 #endif
         if (synergyPageRoot == null) return;
 
-        isSynergyPageOpen = true;
+        openTab = BookTab.Synergy;
         // 상세창과 바이옴 필터는 피규어 페이지 전용
         if (detailPanel != null) detailPanel.ClosePanel();
         CloseBiomeFilterPanel();
 
         if (figurePageRoot != null) figurePageRoot.SetActive(false);
+        if (ticketPageRoot != null) ticketPageRoot.SetActive(false);
         SetPagerVisible(false);
         synergyPageRoot.SetActive(true);
         if (synergyWiki != null) synergyWiki.Refresh();
+        UpdateTabVisuals();
+    }
+
+    public void ShowTicketPage()
+    {
+#if UNITY_EDITOR
+        Debug.Log("[CollectionBook] tab -> ticket");
+#endif
+        if (ticketPageRoot == null) return;
+
+        openTab = BookTab.Ticket;
+        if (detailPanel != null) detailPanel.ClosePanel();
+        CloseBiomeFilterPanel();
+
+        if (figurePageRoot != null) figurePageRoot.SetActive(false);
+        if (synergyPageRoot != null) synergyPageRoot.SetActive(false);
+        SetPagerVisible(false);
+        ticketPageRoot.SetActive(true);
+        if (ticketPage != null) ticketPage.Refresh();
         UpdateTabVisuals();
     }
 
@@ -308,6 +349,12 @@ public class CollectionBookManager : MonoBehaviour
             : currentFilteredList.Count;
 
         EnsureSlotPool(visibleCount);
+        FigureItemSO visibleSelection = GetVisibleSelection(startIndex, visibleCount);
+        int columns = figureGrid != null && figureGrid.constraint == GridLayoutGroup.Constraint.FixedColumnCount
+            ? figureGrid.constraintCount
+            : 0;
+        UpdateFigureIndexLayout(visibleCount, columns);
+        float rowSpacing = figureGrid != null ? figureGrid.spacing.y : 0f;
         for (int i = 0; i < slotPool.Count; i++)
         {
             CollectionSlot slot = slotPool[i];
@@ -318,6 +365,17 @@ public class CollectionBookManager : MonoBehaviour
             FigureItemSO figure = currentFilteredList[startIndex + i];
             int figureState = GetFigureState(figure);
             slot.Setup(figure, figureState == 2, figureState >= 1, this);
+            slot.SetSelected(visibleSelection);
+            slot.SetDividers(
+                columns > 0 && i % columns < columns - 1 && i + 1 < visibleCount,
+                columns > 0 && i + columns < visibleCount,
+                rowSpacing);
+        }
+
+        if (openTab == BookTab.Figure && collectionPanelRoot != null && collectionPanelRoot.activeInHierarchy)
+        {
+            if (visibleSelection != null) OpenFigureDetail(visibleSelection);
+            else if (detailPanel != null) detailPanel.ClosePanel();
         }
 
         if (progressText != null)
@@ -341,7 +399,27 @@ public class CollectionBookManager : MonoBehaviour
 
     public void OpenFigureDetail(FigureItemSO figure)
     {
+        if (figure == null || !currentFilteredList.Contains(figure)) return;
+        selectedFigure = figure;
+        foreach (CollectionSlot slot in slotPool) slot.SetSelected(figure);
         if (detailPanel != null) detailPanel.OpenPanel(currentFilteredList, figure);
+    }
+
+    private FigureItemSO GetVisibleSelection(int startIndex, int visibleCount)
+    {
+        int selectedIndex = currentFilteredList.IndexOf(selectedFigure);
+        if (selectedIndex >= startIndex && selectedIndex < startIndex + visibleCount)
+            return selectedFigure;
+
+        FigureItemSO encountered = null;
+        for (int index = startIndex; index < startIndex + visibleCount; index++)
+        {
+            FigureItemSO figure = currentFilteredList[index];
+            int state = GetFigureState(figure);
+            if (state == 2) return figure;
+            if (state == 1 && encountered == null) encountered = figure;
+        }
+        return encountered;
     }
 
     private void EnsureSlotPool(int count)
@@ -351,6 +429,35 @@ public class CollectionBookManager : MonoBehaviour
             GameObject slotGo = Instantiate(collectionSlotPrefab, gridContentParent);
             slotPool.Add(slotGo.GetComponent<CollectionSlot>());
         }
+    }
+
+    private void CacheFigureIndexLayout()
+    {
+        figureGrid = gridContentParent != null ? gridContentParent.GetComponent<GridLayoutGroup>() : null;
+        if (figureGrid == null || figureGridWindow == null || figureIndexFooter == null) return;
+
+        normalFigureRowSpacing = figureGrid.spacing.y;
+        normalFigureWindowSize = figureGridWindow.sizeDelta;
+        normalFigureWindowPosition = figureGridWindow.anchoredPosition;
+        normalFigureFooterPosition = figureIndexFooter.anchoredPosition;
+    }
+
+    private void UpdateFigureIndexLayout(int visibleCount, int columns)
+    {
+        if (columns < 1 || figureGridWindow == null || figureIndexFooter == null) return;
+
+        const float compactRowSpacing = 8f;
+        const float bottomInset = 6f;
+        int rows = Mathf.CeilToInt(visibleCount / (float)columns);
+        bool useCompactRows = UsePaging && rows > 2;
+        float rowSpacing = useCompactRows ? Mathf.Min(normalFigureRowSpacing, compactRowSpacing) : normalFigureRowSpacing;
+        figureGrid.spacing = new Vector2(figureGrid.spacing.x, rowSpacing);
+
+        float contentHeight = figureGrid.padding.vertical + rows * figureGrid.cellSize.y + Mathf.Max(0, rows - 1) * rowSpacing;
+        float extraHeight = useCompactRows ? Mathf.Max(0f, contentHeight + bottomInset - normalFigureWindowSize.y) : 0f;
+        figureGridWindow.sizeDelta = normalFigureWindowSize + Vector2.up * extraHeight;
+        figureGridWindow.anchoredPosition = normalFigureWindowPosition - Vector2.up * (extraHeight * (1f - figureGridWindow.pivot.y));
+        figureIndexFooter.anchoredPosition = normalFigureFooterPosition - Vector2.up * extraHeight;
     }
 
     private int GetPageCount()
@@ -379,9 +486,9 @@ public class CollectionBookManager : MonoBehaviour
 
     private void UpdateTabVisuals()
     {
-        SetTabSelected(figureTabButton, !isSynergyPageOpen);
-        SetTabSelected(synergyTabButton, isSynergyPageOpen);
-        SetTabSelected(achievementTabButton, false);
+        SetTabSelected(figureTabButton, openTab == BookTab.Figure);
+        SetTabSelected(synergyTabButton, openTab == BookTab.Synergy);
+        SetTabSelected(ticketTabButton, openTab == BookTab.Ticket);
     }
 
     private void SetTabSelected(Button tab, bool selected)
@@ -402,7 +509,7 @@ public class CollectionBookManager : MonoBehaviour
     {
         if (figureTabLabel != null) figureTabLabel.text = LocalizationManager.GetUi("UI_TAB_FIGURE", "피규어");
         if (synergyTabLabel != null) synergyTabLabel.text = LocalizationManager.GetUi("UI_TAB_SYNERGY", "시너지");
-        if (achievementTabLabel != null) achievementTabLabel.text = LocalizationManager.GetUi("UI_TAB_ACHIEVEMENT", "업적");
+        if (ticketTabLabel != null) ticketTabLabel.text = LocalizationManager.GetUi("UI_TAB_TICKET", "티켓");
     }
 
     // 런 중이면 현재 바이옴, 아니면 전체

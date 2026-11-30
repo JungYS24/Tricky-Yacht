@@ -32,7 +32,7 @@ public static class GameStateRestorer
         dm.stageBonusChips = data.stageBonusChips;
 
         //세이브에 값이 없으면 기본 100으로, 있으면 세이브된 값으로 덮어씌움
-        dm.playerMaxHP = data.playerMaxHP > 0 ? data.playerMaxHP : 100;
+        dm.playerMaxHP = data.playerMaxHP > 0 ? data.playerMaxHP : BalanceConfig.Current.playerMaxHP;
 
         //세이브 파일에서 보호막 불러오기 및 UI 갱신
         dm.currentShield = data.currentShield;
@@ -83,6 +83,13 @@ public static class GameStateRestorer
             {
                 newDice.faceValues = (int[])dData.faceValues.Clone();
                 newDice.specialEffect = (SpecialDieEffect)dData.specialEffect;
+                // 예전 상점 홀수·짝수는 specialEffect가 비어 있어, 면 구성으로 보강한다.
+                if (newDice.specialEffect == SpecialDieEffect.None)
+                {
+                    SpecialDieEffect inferred = SpecialDiceSprites.ResolveOddEven(newDice.specialEffect, newDice.faceValues);
+                    if (inferred != SpecialDieEffect.None)
+                        newDice.specialEffect = inferred;
+                }
             }
 
             // 면별 효과와 여정 주사위 표시를 복원합니다. 구버전 저장에는 없으므로 에셋 값을 그대로 둡니다.
@@ -151,6 +158,8 @@ public static class GameStateRestorer
             foreach (string fID in data.ownedFigureIDs)
             {
                 var item = GameSaveManager.Instance.FindFigureByID(fID);
+                // 아이디로 못 찾으면 이름으로 한 번 더 찾는다(아이디가 비어 있던 피규어는 이름으로 저장된다).
+                if (item == null) item = GameSaveManager.Instance.FindItemByName(fID) as FigureItemSO;
                 if (item != null) InventoryManager.Instance.RestoreItem(item);
                 else Debug.LogError($"[피규어 복원 실패] 저장된 아이디: '{fID}'를 찾을 수 없습니다.");
             }
@@ -167,7 +176,7 @@ public static class GameStateRestorer
             foreach (string sName in data.ownedSnackIDs)
             {
                 var item = GameSaveManager.Instance.FindItemByName(sName);
-                if (item != null) InventoryManager.Instance.AddItem(item);
+                if (item is SnackItemSO) InventoryManager.Instance.RestoreItem(item);
             }
         }
         foreach (string tName in data.ownedTicketIDs)
@@ -189,7 +198,10 @@ public static class GameStateRestorer
         dm.figureBonusRerolls = data.figureBonusRerolls;
         dm.turnContext.debuffRerollPenalty = skipCombatBootstrap ? 0 : Mathf.Max(0, data.debuffRerollPenalty);
         dm.isPeppermintActive = data.isPeppermintActive;
-
+        dm.isNextCombatHPTiedToOne = data.isNextCombatHPTiedToOne;
+        dm.wandererRestoreHP = Mathf.Max(0, data.wandererRestoreHP);
+        dm.extraShopSlots = data.extraShopSlots;
+        dm.rewardLegendaryPity = Mathf.Max(0, data.rewardLegendaryPity);
         if (dm.biomeList.Count > 0)
         {
             dm.currentBiome = dm.biomeList.Find(b => (int)b.biomeType == data.savedBiomeType);
@@ -208,7 +220,7 @@ public static class GameStateRestorer
             MonsterDataSO savedMonster = GetMonsterDataByName(dm, data.savedMonsterName);
             if (savedMonster != null)
             {
-                dm.enemy.RestoreMonster(savedMonster, data.savedMonsterHP, data.savedMonsterMaxHP, data.savedMonsterAttack, data.savedMonsterIndex, data.savedMonsterCurrentTurn, data.savedMonsterMaxTurn);
+                dm.enemy.RestoreMonster(savedMonster, data.savedMonsterHP, data.savedMonsterMaxHP, data.savedMonsterAttack, data.savedMonsterIndex, data.savedMonsterCurrentTurn, data.savedMonsterMaxTurn, data.savedDevilAwakened, data.savedMonsterBaseAttack);
             }
             else dm.enemy.Initialize(dm.currentStage, dm.currentBiome); // 에러 방지용 안전장치
 
@@ -251,6 +263,7 @@ public static class GameStateRestorer
         }
         dm.permanentFigureMultiplier =
     data.permanentFigureMultiplier;
+        dm.permanentFigureChips = data.permanentFigureChips;
 
         dm.figureKillCounts.Clear();
 

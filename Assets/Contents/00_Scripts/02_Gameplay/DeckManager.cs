@@ -9,12 +9,20 @@ public class DeckManager
     public List<DiceData1> drawPile = new List<DiceData1>();
     public List<DiceData1> discardPile = new List<DiceData1>();
 
-    // 시작 덱: 기본 주사위 11개 + 여정 주사위 1개 = 12개. 에셋을 못 찾으면 코드 기본 면 구성으로 만든다.
-    public void InitializeMasterDeck(DiceItemSO journeySource = null)
+    // 여정 주사위 1개와 시작 주사위 11개로 덱을 구성한다.
+    public const int StartingCharacterDiceCount = 11;
+
+    public void InitializeMasterDeck(DiceItemSO journeySource = null, DiceItemSO startingDie = null,
+        IReadOnlyList<DiceItemSO> startingDeckSlots = null)
     {
         masterDeck.Clear();
         masterDeck.Add(JourneyDice.Create(journeySource));
-        for (int i = 0; i < 11; i++) masterDeck.Add(new DiceData1());
+        for (int i = 0; i < StartingCharacterDiceCount; i++)
+        {
+            DiceItemSO die = startingDeckSlots != null && i < startingDeckSlots.Count ? startingDeckSlots[i] : null;
+            if (die == null) die = startingDie;
+            masterDeck.Add(die != null ? die.CreateDiceData() : new DiceData1());
+        }
     }
 
     // 덱에 여정 주사위가 없으면(구버전 저장 등) 기본 주사위 1개를 여정 주사위로 바꾼다. 바꿨으면 true.
@@ -120,6 +128,12 @@ public class DeckManager
     public List<DiceData1> GetRandomDiceForCoating(int count)
     {
         return masterDeck.OrderBy(x => Random.value).Take(count).ToList();
+    }
+
+    // 파괴·희생으로 지울 수 있는 주사위 전체(여정 주사위 제외). 파괴 선택창 리롤 후보.
+    public List<DiceData1> GetDestructionCandidates()
+    {
+        return masterDeck.Where(x => !IsProtected(x)).ToList();
     }
 
     // 파괴·희생으로 지울 주사위 선택용. 여정 주사위는 후보에서 뺀다.

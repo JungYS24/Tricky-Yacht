@@ -11,12 +11,27 @@ public class InventorySlot : MonoBehaviour, IPointerClickHandler, IPointerEnterH
     public bool isEmpty = true;
     public BaseItemDataSO currentItem;
 
+    // 같은 스낵이 몇 개 겹쳐 있는지 표시. 씬에서 연결하지 않으면 처음 2개가 될 때 코드가 만든다.
     public TextMeshProUGUI countText;
-    public int currentStack = 0;
 
     private InventoryManager manager;
     public SnackUseEntry PendingSnack { get; private set; }
-    public bool CountsAsOwnedSnack => !isEmpty && (PendingSnack == null || !PendingSnack.committed || PendingSnack.preserved);
+
+    // 이 칸에 들어 있는 개수. 스낵은 같은 것끼리 한 칸에 쌓이고, 피규어는 항상 1개.
+    public int Count { get; private set; }
+
+    // 지금 가지고 있다고 볼 개수. 이번 턴에 먹기로 확정됐지만 아직 사라지지 않은 1개는 뺀다(소모 방지 피규어로 지킨 것은 포함).
+    public int OwnedSnackCount
+    {
+        get
+        {
+            if (isEmpty) return 0;
+            bool eating = PendingSnack != null && PendingSnack.committed && !PendingSnack.preserved && !PendingSnack.settled;
+            return eating ? Count - 1 : Count;
+        }
+    }
+
+    public bool CountsAsOwnedSnack => OwnedSnackCount > 0;
 
     public void MarkSnackUsed(SnackUseEntry entry, Color tint)
     {
@@ -48,7 +63,9 @@ public class InventorySlot : MonoBehaviour, IPointerClickHandler, IPointerEnterH
         ClearSlot();
     }
 
-    public void SetItem(BaseItemDataSO item)
+    public void SetItem(BaseItemDataSO item) => SetItem(item, 1);
+
+    public void SetItem(BaseItemDataSO item, int count)
     {
         ReleaseSnackReservation();
         currentItem = item;
@@ -57,6 +74,25 @@ public class InventorySlot : MonoBehaviour, IPointerClickHandler, IPointerEnterH
         itemIcon.color = Color.white;
         itemIcon.gameObject.SetActive(true);
         FigureFeedback.Bind(this, item as FigureItemSO);
+        Count = Mathf.Max(1, count);
+        RefreshCount();
+    }
+
+    // 같은 스낵을 더 얻었을 때. 이번 턴 사용 예약·연출은 건드리지 않는다.
+    public void AddCount(int amount)
+    {
+        if (isEmpty || amount <= 0) return;
+        Count += amount;
+        RefreshCount();
+    }
+
+    // 1개를 뺀다. 마지막 1개였으면 칸을 비운다.
+    public void RemoveOne()
+    {
+        if (isEmpty) return;
+        if (Count <= 1) { ClearSlot(); return; }
+        Count--;
+        RefreshCount();
     }
 
     public void ClearSlot()
@@ -65,10 +101,10 @@ public class InventorySlot : MonoBehaviour, IPointerClickHandler, IPointerEnterH
         FigureFeedback.Bind(this, null);
         currentItem = null;
         isEmpty = true;
+        Count = 0;
         itemIcon.sprite = null;
         itemIcon.gameObject.SetActive(false);
 
-        currentStack = 0;
         if (countText != null) countText.gameObject.SetActive(false);
 
         // 슬롯이 비워질 때 크기 연출 중이었다면 초기화
@@ -76,14 +112,57 @@ public class InventorySlot : MonoBehaviour, IPointerClickHandler, IPointerEnterH
         transform.localScale = originalScale;
     }
 
-    public void AddStack()
+    // 2개 이상일 때만 칸 오른쪽 아래에 "×3"처럼 보여 준다.
+    private void RefreshCount()
     {
-        currentStack++;
-        if (countText != null)
+        if (Count < 2)
         {
-            countText.text = currentStack.ToString();
-            countText.gameObject.SetActive(true);
+            if (countText != null) countText.gameObject.SetActive(false);
+            return;
         }
+        EnsureCountText();
+        LayoutCountText();
+        countText.SetText("×{0}", Count);
+        countText.gameObject.SetActive(true);
+    }
+
+    // 디버프 개수 표시(DebuffTrackerHud)와 같은 숫자 글꼴·외곽선을 쓴다.
+    private void EnsureCountText()
+    {
+        if (countText != null) return;
+        var go = new GameObject("Snack Count", typeof(RectTransform), typeof(TextMeshProUGUI));
+        go.layer = gameObject.layer;
+        var rect = (RectTransform)go.transform;
+        rect.SetParent(transform, false);
+        rect.anchorMin = rect.anchorMax = new Vector2(1f, 0f);
+        rect.pivot = new Vector2(1f, 0f);
+        countText = go.GetComponent<TextMeshProUGUI>();
+        TMP_FontAsset font = DebuffFeedback.NumberFont();
+        if (font != null) countText.font = font;
+        Material outline = DebuffFeedback.NumberMaterial(countText.font);
+        if (outline != null) countText.fontSharedMaterial = outline;
+        countText.alignment = TextAlignmentOptions.BottomRight;
+        countText.textWrappingMode = TextWrappingModes.NoWrap;
+        countText.color = Color.white;
+        countText.raycastTarget = false;
+        createdCountText = true;
+    }
+
+    private bool createdCountText;
+
+    // 코드가 만든 글자만 칸 크기에 맞춰 배치한다(씬에서 직접 연결한 글자는 그대로 둔다).
+    private void LayoutCountText()
+    {
+        if (!createdCountText) return;
+        var own = (RectTransform)transform;
+        float size = Mathf.Min(own.rect.width, own.rect.height);
+        float fontRatio = manager != null ? manager.snackCountFontScale : 0.26f;
+        Vector2 offset = manager != null ? manager.snackCountPos : new Vector2(0.08f, -0.18f);
+        RectTransform rect = countText.rectTransform;
+        rect.sizeDelta = new Vector2(size, size * 0.45f);
+        rect.anchoredPosition = new Vector2(size * offset.x, size * offset.y);
+        countText.fontSize = size * fontRatio;
+        rect.SetAsLastSibling(); // 스낵이 사라질 때 생기는 빛 알갱이보다 위에 보이게
     }
 
     public void OnPointerClick(PointerEventData eventData)
@@ -96,7 +175,10 @@ public class InventorySlot : MonoBehaviour, IPointerClickHandler, IPointerEnterH
         }
 
         //몬스터가 죽어있는 상태(전투 종료 및 연출 대기 중)라면 인벤토리 상호작용 차단!
-        if (manager.diceManager != null && manager.diceManager.enemy != null && manager.diceManager.enemy.IsDead)
+        // 지도 화면에서는 직전 전투의 몬스터가 다음 전투 전까지 죽은 상태로 남아 있으므로 막지 않는다.
+        DiceManager dm = manager.diceManager;
+        bool onMap = dm != null && dm.mapPanel != null && dm.mapPanel.gameObject.activeInHierarchy;
+        if (!onMap && dm != null && dm.enemy != null && dm.enemy.IsDead)
         {
             return;
         }
@@ -131,12 +213,6 @@ public class InventorySlot : MonoBehaviour, IPointerClickHandler, IPointerEnterH
                     manager.figureDetailPanel.OpenPanel(manager.ownedFigures, figure);
                 }
             }
-            //티켓 클릭 시 전용 팝업 열기
-            else if (currentItem is TicketItemSO ticket)
-            {
-                if (manager.ticketDetailPanel != null)
-                    manager.ticketDetailPanel.OpenPanel(manager.ownedTickets, ticket);
-            }
         }
         // 우클릭: 피규어 판매 팝업 띄우기
         else if (eventData.button == PointerEventData.InputButton.Right)
@@ -152,11 +228,11 @@ public class InventorySlot : MonoBehaviour, IPointerClickHandler, IPointerEnterH
     {
         if (!isEmpty && currentItem != null)
         {
-            //피규어 또는 티켓일 때 호버(눌림) 연출 실행
-            if (currentItem is FigureItemSO || currentItem is TicketItemSO)
+            //피규어일 때 호버(눌림) 연출 실행
+            if (currentItem is FigureItemSO)
             {
-                // 둘 중 하나의 패널이라도 열려있으면 꿀렁이는 연출 방지
-                if (!FigureDetailPanel.IsPanelOpen && !TicketDetailPanel.IsPanelOpen)
+                // 상세 패널이 열려있으면 꿀렁이는 연출 방지
+                if (!FigureDetailPanel.IsPanelOpen)
                 {
                     StartScaleTransition(originalScale * hoverScaleFactor);
                 }
@@ -170,8 +246,8 @@ public class InventorySlot : MonoBehaviour, IPointerClickHandler, IPointerEnterH
 
     public void OnPointerExit(PointerEventData eventData)
     {
-        //마우스가 나갈 때 원래 크기로 복구 (피규어 & 티켓)
-        if (!isEmpty && (currentItem is FigureItemSO || currentItem is TicketItemSO))
+        //마우스가 나갈 때 원래 크기로 복구 (피규어)
+        if (!isEmpty && currentItem is FigureItemSO)
         {
             StartScaleTransition(originalScale);
         }

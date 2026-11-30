@@ -14,6 +14,11 @@ public class AudioControl : MonoBehaviour
     [Header("재생 소스")]
     public AudioSource sfxSource;
 
+    // 볼륨·피치 배율 재생(Sfx.Play(id, volumeScale, pitchScale))용. 겹쳐도 서로 끊지 않게 몇 개를 돌려 쓴다.
+    const int ScaledSourceCount = 4;
+    private AudioSource[] scaledSources;
+    private int nextScaledSource;
+
     [Header("슬라이더 (비우면 이름 검색)")]
     public Slider masterSlider;
     public Slider bgmSlider;
@@ -100,6 +105,47 @@ public class AudioControl : MonoBehaviour
         EnsureSfxSource();
         if (sfxSource != null && clip != null)
             sfxSource.PlayOneShot(clip, volume);
+    }
+
+    public AudioSource PlaySFXScaled(AudioEvent audioEvent, float volumeScale, float pitchScale)
+    {
+        if (audioEvent == null) return null;
+        AudioSource source = NextScaledSource();
+        return audioEvent.PlayScaled(source, volumeScale, pitchScale) ? source : null;
+    }
+
+    // 쉬고 있는 소스를 먼저, 모두 재생 중이면 가장 오래전에 쓴 소스를 쓴다.
+    private AudioSource NextScaledSource()
+    {
+        EnsureSfxSource();
+        if (scaledSources == null || scaledSources.Length != ScaledSourceCount)
+            scaledSources = new AudioSource[ScaledSourceCount];
+
+        AudioMixerGroup group = sfxSource != null ? sfxSource.outputAudioMixerGroup : FindMixerGroup("SFX");
+        for (int i = 0; i < scaledSources.Length; i++)
+        {
+            if (scaledSources[i] != null) continue;
+            var holder = new GameObject("SFXScaledSource_" + i);
+            holder.transform.SetParent(transform, false);
+            AudioSource created = holder.AddComponent<AudioSource>();
+            created.playOnAwake = false;
+            created.loop = false;
+            scaledSources[i] = created;
+        }
+
+        int pick = -1;
+        for (int k = 0; k < scaledSources.Length; k++)
+        {
+            int i = (nextScaledSource + k) % scaledSources.Length;
+            if (!scaledSources[i].isPlaying) { pick = i; break; }
+        }
+        if (pick < 0) pick = nextScaledSource % scaledSources.Length;
+        nextScaledSource = (pick + 1) % scaledSources.Length;
+
+        AudioSource source = scaledSources[pick];
+        source.Stop();
+        source.outputAudioMixerGroup = group; // AudioEvent 에 믹서 그룹이 있으면 그쪽이 덮어쓴다
+        return source;
     }
 
     private void ApplySavedVolumes()

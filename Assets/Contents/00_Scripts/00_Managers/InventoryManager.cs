@@ -11,7 +11,6 @@ public class InventoryManager : MonoBehaviour
     [Header("참조")]
     public DiceManager diceManager;
     public FigureDetailPanel figureDetailPanel; // 피규어 상세 정보 패널
-    public TicketDetailPanel ticketDetailPanel; //티켓 상세 정보 패널
 
     [Header("슬롯 배열")]
     public Transform figureSlotParent; // 피규어가 생성될 부모 위치 (FigureSlotArea)
@@ -22,19 +21,21 @@ public class InventoryManager : MonoBehaviour
     public Color snackUsedTint = new Color(0.55f, 0.55f, 0.55f, 0.85f);
     [Min(0.05f)] public float snackDissolveDuration = 0.65f;
     [Min(0.05f)] public float snackRestoreDuration = 0.18f;
+
+    [Header("스낵 개수 표시 (×3)")]
+    [Tooltip("칸 크기 대비 글자 크기")]
+    [Range(0.15f, 0.7f)] public float snackCountFontScale = 0.26f;
+    [Tooltip("칸 오른쪽 아래 모서리 기준 위치 (칸 크기 대비, y가 작을수록 아래)")]
+    public Vector2 snackCountPos = new Vector2(0.08f, -0.18f);
     private SnackUseController snackUses;
     public SnackUseController SnackUses => snackUses ?? (snackUses = new SnackUseController(this));
 
-    [Header("티켓 슬롯 설정")]
-    public Transform ticketSlotParent;
-    public GameObject ticketSlotPrefab;
-
-    //보유 중인 티켓 리스트
+    //보유 중인 티켓 리스트 (먹은 장수만큼 같은 티켓이 여러 번 들어감, 화면에는 도감 티켓 탭에서 보여줌)
     public List<TicketItemSO> ownedTickets = new List<TicketItemSO>();
-    private List<GameObject> activeTicketSlots = new List<GameObject>();
 
     [Header("인벤토리 용량 제한")]
-    public int maxSnackSlots = 5;   // 스낵칸 최대 5개로 제한
+    public int maxSnackSlots = 4;
+    public int SnackCapacity => Mathf.Min(snackSlots.Length, maxSnackSlots);
 
     // 보유 중인 피규어 리스트 (무한 소지)
     public List<FigureItemSO> ownedFigures = new List<FigureItemSO>();
@@ -52,6 +53,7 @@ public class InventoryManager : MonoBehaviour
     public GameObject tooltipPanel;
     public RectTransform tooltipRect;
     public TextMeshProUGUI descText;
+    private ItemTooltipLayout tooltipLayout;
 
     private InventorySlot targetSellSlot;
 
@@ -66,7 +68,14 @@ public class InventoryManager : MonoBehaviour
         }
 
         // 스낵 슬롯 초기화
-        foreach (var slot in snackSlots) slot.Initialize(this);
+        for (int i = 0; i < snackSlots.Length; i++)
+        {
+            InventorySlot slot = snackSlots[i];
+            slot.Initialize(this);
+            var juice = slot.GetComponent<UiHoverIdleJuice>();
+            if (juice != null) juice.WorldShakeAmount = 0f;
+            if (i >= SnackCapacity) slot.gameObject.SetActive(false);
+        }
 
         if (sellButton != null) sellButton.onClick.AddListener(SellTargetItem);
 
@@ -99,9 +108,7 @@ public class InventoryManager : MonoBehaviour
 
         FigureEffectManager.Instance?.RebuildCache(); // 초기화 시 캐시 갱신
 
-        //티켓 슬롯도 같이 비워줌
-        foreach (var slotGo in activeTicketSlots) Destroy(slotGo);
-        activeTicketSlots.Clear();
+        //티켓도 같이 비워줌
         ownedTickets.Clear();
 
         foreach (var slot in snackSlots) slot.ClearSlot();
@@ -141,6 +148,7 @@ public class InventoryManager : MonoBehaviour
             newSlot.Initialize(this);
             newSlot.SetItem(figure);
             activeFigureSlots.Add(newSlotGo);
+            newSlotGo.SetActive(true);
 
             //피규어 획득 즉시(OnAcquired) 발동하는 효과 적용
             // (거북 등껍질, 바나나 왕관 등의 최대 체력 증가)
@@ -166,51 +174,84 @@ public class InventoryManager : MonoBehaviour
         //티켓 아이템이 들어올 경우 처리
         else if (item is TicketItemSO ticket)
         {
-            foreach (var slotGo in activeTicketSlots)
-            {
-                InventorySlot slot = slotGo.GetComponent<InventorySlot>();
-                if (slot.currentItem == ticket)
-                {
-                    slot.AddStack();
-                    return true;
-                }
-            }
-
             ownedTickets.Add(ticket);
-            GameObject newSlotGo = Instantiate(ticketSlotPrefab, ticketSlotParent);
-            InventorySlot newSlot = newSlotGo.GetComponent<InventorySlot>();
-            newSlot.Initialize(this);
-            newSlot.SetItem(ticket);
-            newSlot.AddStack();
-            activeTicketSlots.Add(newSlotGo);
             return true;
         }
-        else if (item is SnackItemSO)
+        else if (item is SnackItemSO snack)
         {
-            return PlaceIntoEmptySlot(item, snackSlots, maxSnackSlots);
+            return AddSnack(snack, allowLegacySlot: !applyAcquiredEffects);
         }
         return false;
+    }
+
+    // 같은 스낵이 이미 있으면 그 칸에 쌓고(개수 제한 없음), 처음 얻는 스낵만 빈 칸을 쓴다.
+    private bool AddSnack(SnackItemSO snack, bool allowLegacySlot)
+    {
+        InventorySlot same = FindSnackSlot(snack);
+        if (same != null)
+        {
+            same.AddCount(1);
+            return true;
+        }
+        return PlaceIntoEmptySlot(snack, snackSlots, allowLegacySlot ? snackSlots.Length : SnackCapacity);
+    }
+
+    // 같은 스낵이 들어 있는 칸. 없으면 null.
+    public InventorySlot FindSnackSlot(SnackItemSO snack)
+    {
+        if (snack == null) return null;
+        foreach (InventorySlot slot in snackSlots)
+        {
+            if (slot != null && !slot.isEmpty && slot.currentItem is SnackItemSO owned && SnackItemSO.IsSameSnack(owned, snack))
+                return slot;
+        }
+        return null;
+    }
+
+    // 이어하기에서 예전 다섯 번째 칸을 보존한다. 빈 자리가 생기면 칸을 옮겨 사용 예약도 함께 유지한다.
+    internal void PromoteLegacySnack()
+    {
+        int capacity = SnackCapacity;
+        if (capacity >= snackSlots.Length || snackSlots[capacity].isEmpty) return;
+
+        for (int i = 0; i < capacity; i++)
+        {
+            InventorySlot empty = snackSlots[i];
+            if (!empty.isEmpty) continue;
+
+            InventorySlot legacy = snackSlots[capacity];
+            var emptyRect = (RectTransform)empty.transform;
+            var legacyRect = (RectTransform)legacy.transform;
+            Vector2 reservePosition = legacyRect.anchoredPosition;
+            legacyRect.anchoredPosition = emptyRect.anchoredPosition;
+            empty.gameObject.SetActive(false);
+            emptyRect.anchoredPosition = reservePosition;
+            snackSlots[i] = legacy;
+            snackSlots[capacity] = empty;
+            legacy.gameObject.SetActive(true);
+            return;
+        }
     }
 
     public void CollectTicketNamesForSave(List<string> destination)
     {
         destination.Clear();
 
-        foreach (var slotGo in activeTicketSlots)
+        foreach (var ticket in ownedTickets)
         {
-            if (slotGo == null) continue;
-
-            var slot = slotGo.GetComponent<InventorySlot>();
-
-            if (slot == null || slot.isEmpty ||
-                !(slot.currentItem is TicketItemSO ticket))
-                continue;
-
-            for (int i = 0; i < slot.currentStack; i++)
-            {
-                destination.Add(ticket.itemName);
-            }
+            if (ticket != null) destination.Add(ticket.itemName);
         }
+    }
+
+    // 해당 족보 티켓을 몇 장 먹었는지 (도감 숫자 = 이 값 + 1)
+    public int GetTicketCount(HandType handType)
+    {
+        int count = 0;
+        foreach (var ticket in ownedTickets)
+        {
+            if (ticket != null && ticket.targetHand == handType) count++;
+        }
+        return count;
     }
 
     private bool PlaceIntoEmptySlot(BaseItemDataSO item, InventorySlot[] slots, int maxLimit)
@@ -233,7 +274,7 @@ public class InventoryManager : MonoBehaviour
     {
         targetSellSlot = slot;
 
-        int sellPrice = Mathf.FloorToInt(slot.currentItem.price * 0.5f);
+        int sellPrice = Mathf.FloorToInt(slot.currentItem.price * BalanceConfig.Current.sellRatio);
         if (sellPriceText != null) sellPriceText.text = LocalizationManager.GetSys("SYS_SELL_PRICE", "판매: {0} G", sellPrice);
 
         if (sellPopupRoot != null)
@@ -295,7 +336,7 @@ public class InventoryManager : MonoBehaviour
     {
         if (targetSellSlot == null || targetSellSlot.isEmpty) return;
 
-        int sellPrice = Mathf.FloorToInt(targetSellSlot.currentItem.price * 0.5f);
+        int sellPrice = Mathf.FloorToInt(targetSellSlot.currentItem.price * BalanceConfig.Current.sellRatio);
 
         if (diceManager != null && diceManager.shopManager != null)
         {
@@ -329,9 +370,12 @@ public class InventoryManager : MonoBehaviour
     // 툴팁 표시 함수
     public void ShowTooltip(string desc, RectTransform slotRect)
     {
-        if (descText == null || tooltipPanel == null) return;
+        if (descText == null || tooltipPanel == null || slotRect == null) return;
+        if (tooltipRect == null) tooltipRect = tooltipPanel.GetComponent<RectTransform>();
+        if (tooltipRect == null) return;
+        if (tooltipLayout == null) tooltipLayout = new ItemTooltipLayout(tooltipRect, descText);
 
-        descText.text = desc;
+        descText.text = desc ?? string.Empty;
         tooltipPanel.SetActive(true);
 
         //툴팁이 다른 모든 UI(튜토리얼 가림막 포함)보다 앞에 오도록 설정
@@ -344,10 +388,11 @@ public class InventoryManager : MonoBehaviour
         tooltipRect.SetAsLastSibling();
 
         // 툴팁 위치를 슬롯 근처로 조정 (상점과 동일한 방식)
-        tooltipRect.pivot = new Vector2(0f, 0.5f);
-        tooltipRect.position = slotRect.position;
-        // x, y 값을 조절하여 마우스/슬롯을 가리지 않게 오프셋 부여
-        tooltipRect.localPosition += new Vector3(0f, -50f, 0f);
+        tooltipRect.pivot = new Vector2(1f, 0.5f);
+        tooltipLayout.Fit();
+        tooltipRect.position = slotRect.TransformPoint(new Vector3(slotRect.rect.xMin, slotRect.rect.center.y, 0f));
+        tooltipRect.anchoredPosition += new Vector2(-12f, 0f);
+        tooltipLayout.ClampToCanvas();
     }
 
     public bool RestoreItem(BaseItemDataSO item)
@@ -364,11 +409,6 @@ public class InventoryManager : MonoBehaviour
     // 심연의 딜러 조우자 이벤트를 위한 티켓 완전 초기화 함수
     public void ClearAllTickets()
     {
-        foreach (var slotGo in activeTicketSlots)
-        {
-            if (slotGo != null) Destroy(slotGo);
-        }
-        activeTicketSlots.Clear();
         ownedTickets.Clear();
     }
 }

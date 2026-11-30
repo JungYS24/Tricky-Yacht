@@ -43,6 +43,8 @@ UI,UI_BONUS_STAGE,전투 누적,Combat Bonus,戦闘累積,战斗累计,
 UI,UI_BONUS_PRISM,프리즘,Prism,プリズム,棱镜,
 UI,UI_BONUS_SATELLITE,위성,Satellite,衛星,卫星,
 UI,UI_SATELLITE_TAG,(위성),(Sat),(衛星),(卫星),
+UI,UI_ODD_TAG,(홀수),(Odd),(奇数),(奇数),
+UI,UI_EVEN_TAG,(짝수),(Even),(偶数),(偶数),
 UI,UI_MULT_VALUE,<color=#FDE470>{0}</color>,<color=#FDE470>{0}</color>,<color=#FDE470>{0}</color>,<color=#FDE470>{0}</color>,
 UI,UI_COLLECTION_PROGRESS,{0} : {1} / {2},{0} : {1} / {2},{0} : {1} / {2},{0} : {1} / {2},
 UI,UI_BIOME_FILTER,바이옴 : {0},Biome : {0},バイオーム: {0},生态区域: {0},
@@ -58,6 +60,10 @@ You overcame every trial and conquered the Void.","<color=#00FF00>GAME CLEAR!</c
 UI,UI_UNKNOWN,???,???,???,???,
 UI,UI_DAMAGE_VALUE,<color=#FF5555>= {0} 데미지</color>,<color=#FF5555>= {0} Damage</color>,<color=#FF5555>= {0} ダメージ</color>,<color=#FF5555>= {0} 伤害</color>,
 UI,UI_FLAME_DAMAGE,화염 데미지! <color=#FF4500>-{0}</color>,Flame damage! <color=#FF4500>-{0}</color>,火炎ダメージ！ <color=#FF4500>-{0}</color>,火焰伤害！ <color=#FF4500>-{0}</color>,
+UI,UI_DEVIL_SNACK,간식 시간! <color=#FF4500>-{0}</color>,Snack Time! <color=#FF4500>-{0}</color>,おやつの時間！ <color=#FF4500>-{0}</color>,点心时间！ <color=#FF4500>-{0}</color>,최종보스 1페이즈 간식 시간: 매 턴 끝 추가 피해
+UI,UI_DEVIL_BREATH,심연의 숨결! <color=#FF4500>-{0}</color>,Abyssal Breath! <color=#FF4500>-{0}</color>,深淵の息吹！ <color=#FF4500>-{0}</color>,深渊吐息！ <color=#FF4500>-{0}</color>,최종보스 2페이즈 심연의 숨결: 매 턴 끝 추가 피해
+UI,UI_DEVIL_PHASE2_TITLE,PHASE 2,PHASE 2,PHASE 2,PHASE 2,최종보스 각성 연출 끝에 나오는 큰 제목
+UI,UI_DEVIL_CORRUPTED_NAME,타락한 악마주사위,Corrupted Devil Dice,堕落した悪魔のサイコロ,堕落的恶魔骰子,최종보스 2페이즈 이름(각성 연출 제목 아래)
 UI,UI_GOLD_PRICE,{0} G,{0} G,{0} G,{0} G,
 UI,UI_SHOP_TITLE_NYAON,"냐온 딜레마, 기묘한 상점","Nyaon Dilemma's Curious Shop",ニャオン・ジレンマの奇妙な店,喵昂·迪莱玛的奇妙商店,
 UI,UI_SHOP_TITLE_RONAN,남작 로넌의 골동품 상점,Baron Ronan's Antique Shop,ロナン男爵の骨董品店,罗南男爵的古董店,
@@ -74,6 +80,20 @@ UI,UI_MAP_JOURNEY_GOLD,+{0}G,+{0}G,+{0}G,+{0}G,
 UI,UI_TAB_FIGURE,피규어,Figures,フィギュア,手办,
 UI,UI_TAB_SYNERGY,시너지,Synergy,シナジー,联动,
 UI,UI_TAB_ACHIEVEMENT,업적,Achievements,実績,成就,
+UI,UI_TAB_TICKET,티켓,Tickets,チケット,门票,
+UI,UI_TICKET_BOOK_TITLE,티켓 도감,Ticket Collection,チケット図鑑,门票图鉴,
+UI,UI_TICKET_BOOK_DESC,{0} 달성 시 {1}배,{0}: x{1} multiplier,{0}達成時 {1}倍,达成{0}时 {1}倍,
+UI,UI_TICKET_BOOK_MULT,배수 {0}배 → {1}배 (다음 강화),Multiplier x{0} → x{1} (next upgrade),倍率 {0}倍 → {1}倍 (次の強化),倍率 {0}倍 → {1}倍（下次强化）,
+UI,UI_TICKET_BOOK_EXAMPLE,족보 예시,Example Hand,役の例,牌型示例,
+UI,UI_TICKET_BOOK_HOWTO,티켓팩을 열면 티켓 3장 중 1장을 골라 얻습니다.,Open a Ticket Pack to pick 1 of 3 tickets.,チケットパックを開くと、3枚の中から1枚を選んで獲得します。,打开门票包，可从3张门票中选择1张。,
+UI,UI_PICK_COATING,코팅할 주사위를 고르세요,Choose a die to coat,コーティングするサイコロを選んでください,选择要涂层的骰子,
+UI,UI_PICK_COATING_HINT,주사위를 눌러 코팅해요,Click a die to coat it,サイコロを押すとコーティングします,点击骰子进行涂层,
+UI,UI_PICK_STAMP,스탬프를 찍을 주사위를 고르세요,Choose a die to stamp,スタンプを押すサイコロを選んでください,选择要盖章的骰子,
+UI,UI_PICK_STAMP_HINT,주사위를 눌러 스탬프를 찍어요,Click a die to stamp it,サイコロを押すとスタンプを押します,点击骰子盖章,
+UI,UI_PICK_SATELLITE,위성을 달 주사위를 고르세요,Choose a die for the satellite,衛星を付けるサイコロを選んでください,选择要装配卫星的骰子,
+UI,UI_PICK_SATELLITE_HINT,주사위를 눌러 위성을 달아요,Click a die to attach the satellite,サイコロを押すと衛星を付けます,点击骰子装配卫星,
+UI,UI_PICK_DESTROY,삭제할 주사위를 고르세요,Choose a die to remove,削除するサイコロを選んでください,选择要删除的骰子,
+UI,UI_PICK_DESTROY_HINT,주사위를 눌러 덱에서 삭제해요,Click a die to remove it from your deck,サイコロを押すとデッキから削除します,点击骰子将其从牌组中删除,
 UI,UI_COLLECTION_TITLE,피규어 도감,Figure Collection,フィギュア図鑑,手办图鉴,
 UI,UI_COLLECTION_COUNT,{0} / {1},{0} / {1},{0} / {1},{0} / {1},
 UI,UI_PAGE_INDICATOR,{0} / {1},{0} / {1},{0} / {1},{0} / {1},
@@ -89,3 +109,172 @@ UI,UI_MONSTER_GRADE_BOSS,보스,Boss,ボス,首领,
 UI,UI_PANEL_SCORE,점수,Score,スコア,得分,왼쪽 계산 패널 점수 칸 제목
 UI,UI_PANEL_ROLLS,굴리기,Rolls,ロール,投骰,왼쪽 계산 패널 남은 굴리기 칸 제목
 UI,UI_PANEL_FINISHES,끝내기,Finish,終了,结束,왼쪽 계산 패널 남은 끝내기 칸 제목
+UI,UI_CHARSELECT_TITLE,캐릭터 선택,Character Select,キャラクター選択,选择角色,캐릭터 선택창 제목
+UI,UI_CHARSELECT_GUIDE,캐릭터를 선택하세요,Select a character,キャラクターを選択してください,请选择角色,캐릭터 선택창 정보 패널 안내
+UI,UI_CHARSELECT_DEDICATED_DICE,전용 주사위,Signature Dice,専用ダイス,专属骰子,캐릭터 선택창 스탯 칩 라벨
+UI,UI_CHARSELECT_DEDICATED_FIGURE,전용 피규어,Signature Figure,専用フィギュア,专属手办,캐릭터 선택창 스탯 칩 라벨
+UI,UI_CHARSELECT_CANCEL,취소,Cancel,キャンセル,取消,캐릭터 선택창 취소 버튼
+UI,UI_CHARSELECT_START,시작,Start,スタート,开始,캐릭터 선택창 시작 버튼
+UI,UI_CHARSELECT_CONFIRM,{0}(으)로 시작할까요?,Start as {0}?,{0}で始めますか？,以{0}开始？,캐릭터 선택창 시작 확인 패널
+UI,UI_TUTORIAL_STEP_01,트리키 요트에 온 걸 환영합니다. 기본 조작만 빠르게 알려 드릴게요.,Welcome to Tricky Yacht! Let's quickly go over the basic controls.,Tricky Yachtへようこそ。基本操作だけ手早くご案内します。,欢迎来到Tricky Yacht！我们来快速了解一下基本操作。,튜토리얼 1 시작 안내
+UI,UI_TUTORIAL_STEP_02,지도에서는 여정 주사위를 굴려 앞으로 나아갑니다. 굴리기 버튼을 눌러 보세요.,"On the map, roll the Journey Dice to move forward. Press the Roll button.",マップでは旅のサイコロを振って先へ進みます。「振る」ボタンを押してみましょう。,在地图上，投掷旅途骰子来前进。请按下「投骰」按钮。,튜토리얼 2 여정 주사위
+UI,UI_TUTORIAL_STEP_02_MOVE,{0}칸까지 이동할 수 있어요. 빛나는 노드를 눌러 이동합니다.,You can move up to {0} spaces. Click a glowing node to move there.,{0}マスまで移動できます。光っているノードを押して移動しましょう。,最多可以移动{0}格。点击发光的节点即可移动。,튜토리얼 2 결과: 이동 면(1~3)
+UI,UI_TUTORIAL_STEP_02_DAMAGE,"해골 면: 체력이 줄어들고, 한 번 더 굴려야 합니다.",Skull face: you lose some HP and must roll again.,ドクロの面:HPが減り、もう一度振る必要があります。,骷髅面：体力减少，需要再投一次。,튜토리얼 2 결과: 해골 면
+UI,UI_TUTORIAL_STEP_02_HEAL,"하트 면: 체력을 회복하고, 한 번 더 굴려야 합니다.",Heart face: you recover HP and must roll again.,ハートの面:HPを回復し、もう一度振る必要があります。,爱心面：恢复体力，需要再投一次。,튜토리얼 2 결과: 하트 면
+UI,UI_TUTORIAL_STEP_02_GOLD,"코인 면: 골드를 얻고, 한 번 더 굴려야 합니다.",Coin face: you gain gold and must roll again.,コインの面:ゴールドを獲得し、もう一度振る必要があります。,硬币面：获得金币，需要再投一次。,튜토리얼 2 결과: 코인 면
+UI,UI_TUTORIAL_STEP_03,지도 이동은 자동이 아니에요. 빛나는 노드 중 전투 노드를 눌러 이동하면 전투가 시작됩니다.,Movement isn't automatic. Click a glowing battle node to move there and start a fight.,マップの移動は自動ではありません。光っているノードのうち戦闘ノードを押して移動すると、戦闘が始まります。,地图移动不是自动的。点击发光节点中的战斗节点并移动过去，即可开始战斗。,튜토리얼 3 전투 진입
+UI,UI_TUTORIAL_STEP_04,굴리기를 눌러 주사위 5개를 굴리세요.,Press Roll to roll 5 dice.,「振る」を押してサイコロを5個振りましょう。,按下「投骰」投掷5个骰子。,튜토리얼 4 굴리기
+UI,UI_TUTORIAL_STEP_05,남기고 싶은 주사위를 클릭해 위 칸에 올리세요.,Click the dice you want to keep to move them to the top row.,残したいサイコロをクリックして上の枠に置きましょう。,点击想要保留的骰子，将其放到上方栏位。,튜토리얼 5 킵
+UI,UI_TUTORIAL_STEP_06,킵하지 않은 주사위만 다시 굴립니다. 횟수는 제한이 있어요.,Only unkept dice are rerolled. Rolls are limited.,キープしていないサイコロだけを振り直します。回数には制限があります。,只会重投未保留的骰子。次数有限。,튜토리얼 6 다시 굴리기
+UI,UI_TUTORIAL_STEP_07,"족보로 칩과 배수가 정해지고, 칩 × 배수가 피해량이 됩니다.",Your hand sets your Chips and multiplier. Chips × multiplier is your damage.,役によってチップと倍率が決まり、チップ×倍率がダメージになります。,牌型决定筹码与倍率，筹码×倍率即为伤害。,튜토리얼 7 점수판
+UI,UI_TUTORIAL_STEP_08,끝내기를 누르면 킵한 주사위로 공격합니다.,Press Finish to attack with your kept dice.,「終了」を押すと、キープしたサイコロで攻撃します。,按下「结束」即可用保留的骰子发动攻击。,튜토리얼 8 끝내기
+UI,UI_TUTORIAL_STEP_09,승리! 보상 하나를 고르세요.,Victory! Choose one reward.,勝利!報酬を1つ選んでください。,胜利！请选择一项奖励。,튜토리얼 9 전리품
+UI,UI_TUTORIAL_STEP_10,기본 조작은 여기까지입니다. 이제 실전에서 만나요!,That's all for the basics. See you in the real game!,基本操作は以上です。本番でお会いしましょう!,基础操作就介绍到这里。实战中见！,튜토리얼 10 마무리
+UI,UI_TUTORIAL_NEXT,다음,Next,次へ,下一步,튜토리얼 다음 버튼
+UI,UI_TUTORIAL_SKIP,건너뛰기,Skip,スキップ,跳过,튜토리얼 건너뛰기 버튼
+UI,UI_BONUS_PERMANENT,영구 보너스,Permanent Bonus,永久ボーナス,永久加成,결산 배수 로그: 영구 배수
+UI,UI_DEBUFF_PERMANENT,영구 디버프,Permanent Debuff,永久デバフ,永久减益,디버프 설명 패널 구분 표시
+UI,UI_DEBUFF_TEMPORARY,이번 전투 한정 디버프,Debuff (This Battle Only),この戦闘限定デバフ,本场战斗限定减益,디버프 설명 패널 구분 표시
+UI,UI_SHIELD_BLOCKED,막음 {0},Blocked {0},防御 {0},格挡 {0},보호막이 피해를 막았을 때 팝업
+UI,UI_OPEL_TITLE,오펠,Opel,オペル,奥佩尔,오펠 위성 선택 패널 제목
+UI,UI_STAGECLEAR_NEXT,다음 스테이지,Next Stage,次のステージ,下一关,스테이지 클리어 패널 버튼
+UI,UI_STAGECLEAR_SHOP,상점,Shop,店,商店,스테이지 클리어 패널 버튼
+UI,UI_GO_MAIN,메인으로,Main Menu,メインメニューへ,返回主菜单,게임 오버·클리어 패널 버튼
+UI,UI_CREDITS_BODY,"<size=40>TRICKY YACHT</size>
+Studio 10&6
+
+<color=#F6E4C2>개발</color>
+정윤성
+이창윤
+이건명
+김병훈
+
+<color=#F6E4C2>Special Thanks</color>
+플레이해 주신 모든 분들
+
+Made with Unity","<size=40>TRICKY YACHT</size>
+Studio 10&6
+
+<color=#F6E4C2>Development</color>
+Jung Yoonsung
+Lee Changyoon
+Lee Geonmyeong
+Kim Byeonghoon
+
+<color=#F6E4C2>Special Thanks</color>
+Everyone who played
+
+Made with Unity","<size=40>TRICKY YACHT</size>
+Studio 10&6
+
+<color=#F6E4C2>開発</color>
+Jung Yoonsung
+Lee Changyoon
+Lee Geonmyeong
+Kim Byeonghoon
+
+<color=#F6E4C2>Special Thanks</color>
+プレイしてくださった皆さま
+
+Made with Unity","<size=40>TRICKY YACHT</size>
+Studio 10&6
+
+<color=#F6E4C2>开发</color>
+Jung Yoonsung
+Lee Changyoon
+Lee Geonmyeong
+Kim Byeonghoon
+
+<color=#F6E4C2>Special Thanks</color>
+所有玩过本作的玩家
+
+Made with Unity",크레딧 본문. 이름은 다른 언어에서 로마자 표기
+UI,UI_DEMO_CLEAR,"<color=#00FF00>DEMO CLEAR!</color>
+
+축하합니다!
+체험판의 세 바이옴을 모두 정복했습니다!
+이어지는 모험은 정식 출시에서 만나요!","<color=#00FF00>DEMO CLEAR!</color>
+
+Congratulations!
+You conquered all three biomes in the demo!
+The adventure continues in the full release.","<color=#00FF00>DEMO CLEAR!</color>
+
+おめでとうございます！
+体験版の3つのバイオームをすべて制覇しました！
+続きの冒険は製品版でお楽しみください。","<color=#00FF00>DEMO CLEAR!</color>
+
+恭喜！
+你已征服体验版的全部三个生物群系！
+更多冒险敬请期待正式版。",데모 종료(BalanceConfig.demoBiomeLimit 바이옴 클리어) 화면
+UI,UI_CHARSELECT_BACK,목록,,,,캐릭터 선택 리워크
+UI,UI_CHARSELECT_UNLOCK_HEADER,해금 조건,,,,캐릭터 선택 리워크
+UI,UI_CHARSELECT_PROVISIONAL,가칭 · 수치 제안,,,,캐릭터 선택 리워크
+UI,UI_CHARSELECT_START_FIGURE,시작 피규어 · 2개 중 1개 선택,,,,캐릭터 선택 리워크
+UI,UI_CHARSELECT_UNIQUE_DICE,고유 주사위,,,,캐릭터 선택 리워크
+UI,UI_CHARSELECT_START_DECK,시작 덱 · {0}개,,,,캐릭터 선택 리워크
+UI,UI_CHARSELECT_PLAY,플레이,,,,캐릭터 선택 리워크
+UI,UI_CHARSELECT_BASE_GOLD,기초 골드,,,,캐릭터 선택 리워크
+UI,UI_CHARSELECT_BASE_HP,기초 체력,,,,캐릭터 선택 리워크
+UI,UI_CHARSELECT_DICE_COUNT,×{0},,,,캐릭터 선택 리워크
+UI,UI_CHARSELECT_GOLD,골드,,,,캐릭터 선택 리워크
+UI,UI_CHARSELECT_HP,체력,,,,캐릭터 선택 리워크
+UI,UI_CHARSELECT_OVERVIEW_SUBTITLE,귀인은 고유한 피규어와 시작 주사위 세트를 가지고 있습니다,,,,캐릭터 선택 리워크
+UI,UI_CHARSELECT_OVERVIEW_TITLE,여정을 함께할 귀인을 선택하시오,,,,캐릭터 선택 리워크
+UI,UI_CHARSELECT_PAWN_EN_NAME,PAWN VARHAN,,,,캐릭터 선택 리워크
+UI,UI_CHARSELECT_PAWN_TAG,안정 · 방어,,,,캐릭터 선택 리워크
+UI,UI_CHARSELECT_PAWN_SUBTITLE,방패를 든 기사,,,,캐릭터 선택 리워크
+UI,UI_CHARSELECT_PAWN_SUMMARY,"기본 주사위 위주의 정석 덱. 짝수·홀수 주사위 한 쌍으로 배수와 칩을 조금씩 챙기고, 피규어로 버티는 힘을 고른다.",,,,캐릭터 선택 리워크
+UI,UI_CHARSELECT_PAWN_DICE1_NAME,짝수 주사위,,,,캐릭터 선택 리워크
+UI,UI_CHARSELECT_PAWN_DICE1_DESC,"2·4·6만 나오고, 결산 때 배수 +0.2",,,,캐릭터 선택 리워크
+UI,UI_CHARSELECT_PAWN_DICE2_NAME,홀수 주사위,,,,캐릭터 선택 리워크
+UI,UI_CHARSELECT_PAWN_DICE2_DESC,"1·3·5만 나오고, 결산 때 칩 +5",,,,캐릭터 선택 리워크
+UI,UI_CHARSELECT_PAWN_FIGURE_A_NAME,기사의 방패,,,,캐릭터 선택 리워크
+UI,UI_CHARSELECT_PAWN_FIGURE_A_DESC,피격 시 받는 피해 2 감소,,,,캐릭터 선택 리워크
+UI,UI_CHARSELECT_PAWN_FIGURE_B_NAME,기사의 맹세,,,,캐릭터 선택 리워크
+UI,UI_CHARSELECT_PAWN_FIGURE_B_DESC,몬스터 전투 종료 후 체력 3 회복,,,,캐릭터 선택 리워크
+UI,UI_CHARSELECT_BURNTHEAD_EN_NAME,BURNTHEAD,,,,캐릭터 선택 리워크
+UI,UI_CHARSELECT_BURNTHEAD_TAG,화상 누적,,,,캐릭터 선택 리워크
+UI,UI_CHARSELECT_BURNTHEAD_SUBTITLE,불을 다루는 병기,,,,캐릭터 선택 리워크
+UI,UI_CHARSELECT_BURNTHEAD_SUMMARY,덱 전체가 화염. 턴마다 화상을 쌓아 길게 태우는 캐릭터. 체력이 가장 높아 오래 버티며 화상을 굴린다.,,,,캐릭터 선택 리워크
+UI,UI_CHARSELECT_BURNTHEAD_DICE1_NAME,화염 주사위,,,,캐릭터 선택 리워크
+UI,UI_CHARSELECT_BURNTHEAD_DICE1_DESC,눈 × 2만큼 적에게 화상을 쌓음. 화상은 이후 턴에도 피해,,,,캐릭터 선택 리워크
+UI,UI_CHARSELECT_BURNTHEAD_FIGURE_A_NAME,용광로,,,,캐릭터 선택 리워크
+UI,UI_CHARSELECT_BURNTHEAD_FIGURE_A_DESC,적에게 가하는 화상 피해 50% 증가,,,,캐릭터 선택 리워크
+UI,UI_CHARSELECT_BURNTHEAD_FIGURE_B_NAME,불씨 심장,,,,캐릭터 선택 리워크
+UI,UI_CHARSELECT_BURNTHEAD_FIGURE_B_DESC,전투 첫 공격 시 적에게 화상 5 부여,,,,캐릭터 선택 리워크
+UI,UI_CHARSELECT_CHRISTINA_EN_NAME,CHRISTINA,,,,캐릭터 선택 리워크
+UI,UI_CHARSELECT_CHRISTINA_TAG,골드 · 상점,,,,캐릭터 선택 리워크
+UI,UI_CHARSELECT_CHRISTINA_SUBTITLE,여우 소녀,,,,캐릭터 선택 리워크
+UI,UI_CHARSELECT_CHRISTINA_SUMMARY,700골드로 시작하고 코인 주사위로 계속 번다. 상점에서 일찍 빌드를 완성하는 경제형 캐릭터.,,,,캐릭터 선택 리워크
+UI,UI_CHARSELECT_CHRISTINA_DICE1_NAME,코인 주사위,,,,캐릭터 선택 리워크
+UI,UI_CHARSELECT_CHRISTINA_DICE1_DESC,결산 때 눈 × 10 골드 획득,,,,캐릭터 선택 리워크
+UI,UI_CHARSELECT_CHRISTINA_FIGURE_A_NAME,여우 지갑,,,,캐릭터 선택 리워크
+UI,UI_CHARSELECT_CHRISTINA_FIGURE_A_DESC,아이템을 살 때마다 영구 칩 +1 (누적),,,,캐릭터 선택 리워크
+UI,UI_CHARSELECT_CHRISTINA_FIGURE_B_NAME,여우 구슬,,,,캐릭터 선택 리워크
+UI,UI_CHARSELECT_CHRISTINA_FIGURE_B_DESC,모든 골드 획득량 20% 증가,,,,캐릭터 선택 리워크
+UI,UI_CHARSELECT_CLOVIS_EN_NAME,CLOVIS,,,,캐릭터 선택 리워크
+UI,UI_CHARSELECT_CLOVIS_TAG,회복 · 성장,,,,캐릭터 선택 리워크
+UI,UI_CHARSELECT_CLOVIS_SUBTITLE,생명을 다루는 무녀,,,,캐릭터 선택 리워크
+UI,UI_CHARSELECT_CLOVIS_SUMMARY,하트 주사위로 매 턴 회복하며 버틴다. 최대 체력을 키울수록 공격력도 함께 자라는 성장형 캐릭터.,,,,캐릭터 선택 리워크
+UI,UI_CHARSELECT_CLOVIS_DICE1_NAME,하트 주사위,,,,캐릭터 선택 리워크
+UI,UI_CHARSELECT_CLOVIS_DICE1_DESC,결산 때 눈만큼 체력 회복 (회복 배율 적용),,,,캐릭터 선택 리워크
+UI,UI_CHARSELECT_CLOVIS_FIGURE_A_NAME,피안화,,,,캐릭터 선택 리워크
+UI,UI_CHARSELECT_CLOVIS_FIGURE_A_DESC,최대 체력이 영구히 늘 때마다 영구 칩 +3 (누적),,,,캐릭터 선택 리워크
+UI,UI_CHARSELECT_CLOVIS_FIGURE_B_NAME,윤회의 염주,,,,캐릭터 선택 리워크
+UI,UI_CHARSELECT_CLOVIS_FIGURE_B_DESC,받는 체력 회복량 30% 증가,,,,캐릭터 선택 리워크
+UI,UI_CHARSELECT_COBICO_EN_NAME,COBICO CRIMSON,,,,캐릭터 선택 리워크
+UI,UI_CHARSELECT_COBICO_TAG,폭발 · 연쇄,,,,캐릭터 선택 리워크
+UI,UI_CHARSELECT_COBICO_SUBTITLE,마룡의 심장을 빼앗은 소악마,,,,캐릭터 선택 리워크
+UI,UI_CHARSELECT_COBICO_SUMMARY,덱 전체가 폭탄. 많이 킵할수록 연쇄로 크게 터지는 한 방형 캐릭터. 체력이 낮은 대신 피해량이 가장 높다.,,,,캐릭터 선택 리워크
+UI,UI_CHARSELECT_COBICO_DICE1_NAME,폭탄 주사위,,,,캐릭터 선택 리워크
+UI,UI_CHARSELECT_COBICO_DICE1_DESC,눈 × 2 즉시 폭발 · 6은 크리티컬 2배 · 여러 개 킵하면 연쇄 배수,,,,캐릭터 선택 리워크
+UI,UI_CHARSELECT_COBICO_FIGURE_A_NAME,마룡의 폭탄,,,,캐릭터 선택 리워크
+UI,UI_CHARSELECT_COBICO_FIGURE_A_DESC,적에게 가하는 폭탄 피해 50% 증가,,,,캐릭터 선택 리워크
+UI,UI_CHARSELECT_COBICO_FIGURE_B_NAME,마룡의 심장,,,,캐릭터 선택 리워크
+UI,UI_CHARSELECT_COBICO_FIGURE_B_DESC,"피격 시 이번 전투 배수 +1 (누적, 전투 종료 시 초기화)",,,,캐릭터 선택 리워크
+UI,Coupon,쿠폰,Coupon,クーポン,兑换码,설정 팝업 쿠폰 버튼
+UI,Game_Section,게임,Game,ゲーム,游戏,설정 팝업 게임 칸 제목
+UI,UI_COUPON_TITLE,쿠폰 입력,Enter Coupon,クーポン入力,输入兑换码,쿠폰 입력 팝업 제목
+UI,UI_COUPON_PLACEHOLDER,쿠폰 코드를 입력하세요,Enter coupon code,クーポンコードを入力,请输入兑换码,쿠폰 입력칸 안내 글자
+UI,UI_COUPON_CONFIRM,확인,Confirm,確認,确认,쿠폰 입력 팝업 확인 버튼
+UI,UI_COUPON_CANCEL,취소,Cancel,キャンセル,取消,쿠폰 입력 팝업 취소 버튼

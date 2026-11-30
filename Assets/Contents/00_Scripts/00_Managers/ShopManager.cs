@@ -6,6 +6,7 @@ using UnityEngine.Localization.Components;
 using UnityEngine.Localization.Settings;
 using System.Collections.Generic;
 using System.Linq;
+using UnityEngine.Events;
 
 public class ShopManager : MonoBehaviour
 {
@@ -18,10 +19,15 @@ public class ShopManager : MonoBehaviour
     public ShopSlot[] shopSlots;
     public GameObject shopUI;
 
+    [Header("테스트")]
+    [Tooltip("켜 두면 모든 상점(상인과 상관없이)에 폭탄 주사위를 1개 이상 진열합니다. 테스트가 끝나면 끄세요.")]
+    public bool testAlwaysShowBombDice = true;
+
     [Header("설명창(Tooltip) UI")]
     public GameObject tooltipPanel;
     public RectTransform tooltipRect;
     public TextMeshProUGUI descText;
+    private ItemTooltipLayout tooltipLayout;
 
     [Header("리롤 및 재화 설정")]
     public int currentGold = 3000;
@@ -31,7 +37,17 @@ public class ShopManager : MonoBehaviour
     public Image rerollCostIcon;
     public Sprite coinIconSprite; // 리롤 비용 옆 코인 아이콘. 빌드에서도 보이도록 씬에서 연결한다. 코인 날아가기 연출도 이 스프라이트를 쓴다.
     public AudioEvent coinArriveSound; // 코인 날아가기 연출에서 코인이 골드 패널에 닿을 때 나는 소리(비워 두면 소리 없음)
-    public int rerollCost = 100;
+    // 상점 리롤 기본 비용. BalanceConfig 에서 받아 오고, 시너지 효과가 여기에 더한다.
+    [HideInInspector] public int rerollCost = 100;
+    // 이번 상점 방문에서 리롤한 횟수. 리롤할 때마다 비용이 BalanceConfig.rerollCostStep 만큼 오른다.
+    int rerollsThisVisit;
+    // 이번 상점 방문에서 세일 중인 진열 칸. 리롤해도 같은 칸이 세일을 유지한다.
+    int saleSlotIndex = -1;
+    public int CurrentRerollCost => Mathf.Max(0, rerollCost + BalanceConfig.Current.rerollCostStep * rerollsThisVisit);
+
+    [Header("주사위 선택창 리롤 (코팅·스탬프·위성·주사위 삭제)")]
+    public int diceChoiceRerollCost = 200;
+    public int diceChoiceRerollLimit = 1;                // 선택창을 한 번 열 때마다 쓸 수 있는 횟수
 
     [Header("상점 제어 버튼")]
     public Button nextStageButton;
@@ -61,6 +77,7 @@ public class ShopManager : MonoBehaviour
     public RuntimeAnimatorController nyaonAnimator;
     public RuntimeAnimatorController ronanAnimator;
     public RuntimeAnimatorController opelAnimator;
+    public MerchantShopSkin merchantSkin; // 상인별 판·카드·버튼 그림과 배치 (비워 두면 원래 상점 모습 그대로)
     bool mapMerchantActive;
     ShopStockTable stockTable;
     bool stockTableLogged;
@@ -78,6 +95,7 @@ public class ShopManager : MonoBehaviour
         if (allItemsPool == null) allItemsPool = new List<BaseItemDataSO>();
         SnackItemSO.RegisterResourceSnacks(allItemsPool);
         BindShopStock();
+        rerollCost = BalanceConfig.Current.rerollBaseCost;
 
         if (shopRerollButton != null)
             shopRerollButton.onClick.AddListener(RerollShop);
@@ -114,18 +132,20 @@ public class ShopManager : MonoBehaviour
     {
         mapMerchantActive = fromMap;
         IsShopOpen = true;
+        rerollsThisVisit = 0;
         RevealShop();
-        RemoveLegacyMerchantLabel();
+        MerchantLook.RemoveLegacyMerchantLabel();
 
         if (diceManager?.ui != null) diceManager.ui.UpdateGoldUI(currentGold);
         if (GoldCounter.Instance != null) GoldCounter.Instance.SetInstant(currentGold);
 
         RefreshShop(false);
+        PickSaleSlot();
         UpdateRerollUI();
         if (FigureEffectManager.Instance != null)
             FigureEffectManager.Instance.EvaluateShopEnteredTriggers(diceManager, this);
 
-        ApplyMerchantPresentation(fromMap);
+        MerchantLook.ApplyMerchantPresentation(fromMap);
 
         Debug.Log($"[Map Shop] merchant={(fromMap ? currentMerchant.ToString() : "tutorial")} shopUI={(shopUI != null ? shopUI.name : "null")} active={shopUI != null && shopUI.activeInHierarchy}");
     }
@@ -143,7 +163,7 @@ public class ShopManager : MonoBehaviour
     void OnShopLocaleChanged(Locale _)
     {
         if (!IsShopOpen) return;
-        ApplyShopTitle(mapMerchantActive);
+        MerchantLook.ApplyShopTitle(mapMerchantActive);
         UpdateRerollUI();
     }
 
@@ -161,183 +181,9 @@ public class ShopManager : MonoBehaviour
         shopUI.transform.SetAsLastSibling();
     }
 
-    // 상점 제목에 상인 이름이 나오므로 예전에 만들어져 씬에 저장된 하단 MerchantName 라벨은 지운다.
-    void RemoveLegacyMerchantLabel()
-    {
-        if (shopUI == null) return;
-        Transform legacy = shopUI.transform.Find("MerchantName");
-        if (legacy != null) Destroy(legacy.gameObject);
-    }
-
-    TextMeshProUGUI shopTitleText;
-    LocalizeStringEvent shopTitleLocalize;
-    Image npcImage;
-    Animator npcAnimator;
-    bool npcRestSaved;
-    Vector2 npcAnchorMin, npcAnchorMax, npcPivot, npcAnchoredPosition, npcSizeDelta;
-    Vector3 npcLocalScale;
-    bool npcPreserveAspect;
-    Sprite npcSprite;
-    bool npcAnimatorEnabled;
-    RuntimeAnimatorController npcController;
-    float npcFootX, npcFootY, npcBodyHeight;
-
-    void ApplyMerchantPresentation(bool fromMap)
-    {
-        BindShopChrome();
-        if (fromMap)
-        {
-            ApplyNpc(currentMerchant);
-            ApplyShopTitle(true);
-        }
-        else
-        {
-            RestoreNpc();
-            ApplyShopTitle(false);
-        }
-    }
-
-    void BindShopChrome()
-    {
-        if (shopUI == null) return;
-        if (shopTitleText == null)
-        {
-            TextMeshProUGUI[] texts = shopUI.GetComponentsInChildren<TextMeshProUGUI>(true);
-            for (int i = 0; i < texts.Length; i++)
-            {
-                if (texts[i].gameObject.name != "Shop_TXT_Pannel") continue;
-                shopTitleText = texts[i];
-                shopTitleLocalize = texts[i].GetComponent<LocalizeStringEvent>();
-                break;
-            }
-        }
-        if (npcImage == null)
-        {
-            Image[] images = shopUI.GetComponentsInChildren<Image>(true);
-            for (int i = 0; i < images.Length; i++)
-            {
-                if (images[i].gameObject.name != "NPC_Image") continue;
-                npcImage = images[i];
-                npcAnimator = images[i].GetComponent<Animator>();
-                break;
-            }
-        }
-    }
-
-    void ApplyShopTitle(bool fromMap)
-    {
-        if (shopTitleText == null) return;
-        if (!fromMap)
-        {
-            if (shopTitleLocalize != null)
-            {
-                shopTitleLocalize.enabled = true;
-                shopTitleLocalize.RefreshString();
-            }
-            return;
-        }
-
-        if (shopTitleLocalize != null) shopTitleLocalize.enabled = false;
-        string key;
-        string fallback;
-        switch (currentMerchant)
-        {
-            case MapMerchant.Nyaon:
-                key = "UI_SHOP_TITLE_NYAON";
-                fallback = "냐온 딜레마, 기묘한 상점";
-                break;
-            case MapMerchant.Ronan:
-                key = "UI_SHOP_TITLE_RONAN";
-                fallback = "남작 로넌의 골동품 상점";
-                break;
-            default:
-                key = "UI_SHOP_TITLE_OPEL";
-                fallback = "오펠의 아르카나 상점";
-                break;
-        }
-        shopTitleText.text = LocalizationManager.GetUi(key, fallback);
-    }
-
-    RuntimeAnimatorController MerchantController(MapMerchant merchant)
-    {
-        switch (merchant)
-        {
-            case MapMerchant.Nyaon: return nyaonAnimator;
-            case MapMerchant.Ronan: return ronanAnimator;
-            default: return opelAnimator;
-        }
-    }
-
-    void SaveNpcRest()
-    {
-        if (npcRestSaved || npcImage == null) return;
-        RectTransform rect = npcImage.rectTransform;
-        npcAnchorMin = rect.anchorMin;
-        npcAnchorMax = rect.anchorMax;
-        npcPivot = rect.pivot;
-        npcAnchoredPosition = rect.anchoredPosition;
-        npcSizeDelta = rect.sizeDelta;
-        npcLocalScale = rect.localScale;
-        npcPreserveAspect = npcImage.preserveAspect;
-        npcSprite = npcImage.sprite;
-        npcAnimatorEnabled = npcAnimator != null && npcAnimator.enabled;
-        npcController = npcAnimator != null ? npcAnimator.runtimeAnimatorController : null;
-        float height = rect.rect.height * Mathf.Abs(rect.localScale.y);
-        float width = rect.rect.width * Mathf.Abs(rect.localScale.x);
-        npcBodyHeight = height;
-        npcFootY = rect.anchoredPosition.y - height * rect.pivot.y;
-        npcFootX = rect.anchoredPosition.x + width * (0.5f - rect.pivot.x);
-        npcRestSaved = true;
-    }
-
-    void ApplyNpc(MapMerchant merchant)
-    {
-        SaveNpcRest();
-        if (npcImage == null) return;
-        RuntimeAnimatorController controller = MerchantController(merchant);
-        if (npcAnimator != null && controller != null)
-        {
-            npcAnimator.enabled = true;
-            npcAnimator.runtimeAnimatorController = controller;
-            npcAnimator.Rebind();
-            npcAnimator.Update(0f);
-        }
-        FitNpcImage();
-    }
-
-    void FitNpcImage()
-    {
-        if (npcImage == null || npcImage.sprite == null || npcBodyHeight <= 1f) return;
-        Rect spriteRect = npcImage.sprite.rect;
-        float aspect = spriteRect.width / Mathf.Max(1f, spriteRect.height);
-        RectTransform rect = npcImage.rectTransform;
-        rect.localScale = Vector3.one;
-        rect.anchorMin = new Vector2(0.5f, 0.5f);
-        rect.anchorMax = new Vector2(0.5f, 0.5f);
-        rect.pivot = new Vector2(0.5f, 0f);
-        rect.sizeDelta = new Vector2(npcBodyHeight * aspect, npcBodyHeight);
-        rect.anchoredPosition = new Vector2(npcFootX, npcFootY);
-        npcImage.preserveAspect = true;
-    }
-
-    void RestoreNpc()
-    {
-        if (!npcRestSaved || npcImage == null) return;
-        if (npcAnimator != null)
-        {
-            npcAnimator.runtimeAnimatorController = npcController;
-            npcAnimator.enabled = npcAnimatorEnabled;
-        }
-        npcImage.sprite = npcSprite;
-        npcImage.preserveAspect = npcPreserveAspect;
-        RectTransform rect = npcImage.rectTransform;
-        rect.anchorMin = npcAnchorMin;
-        rect.anchorMax = npcAnchorMax;
-        rect.pivot = npcPivot;
-        rect.anchoredPosition = npcAnchoredPosition;
-        rect.sizeDelta = npcSizeDelta;
-        rect.localScale = npcLocalScale;
-    }
+    // 지도 상인 모습(NPC 애니메이션·위치, 상점 제목, 판·카드 그림)은 MerchantShopPresenter가 맡습니다. 처음 쓸 때 만듭니다.
+    MerchantShopPresenter merchantLook;
+    MerchantShopPresenter MerchantLook => merchantLook ??= new MerchantShopPresenter(this);
 
     void BindShopStock()
     {
@@ -409,68 +255,21 @@ public class ShopManager : MonoBehaviour
 
         int dataIndex = 0;
 
-        // 튜토리얼 강제 진열 로직 분기
-        if (TutorialManager.Instance != null && TutorialManager.Instance.isTutorialActive)
-        {
-            int step = TutorialManager.Instance.currentStepIndex;
-
-            // [첫 번째 상점] 13~20단계 사이
-            if (step <= 20)
-            {
-                if (shopSlots.Length >= 6)
-                {
-                    shopSlots[0].SetupSlot(TutorialManager.Instance.tutFigure, this);
-                    shopSlots[1].SetupSlot(TutorialManager.Instance.tutSnack, this);
-                    shopSlots[2].SetupSlot(TutorialManager.Instance.tutCoating, this);
-                    shopSlots[3].SetupSlot(TutorialManager.Instance.tutDice, this);
-                    shopSlots[4].SetupSlot(TutorialManager.Instance.tutTicket, this);
-                    if (TutorialManager.Instance.tutDummy != null)
-                        shopSlots[5].SetupSlot(TutorialManager.Instance.tutDummy, this);
-                }
-                return; // 튜토리얼이면 여기서 함수 종료!
-            }
-
-            // [두 번째 상점] 23단계
-            if (step == 22 || step == 23)
-            {
-                for (int i = 0; i < shopSlots.Length; i++)
-                {
-                    shopSlots[i].gameObject.SetActive(true);
-
-                    if (i == 0 && TutorialManager.Instance.tutorialPeppermint != null)
-                        shopSlots[0].SetupSlot(TutorialManager.Instance.tutorialPeppermint, this);
-                    else if (i == 1 && TutorialManager.Instance.tutorialGarnish != null)
-                        shopSlots[1].SetupSlot(TutorialManager.Instance.tutorialGarnish, this);
-                    else if (i == 2 && TutorialManager.Instance.tutorialHeartDice != null)
-                        shopSlots[2].SetupSlot(TutorialManager.Instance.tutorialHeartDice, this);
-                    else if (i == 3 && TutorialManager.Instance.tutorialCoating != null)
-                        shopSlots[3].SetupSlot(TutorialManager.Instance.tutorialCoating, this);
-                    else
-                    {
-                        // 남는 슬롯이 있다면 랜덤으로 채우기
-                        if (dataIndex < shuffled.Count)
-                        {
-                            shopSlots[i].SetupSlot(shuffled[dataIndex], this);
-                            dataIndex++;
-                        }
-                    }
-                }
-                return; // 튜토리얼이면 여기서 함수 종료!
-            }
-        }
-
-        // 튜토리얼이 모두 끝났거나 일반 게임일 때 (완전 랜덤 상점)
-
-
-
-        int unlockedCount;
+        int baseCount;
         if (mapMerchantActive && stockTable != null && stockTable.Loaded)
-            unlockedCount = Mathf.Clamp(stockTable.SlotCount, 1, shopSlots.Length);
+            baseCount = Mathf.Clamp(stockTable.SlotCount, 1, shopSlots.Length);
         else
         {
-            unlockedCount = 6 + (diceManager.currentStage - 1) / 2;
-            unlockedCount = Mathf.Clamp(unlockedCount, 2, shopSlots.Length);
+            baseCount = 6 + (diceManager.currentStage - 1) / 2;
+            baseCount = Mathf.Clamp(baseCount, 2, shopSlots.Length);
         }
+
+        // 밀렵꾼이 봉인한 칸(extraShopSlots 음수)은 끝에서부터 막는다. 최소 1칸은 열어 둔다.
+        // 상인 상점에서는 카드를 어둡게 덮고 쇠사슬 X자 + 금색 자물쇠로 보여 준다.
+        int seal = diceManager != null ? diceManager.extraShopSlots : 0;
+        int unlockedCount = Mathf.Clamp(baseCount + seal, 1, shopSlots.Length);
+        int sealedCount = Mathf.Max(0, baseCount - unlockedCount);
+        MerchantShopSkin.Look sealLook = mapMerchantActive && merchantSkin != null ? merchantSkin.Find(currentMerchant) : null;
 
         // 주의: 이 for문 아래에 기존 for문이 또 남아있으면 안 됩니다!
         for (int i = 0; i < shopSlots.Length; i++)
@@ -481,8 +280,12 @@ public class ShopManager : MonoBehaviour
             // 아직 해금되지 않은 칸은 '자물쇠 모드'로 만듦
             if (i >= unlockedCount)
             {
-                shopSlots[i].SetLockedSlot();
-                continue; // 자물쇠로 잠갔으니 이번 칸은 여기서 끝내고 다음 칸으로 넘어감
+                // 봉인된 칸(열린 칸 바로 뒤부터 봉인 수만큼)은 봉인 그림, 그 밖은 원래 자물쇠
+                if (sealLook != null && i < unlockedCount + sealedCount)
+                    shopSlots[i].SetSealedSlot(sealLook);
+                else
+                    shopSlots[i].SetLockedSlot();
+                continue; // 잠갔으니 이번 칸은 여기서 끝내고 다음 칸으로 넘어감
             }
 
             // 리롤을 눌렀을 때, 이미 구매한 슬롯은 상품을 바꾸지 않고 건너뜁니다.
@@ -494,7 +297,7 @@ public class ShopManager : MonoBehaviour
                 BaseItemDataSO item = shuffled[dataIndex];
                 int listed = -1;
                 if (mapMerchantActive && listedPrices.TryGetValue(item, out int tablePrice))
-                    listed = tablePrice;
+                    listed = Mathf.RoundToInt(tablePrice * BalanceConfig.Current.TierShopPrice(diceManager != null ? diceManager.CurrentBiomeTier : 0));
                 shopSlots[i].SetupSlot(item, this, listed);
                 dataIndex++;
             }
@@ -504,6 +307,41 @@ public class ShopManager : MonoBehaviour
                 shopSlots[i].gameObject.SetActive(false);
             }
         }
+
+        ForceBombDiceForTest();
+    }
+
+    // 테스트용(testAlwaysShowBombDice): 사지 않은 진열품 중에 폭탄 주사위가 없으면 마지막 진열 칸을 폭탄 주사위로 바꾼다.
+    // 무작위를 쓰지 않아 다른 진열 순서는 그대로다. 가격은 재고표(로넌 50골드 × 바이옴 가격 배율), 재고표가 없으면 에셋 가격.
+    void ForceBombDiceForTest()
+    {
+        if (!testAlwaysShowBombDice || shopSlots == null || allItemsPool == null) return;
+
+        DiceItemSO bomb = null;
+        foreach (var item in allItemsPool)
+        {
+            if (item is DiceItemSO dice && dice.specialEffect == SpecialDieEffect.Bomb) { bomb = dice; break; }
+        }
+        if (bomb == null) return;
+
+        ShopSlot target = null;
+        for (int i = 0; i < shopSlots.Length; i++)
+        {
+            ShopSlot slot = shopSlots[i];
+            if (slot == null || !slot.gameObject.activeSelf || slot.isLocked || slot.isPurchased || slot.currentData == null) continue;
+            if (slot.currentData == bomb) return; // 이미 진열돼 있음
+            target = slot;
+        }
+        if (target == null) return;
+
+        int listed = -1;
+        if (mapMerchantActive && stockTable != null && stockTable.Loaded)
+        {
+            ShopStockOffer offer = stockTable.Find(bomb);
+            if (offer != null)
+                listed = Mathf.RoundToInt(offer.Row.Price * BalanceConfig.Current.TierShopPrice(diceManager != null ? diceManager.CurrentBiomeTier : 0));
+        }
+        target.SetupSlot(bomb, this, listed);
     }
 
     // 위성 선택창 열기 
@@ -531,9 +369,11 @@ public class ShopManager : MonoBehaviour
         if (currentGold >= finalCost)
         {
             currentGold -= finalCost;
-            if (finalCost < rerollCost) FigureEffectManager.Instance?.NotifyPassiveApplied(FigureEffectType.DiscountShopReroll);
+            if (finalCost < CurrentRerollCost) FigureEffectManager.Instance?.NotifyPassiveApplied(FigureEffectType.DiscountShopReroll);
+            rerollsThisVisit++;
             if (diceManager?.ui != null) diceManager.ui.UpdateGoldUI(currentGold);
             RefreshShop(true);
+            ApplySale();
         }
         else
         {
@@ -563,10 +403,7 @@ public class ShopManager : MonoBehaviour
         {
             //무료 스위치 끄기
             diceManager.isNextShopFree = false;
-            if (diceManager.UsesMapFlow)
-                diceManager.OnShopClosedDuringMap();
-            else
-                diceManager.NextStage();
+            diceManager.OnShopClosedDuringMap();
         }
     }
 
@@ -607,10 +444,8 @@ public class ShopManager : MonoBehaviour
                     // 피규어/간식 정상 구매 성공 시 부드럽게 돈 깎이는 연출 적용
                     if (GoldCounter.Instance != null) GoldCounter.Instance.SetGold(currentGold);
                     Sfx.Play(SfxId.Shop_Purchase);
-                    if (TutorialManager.Instance != null && TutorialManager.Instance.isTutorialActive)
-                    {
-                        TutorialManager.Instance.OnItemBought(item.itemName);
-                    }
+                    // 구매 시 발동 피규어 (여우 지갑)
+                    FigureEffectManager.Instance?.EvaluateItemPurchasedTriggers(diceManager, this);
                     return true;
                 }
                 else
@@ -626,17 +461,16 @@ public class ShopManager : MonoBehaviour
             else
             {
                 item.ApplyItemEffect(diceManager);
+                // 티켓을 상점에서 바로 사면 보유 티켓에도 기록 (도감 티켓 탭 숫자)
+                if (item is TicketItemSO) InventoryManager.Instance?.AddItem(item);
                 currentGold -= actualPrice;
                 if (diceManager?.ui != null) diceManager.ui.UpdateGoldUI(currentGold);
 
                 // 그 외 소모품/티켓류 정상 구매 성공 시 부드럽게 돈 깎이는 연출 적용
                 if (GoldCounter.Instance != null) GoldCounter.Instance.SetGold(currentGold);
                 Sfx.Play(SfxId.Shop_Purchase);
-
-                if (TutorialManager.Instance != null && TutorialManager.Instance.isTutorialActive)
-                {
-                    TutorialManager.Instance.OnItemBought(item.itemName);
-                }
+                // 구매 시 발동 피규어 (여우 지갑)
+                FigureEffectManager.Instance?.EvaluateItemPurchasedTriggers(diceManager, this);
                 return true;
             }
         }
@@ -650,7 +484,12 @@ public class ShopManager : MonoBehaviour
 
     public void ShowTooltip(string desc, RectTransform slotRect)
     {
-        descText.text = desc;
+        if (descText == null || tooltipPanel == null || slotRect == null) return;
+        if (tooltipRect == null) tooltipRect = tooltipPanel.GetComponent<RectTransform>();
+        if (tooltipRect == null) return;
+        if (tooltipLayout == null) tooltipLayout = new ItemTooltipLayout(tooltipRect, descText);
+
+        descText.text = desc ?? string.Empty;
         tooltipPanel.SetActive(true);
 
         // [추가] 상점 툴팁도 최상단으로 강제 고정
@@ -661,14 +500,17 @@ public class ShopManager : MonoBehaviour
 
         tooltipRect.SetAsLastSibling();
         tooltipRect.pivot = new Vector2(0f, 0.5f);
+        tooltipLayout.Fit();
 
         tooltipRect.position = slotRect.position;
         tooltipRect.localPosition += new Vector3(20f, -50f, 0f);
+        tooltipLayout.ClampToCanvas();
     }
     // 티켓 선택창 열기 (티켓 아이템을 구매했을 때 호출됨)
     public void ShowTicketSelection()
     {
         if (allTicketsPool.Count < 3) return;
+        RestoreTicketSlotLayout();
 
         if (ticketSelectionPanel != null)
         {
@@ -696,10 +538,105 @@ public class ShopManager : MonoBehaviour
         }
     }
 
+    // 전리품 황금 티켓: 족보 8종 전체 중 하나를 골라 upgradeMultiplier 배로 올린다.
+    // 기존 티켓 선택 창을 다시 쓰고, 모자란 칸은 첫 칸을 복제해 4×2로 늘어놓는다(닫으면 원래 3칸 배치로 되돌림).
+    public void ShowTicketSelection(IList<TicketItemSO> candidates, float upgradeMultiplier)
+    {
+        if (candidates == null || candidates.Count == 0 || ticketChoiceSlots == null || ticketChoiceSlots.Length == 0) return;
+
+        if (ticketSelectionPanel != null)
+        {
+            ticketSelectionPanel.SetActive(true);
+            Transform dim = ticketSelectionPanel.transform.Find("DimPanel");
+            if (dim != null) dim.SetAsFirstSibling();
+            ticketSelectionPanel.transform.SetAsLastSibling();
+        }
+        SetTicketCombatButtonsHidden(true);
+
+        CaptureTicketSlotLayout();
+        TicketChoiceSlot template = ticketChoiceSlots[0];
+        while (extraTicketSlots.Count + ticketChoiceSlots.Length < candidates.Count)
+        {
+            TicketChoiceSlot clone = Instantiate(template, template.transform.parent, false);
+            clone.name = $"{template.name} (Choice {extraTicketSlots.Count})";
+            extraTicketSlots.Add(clone);
+        }
+
+        var slots = new List<TicketChoiceSlot>(ticketChoiceSlots);
+        slots.AddRange(extraTicketSlots);
+
+        const int columns = 4;
+        int rows = Mathf.CeilToInt(candidates.Count / (float)columns);
+        Vector2 center = ticketSlotHomes.Count > 1 ? ticketSlotHomes[1].position : Vector2.zero;
+        Vector3 baseScale = ticketSlotHomes.Count > 0 ? ticketSlotHomes[0].scale : Vector3.one;
+        RectTransform templateRect = template.transform as RectTransform;
+        float cardWidth = templateRect != null ? templateRect.rect.width * baseScale.x : 300f;
+        float cardHeight = templateRect != null ? templateRect.rect.height * baseScale.y : 220f;
+        const float shrink = 0.72f;
+        float stepX = cardWidth * shrink + 24f;
+        float stepY = cardHeight * shrink + 18f;
+
+        for (int i = 0; i < slots.Count; i++)
+        {
+            bool used = i < candidates.Count;
+            slots[i].gameObject.SetActive(used);
+            if (!used) continue;
+
+            int row = i / columns;
+            int col = i % columns;
+            int inRow = Mathf.Min(columns, candidates.Count - row * columns);
+            var rect = slots[i].transform as RectTransform;
+            if (rect != null)
+            {
+                rect.anchoredPosition = center + new Vector2((col - (inRow - 1) * 0.5f) * stepX, ((rows - 1) * 0.5f - row) * stepY);
+                rect.localScale = baseScale * shrink;
+            }
+            slots[i].Setup(candidates[i], this, upgradeMultiplier);
+        }
+        ticketLayoutChanged = true;
+    }
+
+    // 3칸 기본 티켓 창의 원래 위치·크기
+    struct TicketSlotHome { public Vector2 position; public Vector3 scale; }
+    readonly List<TicketSlotHome> ticketSlotHomes = new List<TicketSlotHome>();
+    readonly List<TicketChoiceSlot> extraTicketSlots = new List<TicketChoiceSlot>();
+    bool ticketLayoutChanged;
+
+    void CaptureTicketSlotLayout()
+    {
+        if (ticketSlotHomes.Count > 0 || ticketChoiceSlots == null) return;
+        foreach (var slot in ticketChoiceSlots)
+        {
+            var rect = slot != null ? slot.transform as RectTransform : null;
+            ticketSlotHomes.Add(new TicketSlotHome
+            {
+                position = rect != null ? rect.anchoredPosition : Vector2.zero,
+                scale = rect != null ? rect.localScale : Vector3.one
+            });
+        }
+    }
+
+    void RestoreTicketSlotLayout()
+    {
+        if (!ticketLayoutChanged) return;
+        ticketLayoutChanged = false;
+        for (int i = 0; i < ticketChoiceSlots.Length && i < ticketSlotHomes.Count; i++)
+        {
+            var rect = ticketChoiceSlots[i] != null ? ticketChoiceSlots[i].transform as RectTransform : null;
+            if (rect == null) continue;
+            rect.anchoredPosition = ticketSlotHomes[i].position;
+            rect.localScale = ticketSlotHomes[i].scale;
+            ticketChoiceSlots[i].gameObject.SetActive(true);
+        }
+        foreach (var extra in extraTicketSlots)
+            if (extra != null) extra.gameObject.SetActive(false);
+    }
+
     public void CloseTicketSelection()
     {
         if (ticketSelectionPanel != null)
             ticketSelectionPanel.SetActive(false);
+        RestoreTicketSlotLayout();
         SetTicketCombatButtonsHidden(false);
     }
 
@@ -736,6 +673,20 @@ public class ShopManager : MonoBehaviour
     }
 
     // 스탬프 선택창 함수
+    // 티켓·코팅·스탬프·위성 선택 창 중 하나라도 열려 있는지(전리품 효과 큐가 닫힐 때까지 기다릴 때 쓴다).
+    public bool IsAnyChoicePanelOpen
+    {
+        get
+        {
+            if (ticketSelectionPanel != null && ticketSelectionPanel.activeSelf) return true;
+            if (CoatingSelectionPanel.IsPanelOpen || StampSelectionPanel.IsPanelOpen || SatelliteSelectionPanel.IsPanelOpen) return true;
+            if (coatingSelectionPanel != null && coatingSelectionPanel.panelRoot != null && coatingSelectionPanel.panelRoot.activeSelf) return true;
+            if (stampSelectionPanel != null && stampSelectionPanel.panelRoot != null && stampSelectionPanel.panelRoot.activeSelf) return true;
+            if (satelliteSelectionPanel != null && satelliteSelectionPanel.panelRoot != null && satelliteSelectionPanel.panelRoot.activeSelf) return true;
+            return false;
+        }
+    }
+
     public void ShowStampSelection(StampType type, Sprite sealImage)
     {
         if (stampSelectionPanel != null && diceManager != null)
@@ -760,11 +711,42 @@ public class ShopManager : MonoBehaviour
             Debug.LogWarning("CoatingSelectionPanel 또는 DiceManager 연결이 누락되었습니다.");
         }
     }
+    // 진열된 칸 중 하나를 골라 세일한다. 잠긴 칸·빈 칸은 고르지 않는다.
+    void PickSaleSlot()
+    {
+        saleSlotIndex = -1;
+        float sale = BalanceConfig.Current.shopSaleMultiplier;
+        if (sale < 1f && shopSlots != null)
+        {
+            var candidates = new List<int>();
+            for (int i = 0; i < shopSlots.Length; i++)
+            {
+                ShopSlot slot = shopSlots[i];
+                if (slot != null && slot.gameObject.activeSelf && !slot.isLocked && slot.currentData != null && !slot.isPurchased)
+                    candidates.Add(i);
+            }
+            if (candidates.Count > 0) saleSlotIndex = candidates[UnityEngine.Random.Range(0, candidates.Count)];
+        }
+        ApplySale();
+    }
+
+    void ApplySale()
+    {
+        if (shopSlots == null) return;
+        float sale = BalanceConfig.Current.shopSaleMultiplier;
+        for (int i = 0; i < shopSlots.Length; i++)
+        {
+            ShopSlot slot = shopSlots[i];
+            if (slot == null || slot.isLocked) continue;
+            slot.SetSale(i == saleSlotIndex ? sale : 1f);
+        }
+    }
+
     // 리롤(고양이 눈) 할인율을 적용한 최종 리롤 비용 계산
     public int GetFinalRerollCost()
     {
         int discount = FigureEffectManager.Instance != null ? FigureEffectManager.Instance.GetShopDiscountRate(FigureEffectType.DiscountShopReroll) : 0;
-        int finalCost = Mathf.FloorToInt(rerollCost * (1f - discount / 100f));
+        int finalCost = Mathf.FloorToInt(CurrentRerollCost * (1f - discount / 100f));
         return Mathf.Max(0, finalCost);
     }
 
@@ -779,7 +761,7 @@ public class ShopManager : MonoBehaviour
         Color color = Color.white;
         if (currentGold < finalCost)
             color = new Color(1f, 0.32f, 0.28f, 1f);
-        else if (finalCost < rerollCost)
+        else if (finalCost < CurrentRerollCost)
             color = new Color(0.4f, 0.92f, 0.38f, 1f);
         rerollCostLabel.color = color;
         if (rerollCostIcon != null)
@@ -924,4 +906,26 @@ public class ShopManager : MonoBehaviour
     }
 
     public void HideTooltip() => tooltipPanel.SetActive(false);
+
+    public static event UnityAction<int> OnChangeGoldAmount;
+
+    /// <summary>
+    /// 골드를 추가하거나 뺍니다.<br/>
+    /// 이벤트를 발생시킵니다.
+    /// </summary>
+    /// <param name="amount">적용할 골드 양</param>
+    public void AddGoldWithNotification(int amount)
+    {
+        currentGold += amount;
+        OnChangeGoldAmount?.Invoke(amount);
+    }
+
+    /// <summary>
+    /// 적용 이벤트를 발생시키지 않고 조용히 골드 양을 추가합니다.
+    /// </summary>
+    /// <param name="amount">적용할 골드 양</param>
+    public void AddGold(int amount)
+    {
+        currentGold += amount;
+    }
 }

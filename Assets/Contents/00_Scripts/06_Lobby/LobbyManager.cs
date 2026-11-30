@@ -22,7 +22,15 @@ public class LobbyManager : MonoBehaviour
 
     private void Start()
     {
-        // 세이브 파일이 없으면 이어하기 버튼을 클릭 불가능하게 막음
+        // 튜토리얼을 끝내거나 중간에 나와도 다음 판에 남지 않게 로비 진입 때 끈다.
+        TutorialMode.End();
+
+        RefreshContinueButton();
+    }
+
+    // 세이브 파일이 없으면 이어하기 버튼을 클릭 불가능하게 막음. 개발자 키 적용·해제 뒤에도 다시 부른다.
+    public void RefreshContinueButton()
+    {
         if (continueButton != null)
         {
             continueButton.interactable = PlayerPrefs.HasKey("TrickYacht_Save");
@@ -31,8 +39,8 @@ public class LobbyManager : MonoBehaviour
 
     public void OnStartButtonClick()
     {
-        // 본 게임 시작 시에는 튜토리얼을 끄도록 설정 (PlayerPrefs 활용)
-        PlayerPrefs.SetInt("RunTutorial", 0);
+        // 처음 새 게임이면 캐릭터 선택 후 지도에서 바로 안내가 이어진다(세이브를 지우기 전에 판단).
+        TutorialMode.StartGuidedIfFirstRun();
 
         //새 게임이므로 기존 세이브 파일 삭제 및 Load 플래그 0 부여
         PlayerPrefs.DeleteKey("TrickYacht_Save");
@@ -51,8 +59,6 @@ public class LobbyManager : MonoBehaviour
     //이어하기 전용 클릭 이벤트
     public void OnContinueButtonClick()
     {
-        PlayerPrefs.SetInt("RunTutorial", 0);
-
         //저장된 걸 불러오라는 Load 플래그 1 부여
         PlayerPrefs.SetInt("LoadGame", 1);
 
@@ -62,13 +68,13 @@ public class LobbyManager : MonoBehaviour
 
     public void OnTutorialButtonClick()
     {
-        // 튜토리얼 시작 시에는 플래그를 1로 설정
-        PlayerPrefs.SetInt("RunTutorial", 1);
+        // 본게임 화면(MainScene_Map) 위에 오버레이로 조작만 안내한다. 옛 TutorialScene은 더 이상 쓰지 않는다.
+        // 캐릭터 선택은 건너뛰고 새 런으로 시작한다. 이어하기 세이브는 지우지 않고, 튜토리얼 중에는 저장도 막는다.
+        TutorialMode.Start();
+        CharacterStatus.Selected = null;
+        PlayerPrefs.SetInt("LoadGame", 0);
         StopAllCoroutines();
-
-        // 만약 튜토리얼 씬이 따로 있다면 "TutorialScene"으로, 
-        // 본 게임 씬과 같다면 "SampleScene"으로 적어주세요.
-        StartCoroutine(GlitchAndLoad("TutorialScene"));
+        StartCoroutine(GlitchAndLoad("MainScene_Map"));
     }
 
 

@@ -27,8 +27,8 @@ public static class MapLegend
 // 씬에 없는 지도 UI만 채웁니다. 이미 하이어라키에 있으면 그 오브젝트를 그대로 씁니다.
 public static class MapUiHierarchy
 {
-    // rollTemplate: 전투의 Reroll_BTN. 주면 지도 굴리기 버튼을 그 모양·위치로 복제해 쓴다(에디터 세팅처럼 없으면 기본 박스).
-    public static void EnsureMap(MapPanel panel, Button rollTemplate = null)
+    // 전투 굴리기 버튼에서 모양을 가져오고, 위치 기준이 있으면 지도에서 그 자리를 쓴다.
+    public static void EnsureMap(MapPanel panel, Button rollTemplate = null, RectTransform rollPosition = null)
     {
         if (panel == null) return;
         RectTransform root = panel.transform as RectTransform;
@@ -121,7 +121,7 @@ public static class MapUiHierarchy
             nodeDesRect.anchoredPosition = NodeDesFallbackPosition;
         }
         EnsureNodeDesSlots(nodeDes);
-        EnsureJourneyControls(panel, root, rollTemplate);
+        EnsureJourneyControls(panel, root, rollTemplate, rollPosition);
 
         Transform template = root.Find("NodeTemplate");
         if (template == null)
@@ -155,32 +155,6 @@ public static class MapUiHierarchy
         Debug.LogWarning("[Map] RestPanel 하이어라키가 씬에 없습니다. MainScene_Map의 배치를 확인하세요.");
     }
 
-    public static void EnsureOpel(OpelPanel panel)
-    {
-        if (panel == null) return;
-        Transform box = panel.transform.Find("Box");
-        bool created = box == null;
-        if (created)
-        {
-            Stretch(panel.transform as RectTransform);
-            Image dim = GetOrAdd<Image>(panel.gameObject);
-            dim.color = new Color(0.04f, 0.06f, 0.1f, 0.82f);
-            var boxGo = new GameObject("Box", typeof(RectTransform), typeof(Image));
-            boxGo.transform.SetParent(panel.transform, false);
-            box = boxGo.transform;
-            RectTransform boxRect = box as RectTransform;
-            boxRect.sizeDelta = new Vector2(720f, 520f);
-            boxRect.anchorMin = boxRect.anchorMax = new Vector2(0.5f, 0.5f);
-            boxGo.GetComponent<Image>().color = new Color(0.12f, 0.14f, 0.2f, 1f);
-        }
-
-        panel.titleText = EnsureLabel(box, "Title", "오펠", 36, new Vector2(0f, 190f), new Vector2(600f, 70f), created);
-        panel.jupiterButton = EnsureButton(box, "JupiterButton", "목성", new Vector2(0f, 80f), created);
-        panel.marsButton = EnsureButton(box, "MarsButton", "화성", new Vector2(0f, 0f), created);
-        panel.mercuryButton = EnsureButton(box, "MercuryButton", "수성", new Vector2(0f, -80f), created);
-        panel.venusButton = EnsureButton(box, "VenusButton", "금성", new Vector2(0f, -160f), created);
-    }
-
     static void EnsureMapDim(RectTransform root)
     {
         Transform dim = root.Find("MapDim");
@@ -200,13 +174,13 @@ public static class MapUiHierarchy
         Image dimImage = dim.GetComponent<Image>();
         if (dimImage != null)
         {
-            dimImage.color = new Color(0f, 0f, 0f, 0.52f);
+            dimImage.color = new Color(0f, 0f, 0f, 0.85f); // 지도 뒤 바이옴 배경을 가리는 정도
             dimImage.raycastTarget = false;
         }
         dim.SetAsFirstSibling();
     }
 
-    static void EnsureJourneyControls(MapPanel panel, RectTransform root, Button rollTemplate)
+    static void EnsureJourneyControls(MapPanel panel, RectTransform root, Button rollTemplate, RectTransform rollPosition)
     {
         Transform slot = root.Find("Journey_Result_Slot");
         if (slot == null)
@@ -257,8 +231,7 @@ public static class MapUiHierarchy
         Transform button = root.Find("Journey_Roll_BTN");
         if (rollTemplate != null)
         {
-            // 전투 Reroll_BTN을 그대로 복제해 같은 모양·위치에 둔다.
-            button = EnsureCombatStyleRollButton(root, button, rollTemplate);
+            button = EnsureCombatStyleRollButton(root, button, rollTemplate, rollPosition);
         }
         else
         {
@@ -279,7 +252,7 @@ public static class MapUiHierarchy
             buttonImage.color = new Color(0.22f, 0.28f, 0.36f, 1f);
             Button plainRoll = GetOrAdd<Button>(button.gameObject);
             plainRoll.targetGraphic = buttonImage;
-            Text label = EnsureLabel(button, "Text", "굴리기", 26, Vector2.zero, new Vector2(200f, 64f), true);
+            Text label = EnsureLabel(button, "Text", LocalizationManager.GetUi("UI_MAP_JOURNEY_ROLL", "굴리기"), 26, Vector2.zero, new Vector2(200f, 64f), true);
             RectTransform labelRect = label.rectTransform;
             labelRect.anchorMin = Vector2.zero;
             labelRect.anchorMax = Vector2.one;
@@ -319,7 +292,8 @@ public static class MapUiHierarchy
 
     // 노드 설명 패널을 설정 버튼(Setting_BTN) 바로 아래, 오른쪽 끝을 맞춰 둔다.
     // 설정 버튼은 HUD 쪽 오브젝트라 부모가 달라서 월드 좌표로 옮겨 계산한다.
-    public static void PlaceNodeDesBelowSetting(RectTransform nodeDes)
+    // setting: 부르는 쪽이 기억해 두는 설정 버튼. 비어 있을 때만 캔버스 전체에서 찾아 채운다(매번 전체를 훑지 않도록).
+    public static void PlaceNodeDesBelowSetting(RectTransform nodeDes, ref RectTransform setting)
     {
         if (nodeDes == null) return;
         RectTransform root = nodeDes.parent as RectTransform;
@@ -327,7 +301,7 @@ public static class MapUiHierarchy
         nodeDes.anchorMax = new Vector2(1f, 1f);
         nodeDes.pivot = new Vector2(1f, 1f);
 
-        RectTransform setting = FindSettingButton(root);
+        if (setting == null) setting = FindSettingButton(root);
         if (root == null || setting == null || root.lossyScale.x <= 0.0001f)
         {
             nodeDes.anchoredPosition = NodeDesFallbackPosition;
@@ -379,7 +353,7 @@ public static class MapUiHierarchy
     }
 
     // 전투 Reroll_BTN을 지도 패널 아래에 복제한다. 이미 복제본(TMP 라벨이 있는 버튼)이면 재사용하고 위치만 다시 맞춘다.
-    static Transform EnsureCombatStyleRollButton(RectTransform root, Transform existing, Button template)
+    static Transform EnsureCombatStyleRollButton(RectTransform root, Transform existing, Button template, RectTransform position)
     {
         // 예전 기본 박스 버튼(UI Text 라벨)은 치운다.
         if (existing != null && existing.GetComponentInChildren<TMP_Text>(true) == null)
@@ -403,9 +377,10 @@ public static class MapUiHierarchy
         for (int i = cloneButton.onClick.GetPersistentEventCount() - 1; i >= 0; i--)
             cloneButton.onClick.SetPersistentListenerState(i, UnityEventCallState.Off);
 
-        // 전투 Reroll_BTN과 같은 화면 위치·크기에 맞춘다(같은 캔버스 안이라 월드 좌표로 옮겨 온다).
+        // 모양과 크기는 전투 굴리기 버튼에서 가져오고, 배치 기준만 별도로 둔다.
         RectTransform rect = existing as RectTransform;
         RectTransform source = template.transform as RectTransform;
+        if (position == null) position = source;
         rect.anchorMin = new Vector2(0.5f, 0.5f);
         rect.anchorMax = new Vector2(0.5f, 0.5f);
         rect.pivot = source.pivot;
@@ -413,11 +388,11 @@ public static class MapUiHierarchy
         rect.localScale = source.localScale;
         if (root.lossyScale.x > 0.0001f)
         {
-            Vector3 local = root.InverseTransformPoint(source.position);
+            Vector3 local = root.InverseTransformPoint(position.position);
             rect.anchoredPosition = new Vector2(local.x, local.y) - root.rect.center;
         }
         else
-            rect.anchoredPosition = source.anchoredPosition;
+            rect.anchoredPosition = position.anchoredPosition;
         return existing;
     }
 
@@ -521,7 +496,7 @@ public static class MapUiHierarchy
             RectTransform rect = found as RectTransform;
             rect.sizeDelta = area;
             rect.anchoredPosition = position;
-            text.font = MapPanel.BuiltinFont();
+            text.font = BuiltinFont();
             text.fontSize = size;
             text.alignment = TextAnchor.MiddleCenter;
             text.color = Color.white;
@@ -533,39 +508,6 @@ public static class MapUiHierarchy
         return text;
     }
 
-    static Button EnsureButton(Transform parent, string name, string label, Vector2 position, bool place)
-    {
-        Transform found = parent.Find(name);
-        bool created = found == null;
-        if (created)
-        {
-            var go = new GameObject(name, typeof(RectTransform));
-            go.transform.SetParent(parent, false);
-            found = go.transform;
-        }
-        Image image = GetOrAdd<Image>(found.gameObject);
-        Button button = GetOrAdd<Button>(found.gameObject);
-        if (created || place)
-        {
-            RectTransform rect = found as RectTransform;
-            rect.sizeDelta = new Vector2(460f, 64f);
-            rect.anchoredPosition = position;
-            image.color = new Color(0.22f, 0.28f, 0.36f, 1f);
-        }
-        button.targetGraphic = image;
-        Text text = EnsureLabel(found, "Text", label, 26, Vector2.zero, new Vector2(460f, 64f), created || place);
-        if (created || place)
-        {
-            RectTransform textRect = text.rectTransform;
-            textRect.anchorMin = Vector2.zero;
-            textRect.anchorMax = Vector2.one;
-            textRect.offsetMin = Vector2.zero;
-            textRect.offsetMax = Vector2.zero;
-            textRect.anchoredPosition = Vector2.zero;
-        }
-        return button;
-    }
-
     static T GetOrAdd<T>(GameObject target) where T : Component
     {
         T component = target.GetComponent<T>();
@@ -573,7 +515,8 @@ public static class MapUiHierarchy
         return component;
     }
 
-    static void Stretch(RectTransform rect)
+    // 부모를 꽉 채우게 펼친다. 지도 화면 코드(MapPanel, MapSceneSetup)가 같이 쓴다.
+    public static void Stretch(RectTransform rect)
     {
         if (rect == null) return;
         rect.anchorMin = Vector2.zero;
@@ -581,5 +524,13 @@ public static class MapUiHierarchy
         rect.offsetMin = Vector2.zero;
         rect.offsetMax = Vector2.zero;
         rect.localScale = Vector3.one;
+    }
+
+    // 지도 화면의 기본 글꼴(유니티 내장). 지도 화면 코드가 같이 쓴다.
+    public static Font BuiltinFont()
+    {
+        Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        if (font == null) font = Resources.GetBuiltinResource<Font>("Arial.ttf");
+        return font;
     }
 }

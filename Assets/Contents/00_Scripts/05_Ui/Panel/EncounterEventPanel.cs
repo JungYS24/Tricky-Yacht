@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
+using DG.Tweening;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
@@ -26,6 +27,8 @@ public class EncounterData
     public RuntimeAnimatorController animatorController; // 조우자 전용 애니메이터 컨트롤러
 
     [TextArea(2, 4)] public string[] dialogues; // 3~4줄의 대사 배열
+    [Tooltip("대사 목소리(모음 매칭). 비우면 Resources/NpcVoice/Voice_{type}, 없으면 Voice_Default")]
+    public NpcVoiceProfile voiceProfile;
     public string choiceAText; // 하이리스크 하이리턴 텍스트
     public string choiceBText; // 안전/거절 텍스트
 }
@@ -51,6 +54,8 @@ public class EncounterEventPanel : MonoBehaviour
     public GameObject dialogueRoot;
     public TextMeshProUGUI dialogueText;
     public Button nextDialogueButton;
+    [Tooltip("대사 창 오른쪽 아래 '다음' 표시. 마지막 대사에서는 숨깁니다.")]
+    public Graphic nextIndicator;
     public SpriteRenderer encounterSpriteRenderer;
 
     [Header("선택지 UI")]
@@ -62,15 +67,25 @@ public class EncounterEventPanel : MonoBehaviour
 
     [Header("대화창 스킨")]
     public Sprite dialogPanelSprite;
-    [Tooltip("값이 클수록 9슬라이스 테두리가 얇아집니다.")]
-    public float dialogBorderScale = 1f;
+    [Tooltip("값이 클수록 9슬라이스 테두리가 얇아집니다. 2 = 테두리 24px 스프라이트가 화면에서 12px.")]
+    public float dialogBorderScale = 2f;
     [Tooltip("대사·선택지 글자 크기 배율. 씬에 저장된 원래 크기에 곱합니다.")]
     public float encounterTextScale = 0.85f;
+
+    static readonly Vector4 DialogueTextMargin = new Vector4(32f, 24f, 32f, 24f);
+    const float NextIndicatorBob = 6f;
+    const float NextIndicatorPeriod = 0.7f;
+    const float NextIndicatorMinAlpha = 0.35f;
+    const float DialogueCharsPerSecond = 34f; // 대사가 한 글자씩 나오는 빠르기(보스 대사창과 같음)
 
     private int dialogueIndex = 0;
     Color choiceATextColor = Color.white;
     Color choiceBTextColor = Color.white;
     bool encounterTextScaleApplied;
+    Vector2 nextIndicatorBasePos;
+    bool nextIndicatorBaseSaved;
+    Coroutine typingRoutine;
+    bool hasNextLine;
 
     private void Awake()
     {
@@ -87,6 +102,12 @@ public class EncounterEventPanel : MonoBehaviour
         if (fullScreenBackground != null) fullScreenBackground.SetActive(false);
         if (dialogueRoot != null) dialogueRoot.SetActive(false);
         if (choiceRoot != null) choiceRoot.SetActive(false);
+    }
+
+    void OnDisable()
+    {
+        // 창이 닫히거나 씬이 바뀌면 타이핑과 목소리를 멈춘다.
+        StopTyping();
     }
 
     public void StartEvent(BiomeType currentBiome)
@@ -148,28 +169,127 @@ public class EncounterEventPanel : MonoBehaviour
             return;
         }
 
-        string locLine = GetEncounterDialogue(currentEncounter.type, dialogueIndex);
-        if (!string.IsNullOrEmpty(locLine))
+        string line = GetDialogueLine(dialogueIndex);
+        if (!string.IsNullOrEmpty(line))
         {
-            dialogueText.text = locLine;
+            hasNextLine = !string.IsNullOrEmpty(GetDialogueLine(dialogueIndex + 1));
+            StartTyping(line);
             return;
         }
 
-        if (currentEncounter.dialogues != null && dialogueIndex < currentEncounter.dialogues.Length
-            && !string.IsNullOrEmpty(currentEncounter.dialogues[dialogueIndex]))
-        {
-            dialogueText.text = currentEncounter.dialogues[dialogueIndex];
-            return;
-        }
-
+        StopTyping();
+        SetNextIndicator(false);
         if (dialogueRoot != null) dialogueRoot.SetActive(false);
         ShowChoices();
     }
 
+    string GetDialogueLine(int index)
+    {
+        string locLine = GetEncounterDialogue(currentEncounter.type, index);
+        if (!string.IsNullOrEmpty(locLine))
+            return locLine;
+
+        if (currentEncounter.dialogues != null && index < currentEncounter.dialogues.Length)
+            return currentEncounter.dialogues[index];
+        return null;
+    }
+
+    // 다음 대사가 있을 때만 ▼ 를 보이고 위아래로 천천히 깜빡인다.
+    void SetNextIndicator(bool visible)
+    {
+        if (nextIndicator == null) return;
+        RectTransform rect = nextIndicator.rectTransform;
+        if (!nextIndicatorBaseSaved)
+        {
+            nextIndicatorBasePos = rect.anchoredPosition;
+            nextIndicatorBaseSaved = true;
+        }
+
+        rect.DOKill();
+        nextIndicator.DOKill();
+        rect.anchoredPosition = nextIndicatorBasePos;
+        Color color = nextIndicator.color;
+        color.a = 1f;
+        nextIndicator.color = color;
+        nextIndicator.gameObject.SetActive(visible);
+        if (!visible) return;
+
+        rect.DOAnchorPosY(nextIndicatorBasePos.y - NextIndicatorBob, NextIndicatorPeriod)
+            .SetEase(Ease.InOutSine).SetLoops(-1, LoopType.Yoyo).SetUpdate(true);
+        nextIndicator.DOFade(NextIndicatorMinAlpha, NextIndicatorPeriod)
+            .SetEase(Ease.InOutSine).SetLoops(-1, LoopType.Yoyo).SetUpdate(true);
+    }
+
     private void OnNextDialogue()
     {
+        // 글자가 나오는 중이면 이 줄을 한 번에 다 보여 주고 목소리를 멈춘다.
+        if (typingRoutine != null)
+        {
+            FinishTyping();
+            return;
+        }
+
         dialogueIndex++;
         UpdateDialogue();
+    }
+
+    // 한 글자씩 보여 주며 글자가 늘 때마다 목소리를 낸다(한 프레임에 여러 글자면 마지막 글자 하나만).
+    void StartTyping(string line)
+    {
+        StopTyping();
+        dialogueText.text = line;
+        dialogueText.maxVisibleCharacters = 0;
+        dialogueText.ForceMeshUpdate();
+        SetNextIndicator(false);
+        DialogueVoicePlayer.Shared.Begin(GetVoiceProfile(currentEncounter));
+        typingRoutine = StartCoroutine(TypeRoutine());
+    }
+
+    // 조우 DB 항목에 넣은 목소리 → 없으면 Resources/NpcVoice/Voice_{조우자 종류} → 그것도 없으면 Voice_Default
+    static NpcVoiceProfile GetVoiceProfile(EncounterData data)
+    {
+        if (data == null) return DialogueVoicePlayer.DefaultProfile;
+        if (data.voiceProfile != null) return data.voiceProfile;
+        return DialogueVoicePlayer.Load("Voice_" + data.type);
+    }
+
+    IEnumerator TypeRoutine()
+    {
+        int total = dialogueText.textInfo.characterCount;
+        float typing = 0f;
+        int shown = 0;
+        while (shown < total)
+        {
+            typing += Time.unscaledDeltaTime;
+            int next = Mathf.Min(total, Mathf.FloorToInt(typing * DialogueCharsPerSecond) + 1);
+            if (next > shown)
+            {
+                dialogueText.maxVisibleCharacters = next;
+                DialogueVoicePlayer.Shared.OnTextRevealed(dialogueText, shown, next);
+                shown = next;
+            }
+            yield return null;
+        }
+
+        typingRoutine = null;
+        SetNextIndicator(hasNextLine);
+    }
+
+    void FinishTyping()
+    {
+        StopTyping();
+        if (dialogueText != null) dialogueText.maxVisibleCharacters = 99999; // TMP 기본값(제한 없음)
+        SetNextIndicator(hasNextLine);
+    }
+
+    void StopTyping()
+    {
+        if (typingRoutine != null)
+        {
+            StopCoroutine(typingRoutine);
+            typingRoutine = null;
+        }
+        DialogueVoicePlayer.StopShared();
     }
 
     private void ShowChoices()
@@ -197,7 +317,7 @@ public class EncounterEventPanel : MonoBehaviour
 #if UNITY_EDITOR
         if (dialogPanelSprite == null)
             dialogPanelSprite = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>(
-                "Assets/Contents/06_UI/Sprites/Encounter/Encounter_Dialog_Panel.png");
+                "Assets/Contents/06_UI/Sprites/Encounter/Encounter_Dialog_Navy.png");
 #endif
     }
 
@@ -210,10 +330,10 @@ public class EncounterEventPanel : MonoBehaviour
         ApplyPanelImage(choiceRoot, dialogPanelSprite, borderMul);
 
         if (dialogueText != null)
-            dialogueText.margin = new Vector4(140f, 60f, 140f, 60f);
+            dialogueText.margin = DialogueTextMargin;
 
-        ApplyChoiceButtonColors(choiceAButton);
-        ApplyChoiceButtonColors(choiceBButton);
+        ApplyChoiceButtonColors(choiceAButton, borderMul);
+        ApplyChoiceButtonColors(choiceBButton, borderMul);
     }
 
     void ApplyEncounterTextScale()
@@ -250,15 +370,20 @@ public class EncounterEventPanel : MonoBehaviour
         image.pixelsPerUnitMultiplier = borderMul;
     }
 
-    static void ApplyChoiceButtonColors(Button button)
+    static void ApplyChoiceButtonColors(Button button, float borderMul)
     {
         if (button == null) return;
 
+        // 선택지 배경(Risk/Safe)도 대화창과 같은 테두리 두께로 보이게 한다.
+        Image background = button.targetGraphic as Image;
+        if (background != null && background.type == Image.Type.Sliced)
+            background.pixelsPerUnitMultiplier = borderMul;
+
         ColorBlock colors = button.colors;
         colors.normalColor = Color.white;
-        colors.highlightedColor = new Color(1f, 0.95f, 0.8f, 1f);
-        colors.pressedColor = new Color(0.8f, 0.75f, 0.65f, 1f);
-        colors.selectedColor = new Color(1f, 0.95f, 0.8f, 1f);
+        colors.highlightedColor = new Color(1.1f, 1.1f, 1.1f, 1f);
+        colors.pressedColor = new Color(0.8f, 0.8f, 0.8f, 1f);
+        colors.selectedColor = new Color(1.1f, 1.1f, 1.1f, 1f);
         colors.disabledColor = new Color(0.45f, 0.45f, 0.45f, 1f);
         button.colors = colors;
     }
@@ -322,6 +447,7 @@ public class EncounterEventPanel : MonoBehaviour
         }
     }
 
+    // 선택지 A: 효과는 EncounterChoiceEffects가 적용하고, 연출이 필요한 조우자(어릿광대·제물 소녀)는 여기서 연출을 띄운다.
     private void OnChoiceASelected()
     {
         if (choiceAButton != null) choiceAButton.gameObject.SetActive(false);
@@ -332,212 +458,54 @@ public class EncounterEventPanel : MonoBehaviour
         switch (currentEncounter.type)
         {
             case EncounterType.Clown:
-                // 체력 30% 지불
-                diceManager.currentPlayerHP -= Mathf.FloorToInt(diceManager.currentPlayerHP * 0.3f);
-
+                EncounterChoiceEffects.ClownA(diceManager);
                 // 선택창을 4번 연속 띄우기 위해 코루틴 실행
                 waitCoroutine = true;
                 StartCoroutine(ClownCoatingRoutine());
                 break;
 
             case EncounterType.AbyssDealer:
-                // 족보 초기화 (기본 배수로) 및 골드 획득
-                diceManager.multHighCard = 1.0f; diceManager.multOnePair = 1.2f; diceManager.multTwoPair = 1.4f;
-                diceManager.multTriple = 1.5f; diceManager.multFullHouse = 1.7f; diceManager.multFourOfAKind = 1.8f;
-                diceManager.multStraight = 2.0f; diceManager.multYacht = 2.5f;
-                diceManager.shopManager.currentGold += (1000 * diceManager.currentStage);
-
-                // InventoryManager에 추가한 티켓 및 UI 완전 삭제 함수 호출
-                if (InventoryManager.Instance != null) InventoryManager.Instance.ClearAllTickets();
+                EncounterChoiceEffects.AbyssDealerA(diceManager);
                 break;
 
             case EncounterType.BlindFortuneTeller:
-                // 다음 적 체력 100% 증가 플래그
-                diceManager.isNextEnemyHPBoosted = true;
-                //88주사위 지급
-                if (eightyEightDiceSO != null)
-                {
-                    // 도감이나 인벤토리 UI에 표시하기 위해 추가
-                    InventoryManager.Instance.AddItem(eightyEightDiceSO);
-
-                    // 게임에서 실제로 굴러갈 주사위 데이터(DiceData1) 생성
-                    DiceData1 dice88 = new DiceData1();
-
-                    // 인스펙터(SO)에서 세팅한 6개의 눈금(88) 배열을 그대로 가져와 복사
-                    if (eightyEightDiceSO.customFaces != null && eightyEightDiceSO.customFaces.Length > 0)
-                    {
-                        dice88.faceValues = (int[])eightyEightDiceSO.customFaces.Clone();
-                    }
-                    else
-                    {
-                        dice88.faceValues = new int[] { 88, 88, 88, 88, 88, 88 };
-                    }
-                    dice88.type = DiceType.Normal;
-                    dice88.diceColor = Color.white;
-                    dice88.multiplier = 1.0f;
-
-                    dice88.customDiceShell = eightyEightDiceSO.customDiceShell;
-                    if (eightyEightDiceSO.customFaceSprites != null && eightyEightDiceSO.customFaceSprites.Length > 0)
-                    {
-                        dice88.customFaceSprites = eightyEightDiceSO.customFaceSprites;
-                    }
-
-                    // 내 덱에 완벽하게 추가
-                    diceManager.masterDeck.Add(dice88);
-                }
+                EncounterChoiceEffects.BlindFortuneTellerA(diceManager, eightyEightDiceSO);
                 break;
 
             case EncounterType.RustyCaptain:
-                // 최대 체력 20% 영구 감소 및 다음 상점 모든 아이템 0원
-                diceManager.playerMaxHP -= Mathf.FloorToInt(diceManager.playerMaxHP * 0.2f);
-                if (diceManager.currentPlayerHP > diceManager.playerMaxHP)
-                    diceManager.currentPlayerHP = diceManager.playerMaxHP;
-
-                diceManager.isNextShopFree = true; // 버프 활성화
+                EncounterChoiceEffects.RustyCaptainA(diceManager);
                 break;
 
             case EncounterType.Poacher:
-                // 상점 슬롯 1개 영구 봉쇄
-                diceManager.extraShopSlots -= 1;
-
-                // 보유하지 않은 피규어만 필터링하여 랜덤 3개 지급
-                if (diceManager.shopManager != null && diceManager.shopManager.allItemsPool != null)
-                {
-                    List<FigureItemSO> unownedFigures = diceManager.shopManager.allItemsPool
-                        .OfType<FigureItemSO>()
-                        .Where(f => !InventoryManager.Instance.ownedFigures.Contains(f))
-                        .OrderBy(x => Random.value)
-                        .ToList();
-
-                    int getCount = Mathf.Min(3, unownedFigures.Count);
-                    for (int i = 0; i < getCount; i++)
-                    {
-                        InventoryManager.Instance.AddItem(unownedFigures[i]);
-                    }
-                }
+                EncounterChoiceEffects.PoacherA(diceManager);
                 break;
 
             case EncounterType.SacrificedGirl:
-                // 덱에서 무작위 주사위 2개 소모 (코팅 여부 무관)
-                // 여정 주사위는 희생 대상에서 제외
-                List<DiceData1> sacrificed = diceManager.deckManager.GetRandomDiceForDestruction(2);
-                if (sacrificed.Count >= 2)
+            {
+                EncounterChoiceEffects.SacrificedGirlA(diceManager, sacrificedGirlFigureSO, out List<Sprite> offeredSprites, out List<Color> offeredTints);
+                // 바친 주사위가 소녀에게 빨려 들어가는 연출을 보여 준 뒤 지도로 돌아간다.
+                if (offeredSprites.Count > 0)
                 {
-                    diceManager.masterDeck.Remove(sacrificed[0]);
-                    diceManager.masterDeck.Remove(sacrificed[1]);
+                    waitCoroutine = true;
+                    StartCoroutine(SacrificeRoutine(offeredSprites, offeredTints));
                 }
-                // 제물소녀 전용 피규어 지급
-                if (sacrificedGirlFigureSO != null)
-                    InventoryManager.Instance.AddItem(sacrificedGirlFigureSO);
                 break;
+            }
 
             case EncounterType.Alchemist:
-                // 내 덱의 모든 주사위를 코팅 및 눈금 무작위 변환시키고 3000골드 획득
-                if (diceManager.masterDeck.Count > 0)
-                    Sfx.Play(SfxId.Coating_Apply);
-                foreach (var d in diceManager.masterDeck)
-                {
-                    // 1. 코팅 랜덤
-                    d.isCoated = true;
-                    d.type = (DiceType)Random.Range(1, 5); // 1:Prism, 2:Gold, 3:Dark, 4:Ice
-
-                    switch (d.type)
-                    {
-                        case DiceType.Prism: d.diceColor = Color.white; break;
-                        case DiceType.Gold: d.diceColor = Color.yellow; break;
-                        case DiceType.Dark: d.diceColor = new Color32(43, 42, 26, 255); break;
-                        case DiceType.Ice: d.diceColor = Color.cyan; break;
-                    }
-
-                    // 여정 주사위는 눈금·외형을 바꾸지 않는다(코팅만 받는다).
-                    if (DeckManager.IsProtected(d)) continue;
-
-                    // 2. 주사위 눈금 종류 랜덤 (로우, 하이, 홀수, 짝수, 고정, 기본)
-                    int diceStyle = Random.Range(0, 6);
-                    switch (diceStyle)
-                    {
-                        case 0: // 기본 주사위
-                            d.faceValues = new int[] { 1, 2, 3, 4, 5, 6 };
-                            d.specialEffect = SpecialDieEffect.None;
-                            break;
-                        case 1: // 로우 주사위
-                            d.faceValues = new int[] { 1, 1, 2, 2, 3, 3 };
-                            d.specialEffect = SpecialDieEffect.None;
-                            break;
-                        case 2: // 하이 주사위
-                            d.faceValues = new int[] { 4, 4, 5, 5, 6, 6 };
-                            d.specialEffect = SpecialDieEffect.None;
-                            break;
-                        case 3: // 짝수 주사위
-                            d.faceValues = new int[] { 2, 2, 4, 4, 6, 6 };
-                            d.specialEffect = SpecialDieEffect.Even;
-                            break;
-                        case 4: // 홀수 주사위
-                            d.faceValues = new int[] { 1, 1, 3, 3, 5, 5 };
-                            d.specialEffect = SpecialDieEffect.Odd;
-                            break;
-                        case 5: // 고정 주사위
-                            int fixedNum = Random.Range(1, 7);
-                            d.faceValues = new int[] { fixedNum, fixedNum, fixedNum, fixedNum, fixedNum, fixedNum };
-                            d.specialEffect = SpecialDieEffect.None;
-                            break;
-                    }
-
-                    // 기존에 씌워져있던 스킨(가짜주사위 등)이 있으면 숫자가 안 보일 수 있으므로 초기화
-                    d.customDiceShell = null;
-                    d.customFaceSprites = null;
-                }
-                diceManager.shopManager.currentGold += 3000;
-
-                // 필드 파티클 강제 새로고침
-                foreach (var activeDice in diceManager.activeDiceList)
-                {
-                    if (activeDice != null && activeDice.myData != null)
-                    {
-                        //바뀐 주사위 타입에 맞는 새로운 눈금 하나를 랜덤으로 뽑음 (예: 로우 주사위가 됐으면 1~3 중 하나)
-                        int newValidValue = activeDice.myData.faceValues[Random.Range(0, 6)];
-
-                        // 바뀐 데이터와 새 눈금을 바탕으로 필드 주사위의 이미지를 즉시 다시 그리도록 강제!
-                        activeDice.SetData(activeDice.myData, newValidValue);
-
-                        // 파티클 이펙트 갱신
-                        DiceCoatingVFX vfx = activeDice.GetComponent<DiceCoatingVFX>();
-                        if (vfx != null) vfx.ForceRefresh();
-                    }
-                }
+                EncounterChoiceEffects.AlchemistA(diceManager);
                 break;
 
             case EncounterType.WishWanderer:
-                diceManager.isNextCombatHPTiedToOne = true;
-
-                //diceManager.currentPlayerHP = 1;
-
-                //방랑자 전용 피규어 지급
-                if (wishWandererFigureSO != null)
-                    InventoryManager.Instance.AddItem(wishWandererFigureSO);
+                EncounterChoiceEffects.WishWandererA(diceManager, wishWandererFigureSO);
                 break;
 
             case EncounterType.ForgottenExplorer:
-                // 스낵 모두 파괴 및 5000골드 즉시 획득
-                foreach (var slot in InventoryManager.Instance.snackSlots) slot.ClearSlot();
-                diceManager.shopManager.currentGold += 5000;
+                EncounterChoiceEffects.ForgottenExplorerA(diceManager);
                 break;
 
             case EncounterType.MadHatter:
-                // 스낵 슬롯을 완벽히 지우고 스테이크/팬케이크로 덮어씌움
-                if (diceManager.shopManager != null && diceManager.shopManager.allItemsPool != null)
-                {
-                    List<SnackItemSO> allSnacks = diceManager.shopManager.allItemsPool.OfType<SnackItemSO>().ToList();
-                    SnackItemSO steak = allSnacks.Find(s => s.snackType == SnackType.Steak);
-                    SnackItemSO pancake = allSnacks.Find(s => s.snackType == SnackType.Pancake);
-
-                    foreach (var slot in InventoryManager.Instance.snackSlots)
-                    {
-                        slot.ClearSlot(); // 기존 스낵 완벽하게 파괴
-                        SnackItemSO randomSnack = (Random.value > 0.5f) ? steak : pancake;
-                        if (randomSnack != null) slot.SetItem(randomSnack);
-                    }
-                }
+                EncounterChoiceEffects.MadHatterA(diceManager);
                 break;
         }
 
@@ -549,45 +517,48 @@ public class EncounterEventPanel : MonoBehaviour
         }
     }
 
+    // 선택지 B: 효과는 EncounterChoiceEffects가 적용한다. 연출이 필요한 B는 없다.
     private void OnChoiceBSelected()
     {
         switch (currentEncounter.type)
         {
             case EncounterType.AbyssDealer:
-                diceManager.maxRerolls++;
+                EncounterChoiceEffects.AbyssDealerB(diceManager);
                 break;
             case EncounterType.BlindFortuneTeller:
-                diceManager.currentPlayerHP += Mathf.FloorToInt(diceManager.playerMaxHP * 0.05f);
+                EncounterChoiceEffects.BlindFortuneTellerB(diceManager);
                 break;
             case EncounterType.SacrificedGirl:
-                diceManager.shopManager.currentGold += (100 * diceManager.currentStage);
+                EncounterChoiceEffects.SacrificedGirlB(diceManager);
                 break;
             case EncounterType.RustyCaptain:
                 //전투 없이 그냥 이동
                 break;
             case EncounterType.Alchemist:
-                diceManager.currentPlayerHP += Mathf.FloorToInt((diceManager.playerMaxHP - diceManager.currentPlayerHP) * 0.1f);
+                EncounterChoiceEffects.AlchemistB(diceManager);
                 break;
             case EncounterType.ForgottenExplorer:
-                // [TODO: 골드 일부 소모 후 주사위 부품 획득 구현]
+                EncounterChoiceEffects.ForgottenExplorerB(diceManager);
                 break;
             case EncounterType.MadHatter:
-                // 스낵 슬롯을 완벽히 지우고 페퍼민트/체리로 덮어씌움
-                if (diceManager.shopManager != null && diceManager.shopManager.allItemsPool != null)
-                {
-                    List<SnackItemSO> allSnacks = diceManager.shopManager.allItemsPool.OfType<SnackItemSO>().ToList();
-                    SnackItemSO peppermint = allSnacks.Find(s => s.snackType == SnackType.Peppermint);
-                    SnackItemSO cherry = allSnacks.Find(s => s.snackType == SnackType.Cherry);
-
-                    foreach (var slot in InventoryManager.Instance.snackSlots)
-                    {
-                        slot.ClearSlot(); // 기존 스낵 완벽하게 파괴
-                        SnackItemSO randomSnack = (Random.value > 0.5f) ? peppermint : cherry;
-                        if (randomSnack != null) slot.SetItem(randomSnack);
-                    }
-                }
+                EncounterChoiceEffects.MadHatterB(diceManager);
                 break;
         }
+
+        UpdateUIAfterChoice();
+        EndEvent();
+    }
+
+    // 제물이 된 소녀 A: 선택지 창을 내리고, 바친 주사위가 녹아 소녀에게 빨려 들어가는 연출을 본 뒤 지도로 돌아간다.
+    private IEnumerator SacrificeRoutine(List<Sprite> sprites, List<Color> tints)
+    {
+        if (choiceRoot != null) choiceRoot.SetActive(false);
+        // 선택지에서 멈췄던 소녀 애니메이션을 다시 움직여 연출 동안 살아 있게 한다.
+        if (encounterAnimator != null && encounterAnimator.enabled) encounterAnimator.speed = 1f;
+
+        Graphic girl = encounterAnimator != null ? encounterAnimator.GetComponent<Graphic>() : null;
+        if (girl == null && fullScreenBackground != null) girl = fullScreenBackground.GetComponent<Graphic>();
+        yield return DebuffFeedback.PlaySacrifice(sprites, tints, girl);
 
         UpdateUIAfterChoice();
         EndEvent();
@@ -637,9 +608,8 @@ public class EncounterEventPanel : MonoBehaviour
         if (choiceRoot != null) choiceRoot.SetActive(false);
         gameObject.SetActive(false);
 
-        if (diceManager != null && diceManager.useMapFlow && (TutorialManager.Instance == null || !TutorialManager.Instance.isTutorialActive))
+        // 조우가 끝나면 지도로 돌아간다(조우자는 지도의 조우 칸에서만 나온다).
+        if (diceManager != null)
             diceManager.ReturnToMap();
-        else
-            diceManager.ShowLootSelection();
     }
 }

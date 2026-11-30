@@ -187,17 +187,9 @@ public sealed class TurnResolutionPresenter
 
 
             var valueText = isChips ? ui.chipsSumText : ui.multSumText;
-            var logText = isChips ? ui.chipsLogText : ui.multLogText;
 
             float start = isChips ? shownChips : shownMult;
             float target = start + amount;
-
-            if (logText != null)
-            {
-                string amountText = factorText ?? (isChips ? amount.ToString("+0;-0;0") : amount.ToString("+0.0;-0.0;0.0"));
-
-                logText.text = string.IsNullOrEmpty(label) ? "" : $"{label} ({amountText})";
-            }
 
             // 숫자 카운트업 시작 직전 효과음 (amount 0 early return 경로는 여기까지 오지 않음)
             if (isChips)
@@ -231,8 +223,6 @@ public sealed class TurnResolutionPresenter
 
             if (snack != null) yield return snacks.CompleteVisual(snack);
 
-            if (logText != null)
-                logText.text = "";
         }
 
         IEnumerator AnimateDiceBonuses(bool isChips)
@@ -285,6 +275,7 @@ public sealed class TurnResolutionPresenter
             yield return AnimateSnackBonuses(true, chipsBeforeFigures);
             yield return AnimateBonus(true, bonuses.snackChips - chipsBeforeFigures, LocalizationManager.GetUi("UI_BONUS_FIGURE", "피규어"));
             yield return AnimateBonus(true, bonuses.stageChips, LocalizationManager.GetUi("UI_BONUS_STAGE", "전투 누적"));
+            yield return AnimateBonus(true, bonuses.permanentChips, LocalizationManager.GetUi("UI_BONUS_PERMANENT", "영구 보너스"));
             // 모든 칩 처리가 끝난 뒤 족보 배수부터 표시
             yield return AnimateBonus(false, handMult - 1f, handName, null, true);
             // 이후 배수 보너스 표시
@@ -302,7 +293,7 @@ public sealed class TurnResolutionPresenter
                 if (die == null || die.myData == null || die.myData.debuffType != DebuffDiceType.Curse) continue;
                 float factor = Mathf.Clamp01(1f - die.currentValue * 0.05f);
                 DebuffFeedback.PlayCurse(die, ui.multSumText != null ? ui.multSumText.transform : null);
-                yield return AnimateBonus(false, shownMult * (factor - 1f), die.myData.diceName, die, factorText: $"×{factor:0.##}");
+                yield return AnimateBonus(false, shownMult * (factor - 1f), DiceChoiceWindow.DiceName(die.myData), die, factorText: $"×{factor:0.##}");
             }
 
             // 표시의 최종값을 실제 계산 결과에 맞춤

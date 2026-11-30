@@ -130,9 +130,10 @@ public class DeckSlot : MonoBehaviour
             }
         }
 
-        // 여정처럼 6칸이 모두 채워진 경우에만 면 번호로 돌려 보여 준다.
-        // 하이/로우/짝/홀은 배열 길이는 6이지만 빈 칸이 있어 실제 눈 값만 순환한다.
-        if (completePerFace && exactFaceValue == -1 && exactFaceIndex < 0)
+        // 6칸이 채워졌거나 로우·하이 면 구성이면 면 번호로 돌려 보여 준다.
+        // 스프라이트가 비어 있는 구세이브·조우자 변환도 1·2·3 / 4·5·6 순서로 나온다.
+        bool rollerFaces = SpecialDiceSprites.IsLowHigh(data);
+        if ((completePerFace || rollerFaces) && exactFaceValue == -1 && exactFaceIndex < 0)
         {
             for (int i = 0; i < 6; i++) animFaces[i] = i;
             animUniqueCount = 6;
@@ -163,6 +164,8 @@ public class DeckSlot : MonoBehaviour
         {
             animSprites = (data.customFaceSprites != null && data.customFaceSprites.Length >= 6)
                           ? data.customFaceSprites : fixedNumberSprites;
+            if (SpecialDiceSprites.IsOddEven(data))
+                animSprites = null;
 
             UpdateDisplaySprite();
         }
@@ -201,7 +204,7 @@ public class DeckSlot : MonoBehaviour
             if (satelliteVisual == null) satelliteVisual = diceIcon.gameObject.AddComponent<SatelliteUIVisual>();
             satelliteVisual.Bind(data);
 
-            // 스탬프는 아이콘 가운데에 연한 자국으로 겹칩니다. 사용한 주사위는 아이콘처럼 더 흐리게.
+            // 스탬프는 아이콘 그림에 문양을 새긴 그림으로 바꿔 끼웁니다. 사용한 주사위는 아이콘과 함께 흐려집니다.
             if (stampVisual == null) stampVisual = diceIcon.GetComponent<StampUIVisual>();
             if (stampVisual == null) stampVisual = diceIcon.gameObject.AddComponent<StampUIVisual>();
             stampVisual.Bind(data, isUsed ? 0.4f : 1f);
@@ -293,7 +296,7 @@ public class DeckSlot : MonoBehaviour
             UpdateDisplayColor(prismColor);
         }
 
-        if (isAnimating && animSprites != null && animSprites.Length >= 6)
+        if (isAnimating && (SpecialDiceSprites.IsOddEven(currentData) || (animSprites != null && animSprites.Length >= 6)))
         {
             animTimer += Time.deltaTime;
             if (animTimer >= animInterval)
@@ -324,9 +327,18 @@ public class DeckSlot : MonoBehaviour
 
     private void UpdateDisplaySprite()
     {
-        if (diceIcon != null && animSprites != null && animSprites.Length > 0)
+        if (diceIcon == null) return;
+
+        int faceValue = animFaces[currentAnimIndex];
+        int key = animUseFaceIndex ? faceValue : faceValue - 1;
+        if (SpecialDiceSprites.TryGetSpecialFaceSprite(currentData, key, out Sprite special) && special != null)
         {
-            int faceValue = animFaces[currentAnimIndex];
+            diceIcon.sprite = special;
+            return;
+        }
+
+        if (animSprites != null && animSprites.Length > 0)
+        {
             int safeIndex = animUseFaceIndex
                 ? Mathf.Clamp(faceValue, 0, animSprites.Length - 1)
                 : Mathf.Clamp(faceValue - 1, 0, animSprites.Length - 1);
@@ -342,24 +354,11 @@ public class DeckSlot : MonoBehaviour
 
         int faceToShow = exactFaceValue != -1 ? exactFaceValue : data.faceValues[UnityEngine.Random.Range(0, data.faceValues.Length)];
 
-        if (data.customFaceSprites != null && data.customFaceSprites.Length >= 6)
+        int specialKey = exactFaceIndex >= 0 ? exactFaceIndex : Mathf.Clamp(faceToShow - 1, 0, 5);
+        if (SpecialDiceSprites.TryGetSpecialFaceSprite(data, specialKey, out Sprite special) && special != null)
         {
-            int idx = exactFaceIndex >= 0 ? exactFaceIndex : Mathf.Clamp(faceToShow - 1, 0, data.customFaceSprites.Length - 1);
-            Sprite next = data.customFaceSprites[Mathf.Clamp(idx, 0, data.customFaceSprites.Length - 1)];
-            if (next != null)
-                diceIcon.sprite = next;
+            diceIcon.sprite = special;
             return;
-        }
-
-        //커스텀 이미지가 설정되어 있다면 무조건 최우선으로 띄워줌 (88 주사위 완벽 대응)
-        if (data.customFaceSprites != null && data.customFaceSprites.Length > 0)
-        {
-            // 커스텀 이미지가 1개밖에 없다면 무조건 0번째 이미지를 띄움 (에러 방지)
-            int safeIndex = (data.customFaceSprites.Length == 1) ? 0 : Mathf.Clamp(faceToShow - 1, 0, data.customFaceSprites.Length - 1);
-            Sprite next = data.customFaceSprites[safeIndex];
-            if (next != null)
-                diceIcon.sprite = next;
-            return; // 여기서 함수를 끝내서 숫자 6으로 바뀌는 현상을 막음
         }
 
         //기존 1~6 일반/고정 주사위 로직

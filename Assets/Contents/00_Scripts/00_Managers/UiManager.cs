@@ -7,12 +7,15 @@ using DG.Tweening;
 public class UIManager : MonoBehaviour
 {
     // 미리보기의 표시 형식과 팀원 작업의 카운트업 연출은 UIManager가 담당합니다.
-    public void ShowTurnPreview(string handName, int displayBaseSum, float displayMult, int iceBonusChips, int satelliteBonusChips, int darkDamageTotal)
+    public void ShowTurnPreview(string handName, int displayBaseSum, float displayMult, int iceBonusChips, int satelliteBonusChips, int darkDamageTotal, int oddBonusChips = 0, float evenBonusMult = 0f)
     {
         string displayHand = string.IsNullOrEmpty(handName) ? "" : $"<color=#FFD700>{handName}</color>";
         if (iceBonusChips > 0) displayHand += $" <color=#00FFFF>+{iceBonusChips}</color>";
         if (darkDamageTotal > 0) displayHand += $" <color=#A9A9A9>+{darkDamageTotal}</color>";
-        if (satelliteBonusChips > 0) displayHand += $" <color=#B19CD9>+{satelliteBonusChips}{LocalizationManager.GetUi("UI_SATELLITE_TAG", "(위성)")}</color>";
+        // panel_score에는 글자 태그 없이 숫자와 + 기호만 둔다. 종류는 색으로 구분한다.
+        if (satelliteBonusChips > 0) displayHand += $" <color=#B19CD9>+{satelliteBonusChips}</color>";
+        if (oddBonusChips > 0) displayHand += $" <color=#5B9BD5>+{oddBonusChips}</color>";
+        if (evenBonusMult > 0f) displayHand += $" <color=#E74C3C>+{evenBonusMult:0.#}</color>";
 
         // 분리된 텍스트에 각각 할당
 
@@ -84,6 +87,9 @@ public class UIManager : MonoBehaviour
     public GameObject settingsPanel;
     public Button settingsOpenButton;
     public Button resumeButton;
+    [Tooltip("설정창 쿠폰 버튼. 누르면 쿠폰 입력 팝업을 연다.")]
+    public Button couponButton;
+    public CouponPopup couponPopup;
 
     //다이스 클릭방지
     public static bool IsSettingsOpen = false;
@@ -91,6 +97,17 @@ public class UIManager : MonoBehaviour
     private void Awake()
     {
         BindRoundEndText();
+        // 임시 계산 로그는 표시하지 않는다. 실제 칩·배수 숫자는 그대로 사용한다.
+        if (chipsLogText != null)
+        {
+            chipsLogText.text = "";
+            chipsLogText.gameObject.SetActive(false);
+        }
+        if (multLogText != null)
+        {
+            multLogText.text = "";
+            multLogText.gameObject.SetActive(false);
+        }
     }
 
     private void Start()
@@ -101,13 +118,25 @@ public class UIManager : MonoBehaviour
         if (resumeButton != null)
             resumeButton.onClick.AddListener(CloseSettings);
 
+        if (couponButton != null)
+            couponButton.onClick.AddListener(OnClickCoupon);
+
         CloseSettings();
+    }
+
+    public void OnClickCoupon()
+    {
+        if (couponPopup != null)
+            couponPopup.Open();
     }
 
     public void OpenSettings()
     {
         if (settingsPanel != null)
+        {
+            settingsPanel.transform.SetAsLastSibling();
             settingsPanel.SetActive(true);
+        }
 
         Time.timeScale = 0f;
         //Debug.Log("IsSettingsOpen");
@@ -117,6 +146,9 @@ public class UIManager : MonoBehaviour
 
     public void CloseSettings()
     {
+        if (couponPopup != null)
+            couponPopup.Close();
+
         if (settingsPanel != null)
             settingsPanel.SetActive(false);
 
@@ -230,6 +262,14 @@ public class UIManager : MonoBehaviour
         {
             dropRateText.text = $"{totalRate:F0}%";
         }
+    }
+
+    // 포획 확률 칸(Drop_Rate_Panel). CaptureResolver.RefreshDisplay가 부른다. 씬 글자와 같은 "100 %" 모양을 쓴다.
+    public void UpdateCaptureRateUI(bool figureOwned, float chance)
+    {
+        if (dropRateText == null) return;
+        if (figureOwned) dropRateText.SetText(LocalizationManager.GetSys("SYS_CAPTURE_OWNED", "보유 중"));
+        else dropRateText.SetText("{0:0} %", chance * 100f);
     }
 
     public void HideResult() => resultPanel.SetActive(false);

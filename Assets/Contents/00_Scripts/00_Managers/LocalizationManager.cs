@@ -184,6 +184,23 @@ public class LocalizationManager : MonoBehaviour
         return GetOrFallback(tableName, key, item.description);
     }
 
+    // 캐릭터 이름·설명. 키는 에셋 이름 기준(CHAR_PAWN → CNT_CHAR_PAWN_NAME / _DESC).
+    public static string GetCharacterName(CharacterData character)
+    {
+        if (character == null)
+            return string.Empty;
+
+        return GetOrFallback(ItemTable, "CNT_" + character.name + "_NAME", character.CharacterName);
+    }
+
+    public static string GetCharacterDescription(CharacterData character)
+    {
+        if (character == null)
+            return string.Empty;
+
+        return GetOrFallback(ItemTable, "CNT_" + character.name + "_DESC", character.Description);
+    }
+
     public static string GetTut(string entryKey, string fallback)
     {
         return GetOrFallback(TutTable, entryKey, fallback);
@@ -293,6 +310,25 @@ public class LocalizationManager : MonoBehaviour
             return;
         }
 
+        // Item_ID가 없는 전리품·상점 아이템은 종류로 키를 정한다.
+        if (item is CoinItemSO)
+        {
+            key = "CNT_LOOT_COIN" + suffix;
+            return;
+        }
+
+        if (item is MaxHPItemSO)
+        {
+            key = "CNT_LOOT_MAX_HP" + suffix;
+            return;
+        }
+
+        if (item is DiceDestroyItemSO)
+        {
+            key = "CNT_DICE_DESTROY" + suffix;
+            return;
+        }
+
         if (item is TicketItemSO ticket)
         {
             key = "CNT_TICKET_" + ToSnakeUpper(ticket.targetHand.ToString()) + suffix;
@@ -381,6 +417,7 @@ public class LocalizationManager : MonoBehaviour
             case SpecialDieEffect.Coin: return "Coin";
             case SpecialDieEffect.Heart: return "Heart";
             case SpecialDieEffect.Flame: return "Flame";
+            case SpecialDieEffect.Bomb: return "Bomb";
             case SpecialDieEffect.Even: return "Even";
             case SpecialDieEffect.Odd: return "Odd";
         }
@@ -406,6 +443,8 @@ public class LocalizationManager : MonoBehaviour
             return "Heart";
         if (id == "Flame" || assetName == "Flame")
             return "Flame";
+        if (id == "Bomb" || assetName == "Bomb")
+            return "Bomb";
         if (id == "Coin" || assetName == "Coin")
             return "Coin";
 
