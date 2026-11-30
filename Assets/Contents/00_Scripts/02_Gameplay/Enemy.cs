@@ -378,6 +378,9 @@ public class Enemy : MonoBehaviour
                 else if (hitKind == EnemyHitKind.Dark) CameraShake.Instance?.ShakeElemental();
             }
 
+            // 재질별 피격음: 피격 연출과 같은 프레임. 처치 타격에도 낸다.
+            PlayHitSfx(actualDamage, hitKind, CurrentHP <= 0 && IsDevilFinalKill);
+
             // ===== 데미지 텍스트 생성 호출 =====
             ShowDamageText(damage, hitKind == EnemyHitKind.Flame, damageTextOffsetX);
 
@@ -399,6 +402,19 @@ public class Enemy : MonoBehaviour
                 StartCoroutine(MonsterDeathRoutine(onDeathCallback));
             }
         }
+    }
+
+    private float lastHitSfxTime = float.NegativeInfinity;
+
+    // 연달아 맞으면(MonsterHitSfx.MinInterval 안) 첫 타격의 소리만 낸다.
+    private void PlayHitSfx(int actualDamage, EnemyHitKind hitKind, bool devilFinalKill)
+    {
+        if (actualDamage <= 0) return;
+        float now = Time.unscaledTime;
+        if (now - lastHitSfxTime < MonsterHitSfx.MinInterval) return;
+        lastHitSfxTime = now;
+        MonsterHitSound kind = CurrentMonsterData != null ? CurrentMonsterData.hitSound : MonsterHitSound.Flesh;
+        Sfx.Play(MonsterHitSfx.ToSfxId(kind), MonsterHitSfx.Volume(actualDamage, MaxHP, hitKind, devilFinalKill), MonsterHitSfx.Pitch);
     }
 
     // 데미지 텍스트 생성 함수
