@@ -37,8 +37,8 @@ public class FigurePopupSkin : MonoBehaviour
     static readonly Color NameColor = new Color32(240, 222, 196, 255);
     static readonly Color DescColor = new Color32(214, 194, 166, 255);
     static readonly Color PageColor = new Color32(160, 140, 118, 255);
-    const string NumberHex = "#EE9848";
-    static readonly Regex NumberPattern = new Regex(@"(?<![A-Za-z0-9_.#])([+\-−×x]?\d+(?:\.\d+)?(?:%|배)?)");
+    internal const string NumberHex = "#EE9848";
+    internal static readonly Regex NumberPattern = new Regex(@"(?<![A-Za-z0-9_.#])([+\-−×x]?\d+(?:\.\d+)?(?:%|배)?)");
 
     static Sprite frameSprite, insetSprite, woodButtonSprite, closeButtonSprite, shadowSprite, crossSprite, arrowSprite, rivetSprite;
     static Sprite glowSprite, softShadowSprite;

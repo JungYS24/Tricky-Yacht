@@ -127,9 +127,12 @@ internal sealed class ItemTooltipLayout
         text.ForceMeshUpdate();
     }
 
-    public void ClampToCanvas()
+    public void ClampToCanvas() => ClampToCanvas(panel);
+
+    // 화면(최상위 캔버스) 가장자리에서 12px 안으로 밀어 넣는다. 스낵 설명 팝업도 같은 규칙을 쓴다.
+    public static void ClampToCanvas(RectTransform panel)
     {
-        RectTransform viewport = GetViewport();
+        RectTransform viewport = GetViewport(panel);
         if (viewport == null) return;
         Bounds bounds = RectTransformUtility.CalculateRelativeRectTransformBounds(viewport, panel);
         Rect screen = viewport.rect;
@@ -145,7 +148,9 @@ internal sealed class ItemTooltipLayout
         panel.position += viewport.TransformVector(shift);
     }
 
-    private RectTransform GetViewport()
+    private RectTransform GetViewport() => GetViewport(panel);
+
+    private static RectTransform GetViewport(RectTransform panel)
     {
         Canvas canvas = panel.GetComponentInParent<Canvas>();
         return canvas != null ? canvas.rootCanvas.transform as RectTransform : null;

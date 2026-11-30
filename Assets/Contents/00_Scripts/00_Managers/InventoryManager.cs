@@ -367,6 +367,18 @@ public class InventoryManager : MonoBehaviour
         HideTooltip(); //판매 후 툴팁 가리기
     }
 
+    // 인벤토리 칸에 마우스를 올렸을 때. 스낵은 피규어 팝업 모양의 설명 팝업, 그 밖은 기존 말풍선.
+    public void ShowItemTooltip(BaseItemDataSO item, RectTransform slotRect)
+    {
+        if (item is SnackItemSO snack)
+        {
+            if (tooltipPanel != null) tooltipPanel.SetActive(false);
+            SnackTooltipPopup.Show(snack, slotRect, descText != null ? descText.font : null);
+            return;
+        }
+        ShowTooltip(LocalizationManager.GetItemDescription(item), slotRect);
+    }
+
     // 툴팁 표시 함수
     public void ShowTooltip(string desc, RectTransform slotRect)
     {
@@ -404,6 +416,7 @@ public class InventoryManager : MonoBehaviour
     public void HideTooltip()
     {
         if (tooltipPanel != null) tooltipPanel.SetActive(false);
+        SnackTooltipPopup.Hide();
     }
 
     // 심연의 딜러 조우자 이벤트를 위한 티켓 완전 초기화 함수

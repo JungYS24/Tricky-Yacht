@@ -72,6 +72,9 @@ public class DiceInfoTooltip : MonoBehaviour
         tip.Place(die);
     }
 
+    // 주사위 설명이 떠 있는지(스낵 설명 팝업이 겹쳐 뜨지 않게 확인한다).
+    public static bool IsShowing => instance != null && instance.shownDie != null;
+
     // 지금 그 주사위의 설명이 떠 있을 때만 내린다(다른 주사위로 넘어간 뒤 늦게 온 나감 신호는 무시).
     public static void Hide(Dice die)
     {

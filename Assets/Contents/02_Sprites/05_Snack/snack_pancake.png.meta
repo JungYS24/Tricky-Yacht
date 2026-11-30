@@ -142,9 +142,9 @@ TextureImporter:
       name: snack_pancake_0
       rect:
         serializedVersion: 2
-        x: 14
+        x: 36
         y: 24
-        width: 228
+        width: 184
         height: 208
       alignment: 0
       pivot: {x: 0.5, y: 0.5}

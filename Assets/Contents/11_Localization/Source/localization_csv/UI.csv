@@ -307,3 +307,6 @@ UI,UI_CREDITS_NOTE_GEMINI,일러스트·아이콘 초안,Illustration & icon dra
 UI,UI_CREDITS_NOTE_RETRO,픽셀 애니메이션 초안,Pixel animation drafts,ドット絵アニメーションの下書き,像素动画草稿,엔딩 크레딧·설정 크레딧
 UI,UI_CREDITS_NOTE_ELEVEN,효과음·NPC 목소리,Sound effects & NPC voices,効果音・NPCボイス,音效与NPC语音,엔딩 크레딧·설정 크레딧
 UI,UI_CREDITS_NOTE_CLAUDE,작업 보조,Development assistance,作業補助,开发辅助,엔딩 크레딧·설정 크레딧
+UI,UI_SNACK_TIP_HINT_EAT,좌클릭 먹기,Left-click: Eat,左クリック：食べる,左键：食用,인벤토리 스낵 설명 팝업 힌트
+UI,UI_SNACK_TIP_HINT_CANCEL,좌클릭 취소,Left-click: Cancel,左クリック：キャンセル,左键：取消,인벤토리 스낵 설명 팝업 힌트(먹기 예약 중)
+UI,UI_SNACK_TIP_FIGURE_MULT,피규어 효과 ×{0},Figure bonus ×{0},フィギュア効果 ×{0},手办效果 ×{0},인벤토리 스낵 설명 팝업(스낵 배율 피규어 보유)
