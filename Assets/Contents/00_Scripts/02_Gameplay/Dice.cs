@@ -55,6 +55,10 @@ public class Dice : MonoBehaviour, IPointerDownHandler
             hoverJuice = gameObject.AddComponent<UiHoverIdleJuice>();
         RefreshHoverJuice();
 
+        // 마우스를 올리면 이 주사위에 붙은 것만 보여 주는 설명창(DiceInfoTooltip)을 띄운다.
+        if (GetComponent<DiceTooltipHover>() == null)
+            gameObject.AddComponent<DiceTooltipHover>();
+
         // 펠트 위에 놓인 느낌이 나도록 주사위 아래로 살짝 삐져나오는 그림자
         GroundShadow.Attach(spriteRenderer, 0.95f, 0.22f, 0.02f, 0.55f, -1, true);
     }

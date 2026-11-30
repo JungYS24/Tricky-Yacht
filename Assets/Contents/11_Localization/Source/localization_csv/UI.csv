@@ -278,3 +278,16 @@ UI,UI_COUPON_TITLE,쿠폰 입력,Enter Coupon,クーポン入力,输入兑换码
 UI,UI_COUPON_PLACEHOLDER,쿠폰 코드를 입력하세요,Enter coupon code,クーポンコードを入力,请输入兑换码,쿠폰 입력칸 안내 글자
 UI,UI_COUPON_CONFIRM,확인,Confirm,確認,确认,쿠폰 입력 팝업 확인 버튼
 UI,UI_COUPON_CANCEL,취소,Cancel,キャンセル,取消,쿠폰 입력 팝업 취소 버튼
+UI,UI_DICE_TIP_BASIC,기본,Basic,基本,基础,주사위 설명창 분류(기본 주사위)
+UI,UI_DICE_TIP_SPECIAL,특수,Special,特殊,特殊,주사위 설명창 분류(특수 주사위)
+UI,UI_DICE_TIP_DEBUFF,디버프,Debuff,デバフ,减益,주사위 설명창 분류(디버프 주사위)
+UI,UI_DICE_TIP_JOURNEY,여정,Journey,旅,旅途,주사위 설명창 분류(여정 주사위)
+UI,UI_DICE_TIP_FACES,눈 {0},Pips {0},出目 {0},点数 {0},주사위 설명창 눈 범위({0}=1~6 / 1·3·5 등)
+UI,UI_DICE_TIP_CHIP_CURSE,저주,Curse,呪い,诅咒,주사위 설명창 칩(악마주사위 저주)
+UI,UI_DICE_TIP_CHIP_COATING,코팅,Coating,コーティング,涂层,주사위 설명창 칩(코팅)
+UI,UI_DICE_TIP_CHIP_STAMP,도장,Stamp,スタンプ,印章,주사위 설명창 칩(도장)
+UI,UI_DICE_TIP_CHIP_SATELLITE,위성,Satellite,衛星,卫星,주사위 설명창 칩(위성)
+UI,UI_DICE_TIP_DEVIL_CURSE,악마의 저주,Devil Dice Curse,悪魔のサイコロの呪い,恶魔骰子的诅咒,주사위 설명창 악마주사위 저주 이름(이번 전투 한정)
+UI,UI_DICE_TIP_DEVIL_CURSE_DESC,킵한 채 결산하면 최종 배수에 (1 - 눈 x 0.05)를 곱합니다.,"If scored while kept, multiplies the final multiplier by (1 - pips x 0.05).",キープしたまま決算すると、最終倍率に(1 - 目 x 0.05)を掛けます。,保留状态下结算时，最终倍率乘以(1 - 点数 x 0.05)。,주사위 설명창 악마주사위 저주 효과
+UI,UI_DICE_TIP_CURSE_DESC,킵한 채 결산하면 최종 배수에 (1 - 눈 x 0.05)를 곱합니다.,"If scored while kept, multiplies the final multiplier by (1 - pips x 0.05).",キープしたまま決算すると、最終倍率に(1 - 目 x 0.05)を掛けます。,保留状态下结算时，最终倍率乘以(1 - 点数 x 0.05)。,주사위 설명창 에셋 없는 저주 주사위 효과
+UI,UI_DICE_TIP_SPINE_DESC,킵한 채 결산하면 눈 x 2만큼 체력 감소.,"If scored while kept, lose HP equal to pips x 2.",キープしたまま決算すると、目 x 2だけHPが減少。,保留状态下结算时，失去点数 x 2的体力。,주사위 설명창 에셋 없는 가시 주사위 효과
