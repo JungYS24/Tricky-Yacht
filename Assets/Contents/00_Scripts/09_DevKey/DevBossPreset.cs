@@ -19,6 +19,14 @@ public class DevBossPreset : ScriptableObject
     [Tooltip("지도 표(Map_Table.json). 로비에는 DiceManager가 없어 프리셋이 직접 들고 있는다")]
     public TextAsset mapTable;
 
+    [Header("체력 (0이면 원래 값)")]
+    [Tooltip("개발자 런의 플레이어 최대·현재 체력. 0이면 캐릭터 기본 체력")]
+    public int playerHP = 500;
+    [Tooltip("악마주사위 1페이즈 체력. 0이면 원래 체력")]
+    public int bossHP = 2000;
+    [Tooltip("악마주사위 2페이즈(타락한 악마주사위) 체력. 0이면 1페이즈 체력 × BalanceConfig.devilPhase2HpMultiplier")]
+    public int bossPhase2HP = 500;
+
     [Header("자원")]
     public int gold = 500;
     [Tooltip("스낵 칸 순서대로 넣는다(칸 수 4)")]
