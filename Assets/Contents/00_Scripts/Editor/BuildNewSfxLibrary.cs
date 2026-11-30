@@ -66,6 +66,19 @@ public static class BuildNewSfxLibrary
         BindSingle(library, mixer, SfxId.Devil_Eye_Roll,      "Cue_Devil_Eye_Roll",      0.6f,  "Devil_Eye_Roll");
         Bind(library, mixer, SfxId.Bomb_Explode, "Cue_Bomb_Explode", new Vector2(0.55f, 0.65f), new Vector2(0.95f, 1.05f), "Bomb_Explode_1", "Bomb_Explode_2", "Bomb_Explode_3");
 
+        // 몬스터 재질별 피격음
+        Vector2 hitVolume = new Vector2(0.50f, 0.60f), hitPitch = new Vector2(0.92f, 1.08f);
+        Bind(library, mixer, SfxId.Hit_Flesh,  "Cue_Hit_Flesh",  hitVolume, hitPitch, "Hit_Flesh");
+        Bind(library, mixer, SfxId.Hit_Armor,  "Cue_Hit_Armor",  hitVolume, hitPitch, "Hit_Armor");
+        Bind(library, mixer, SfxId.Hit_Stone,  "Cue_Hit_Stone",  hitVolume, hitPitch, "Hit_Stone");
+        Bind(library, mixer, SfxId.Hit_Soft,   "Cue_Hit_Soft",   hitVolume, hitPitch, "Hit_Soft_1", "Hit_Soft_2");
+        Bind(library, mixer, SfxId.Hit_Spirit, "Cue_Hit_Spirit", hitVolume, hitPitch, "Hit_Spirit");
+
+        // 악마주사위 보스전
+        Bind(library, mixer, SfxId.Boss_Devour,     "Cue_Boss_Devour",     new Vector2(0.75f, 0.85f), new Vector2(0.97f, 1.03f), "Boss_Devour");
+        Bind(library, mixer, SfxId.Boss_CurseBrand, "Cue_Boss_CurseBrand", new Vector2(0.65f, 0.75f), new Vector2(0.97f, 1.03f), "Boss_CurseBrand");
+        Bind(library, mixer, SfxId.Boss_Shatter,    "Cue_Boss_Shatter",    new Vector2(0.85f, 0.95f), new Vector2(1.0f, 1.0f),   "Boss_Shatter");
+
         EditorUtility.SetDirty(library);
         AssetDatabase.SaveAssets();
         AssetDatabase.Refresh();
