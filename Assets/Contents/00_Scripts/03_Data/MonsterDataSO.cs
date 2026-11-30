@@ -8,6 +8,16 @@ public enum BossAbilityType
     DevilDice   // 최종보스 악마주사위 (DevilDiceBoss)
 }
 
+// 몬스터가 공격당할 때 내는 재질별 피격음 종류
+public enum MonsterHitSound
+{
+    Flesh,  // 살·짐승
+    Armor,  // 갑옷·금속·해골
+    Stone,  // 돌·골렘·석상·껍질
+    Soft,   // 식물·버섯·슬라임
+    Spirit  // 유령·정령
+}
+
 [CreateAssetMenu(fileName = "NewMonsterData", menuName = "ScriptableObjects/MonsterData")]
 
 
@@ -31,6 +41,9 @@ public class MonsterDataSO : ScriptableObject
     public int maxHp;
     public int baseAtk;
     public float evasionRate;
+
+    [Header("Hit Sound (공격당할 때 재질별 피격음)")]
+    public MonsterHitSound hitSound = MonsterHitSound.Flesh;
 
     [Header("Rewards & Drops")]
     public int dropGold;
