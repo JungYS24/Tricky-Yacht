@@ -14,6 +14,23 @@ public class MapIconSet : ScriptableObject
     }
 
     public List<Entry> entries = new List<Entry>();
+
+    [Header("노드 상태 고리(노드 크기의 1.75배)")]
+    public Sprite nextRing;     // 선택 가능 노드의 크림 점선 고리
+    public Sprite currentRing;  // 현재 노드의 금색 이중 고리
+
+    [Header("길(Tiled, Wrap Repeat)")]
+    public Sprite pathIdle;     // 기본 길
+    public Sprite pathNext;     // 갈 수 있는 길
+    public Sprite pathVisited;  // 지나온 길
+
+    // 키에 실제 스프라이트가 연결돼 있는지(없으면 부르는 쪽이 폴백 키를 쓴다)
+    public bool HasSprite(string iconKey)
+    {
+        Entry entry = Find(iconKey);
+        return entry != null && entry.sprite != null;
+    }
+
     readonly Dictionary<string, Sprite> generated = new Dictionary<string, Sprite>();
 
     void OnEnable()

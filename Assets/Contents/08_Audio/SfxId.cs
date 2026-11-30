@@ -24,5 +24,13 @@ public enum SfxId
     Devil_Laugh,
     Devil_Energy_Rise,
     Devil_Eye_Roll,
-    Bomb_Explode
+    Bomb_Explode,
+    Hit_Flesh,
+    Hit_Armor,
+    Hit_Stone,
+    Hit_Soft,
+    Hit_Spirit,
+    Boss_Devour,
+    Boss_CurseBrand,
+    Boss_Shatter
 }

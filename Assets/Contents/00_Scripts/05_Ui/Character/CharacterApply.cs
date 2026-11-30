@@ -66,13 +66,20 @@ public class CharacterApply : MonoBehaviour
                 return;
 
             CharacterStatus.Selected = new(data.CharacterName, data.InitialHP, data.InitialGold,
-                data.DedicateDiceData, data.DedicateFigureDatas[selectedIdx], data.StartingDeckSlots);
+                data.DedicateDiceData, data.DedicateFigureDatas[selectedIdx], data.StartingDeckSlots, CharacterIdOf(data));
             SceneManager.LoadScene("MainScene_Map");
         }
         else
         {
             finalCheckPanel.SetActive(false);
         }
+    }
+
+    // 에셋 이름 CHAR_PAWN → PAWN
+    static string CharacterIdOf(CharacterData character)
+    {
+        string assetName = character != null ? character.name : string.Empty;
+        return assetName.StartsWith("CHAR_") ? assetName.Substring(5) : assetName;
     }
 
     // 목록 화면 취소 버튼: 캐릭터 선택을 그만두고 로비로 돌아간다.
