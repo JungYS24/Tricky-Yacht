@@ -34,6 +34,16 @@ public static partial class DebuffFeedback
     const float DeathDiceTime = 0.95f;    // 튀어나온 주사위가 떨어지며 사라지기까지
     static readonly float[] DeathFlashSteps = { 0.65f, 0.35f, 0.12f, 0f }; // 폭발 장 다음 장들의 흰 번쩍임 세기
 
+    // 처치 시트 전체 길이와, 조각이 흩어지기 시작하는 시각(실제 시간, 초). 엔딩 연출이 음악을 줄이기 시작할 때를 맞추는 데 쓴다.
+    public static float DevilDeathScatterStart =>
+        DeathHitStop
+        + (DeathFlinchTo - DeathFlinchFrom + 1) * DeathFlinchFrameTime
+        + (DeathShockTo - DeathShockFrom + 1) * DeathShockFrameTime
+        + (DeathCrackTo - DeathCrackFrom + 1) * DeathCrackFrameTime
+        + (DeathBurstTo - DeathBurstFrom + 1) * DeathBurstFrameTime;
+
+    public static float DevilDeathDuration => DevilDeathScatterStart + (DeathScatterTo - DeathScatterFrom + 1) * DeathScatterFrameTime;
+
     public static bool HasDevilDeathFrames(Enemy boss)
     {
         var p = Profile;

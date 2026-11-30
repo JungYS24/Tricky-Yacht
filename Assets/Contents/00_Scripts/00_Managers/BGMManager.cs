@@ -109,6 +109,46 @@ public class BGMManager : MonoBehaviour
         }
     }
 
+    // 지금 음악을 seconds초에 걸쳐 0으로 줄이고 멈춘다(실제 시간 기준). 엔딩 연출에서 쓴다.
+    public void FadeOut(float seconds)
+    {
+        if (audioSource == null) audioSource = GetComponent<AudioSource>();
+        if (audioSource == null) return;
+        if (fadeCoroutine != null) StopCoroutine(fadeCoroutine);
+        fadeCoroutine = StartCoroutine(FadeVolume(audioSource.volume, 0f, seconds, stopAtEnd: true));
+    }
+
+    // 새 음악을 0에서 시작해 seconds초에 걸쳐 키운다(실제 시간 기준).
+    public void PlayWithFadeIn(AudioClip clip, float seconds)
+    {
+        if (clip == null) return;
+        if (audioSource == null) audioSource = GetComponent<AudioSource>();
+        if (audioSource == null) return;
+        if (fadeCoroutine != null) StopCoroutine(fadeCoroutine);
+        audioSource.clip = clip;
+        audioSource.volume = 0f;
+        audioSource.Play();
+        fadeCoroutine = StartCoroutine(FadeVolume(0f, maxVolume, seconds, stopAtEnd: false));
+    }
+
+    IEnumerator FadeVolume(float from, float to, float seconds, bool stopAtEnd)
+    {
+        float t = 0f;
+        while (t < seconds)
+        {
+            t += Time.unscaledDeltaTime;
+            audioSource.volume = Mathf.Lerp(from, to, Mathf.Clamp01(t / Mathf.Max(0.0001f, seconds)));
+            yield return null;
+        }
+        audioSource.volume = to;
+        if (stopAtEnd)
+        {
+            audioSource.Stop();
+            audioSource.clip = null;
+        }
+        fadeCoroutine = null;
+    }
+
     IEnumerator FadeAndPlay(AudioClip nextClip)
     {
         if (audioSource == null)
