@@ -73,6 +73,51 @@ public static class CharacterSelectUi
         juice.WorldShakeAmount = GameDiceShakePixels * worldPerPixel;
     }
 
+    // 실루엣·잠금처럼 그림 위에 덮는 표시. on이면 원래 머티리얼·색을 기억해 두고 바꾸고, off면 기억한 값으로 되돌린다.
+    // 같은 패널을 캐릭터마다 다시 채우므로(숨김 캐릭터 → 다른 캐릭터) 매번 호출해야 한다.
+    public static void SetImageOverride(Image image, bool on, Material material, Color color)
+    {
+        if (image == null)
+            return;
+
+        if (on)
+        {
+            if (!originals.TryGetValue(image, out _))
+                originals.Add(image, new ImageLook { material = image.material == image.defaultMaterial ? null : image.material, color = image.color });
+            image.material = material;
+            image.color = color;
+        }
+        else if (originals.TryGetValue(image, out ImageLook look))
+        {
+            image.material = look.material;
+            image.color = look.color;
+            originals.Remove(image);
+        }
+    }
+
+    // 실루엣: 머티리얼 없이 색만 칠한다(알파는 그림 그대로).
+    public static void SetSilhouette(Image image, bool on, CharacterSelectCatalog catalog)
+    {
+        SetImageOverride(image, on && catalog != null, null, catalog != null ? catalog.silhouetteColor : Color.black);
+    }
+
+    // SetDiceIcon이 떨림용 자식 이미지를 만들었으면 실제로 그려지는 쪽은 그 자식이다.
+    public static Image VisibleDiceImage(Image icon)
+    {
+        if (icon == null)
+            return null;
+        Transform juice = icon.transform.Find(JuiceChildName);
+        return juice != null && juice.TryGetComponent(out Image child) ? child : icon;
+    }
+
+    private sealed class ImageLook
+    {
+        public Material material;
+        public Color color;
+    }
+
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Image, ImageLook> originals = new();
+
     private static bool IsLayoutDriven(RectTransform rect)
     {
         LayoutGroup group = rect.parent != null ? rect.parent.GetComponent<LayoutGroup>() : null;

@@ -35,22 +35,28 @@ public class CharacterSelectCard : MonoBehaviour, IPointerClickHandler, IPointer
     public void Bind(int index, CharacterSelectEntry entry, CharacterSelectCatalog catalog, List<CharacterSelectCatalog.DeckGroup> dice, int gold, string hpLabel, string goldLabel, string countFormat)
     {
         Index = index;
-        accent = entry.accent;
+        accent = CharacterSelectCatalog.AccentOf(entry);
         CharacterData data = entry.character;
         bool locked = data != null && !data.IsUnlocked;
+        bool hidden = CharacterSelectCatalog.IsHidden(entry);
+        string hiddenText = CharacterSelectCatalog.HiddenText;
 
         if (topLine != null) topLine.color = accent;
         if (figure != null) figure.Show(entry, locked, catalog);
-        if (nameText != null) nameText.text = LocalizationManager.GetCharacterName(data);
+        if (nameText != null) nameText.text = hidden ? hiddenText : LocalizationManager.GetCharacterName(data);
         if (tagText != null)
         {
-            tagText.text = entry.playTag.Get();
+            tagText.text = hidden ? hiddenText : entry.playTag.Get();
             tagText.color = accent;
         }
         if (statsText != null)
-            statsText.text = $"<color=#9A9088>{hpLabel}</color> {(data != null ? data.InitialHP : 0)}      <color=#9A9088>{goldLabel}</color> {gold}";
+        {
+            string hp = hidden ? hiddenText : (data != null ? data.InitialHP : 0).ToString();
+            string goldValue = hidden ? hiddenText : gold.ToString();
+            statsText.text = $"<color=#9A9088>{hpLabel}</color> {hp}      <color=#9A9088>{goldLabel}</color> {goldValue}";
+        }
 
-        BindDice(dice, countFormat);
+        BindDice(dice, countFormat, hidden, catalog);
         Refresh();
     }
 
@@ -91,7 +97,7 @@ public class CharacterSelectCard : MonoBehaviour, IPointerClickHandler, IPointer
         }
     }
 
-    private void BindDice(List<CharacterSelectCatalog.DeckGroup> dice, string countFormat)
+    private void BindDice(List<CharacterSelectCatalog.DeckGroup> dice, string countFormat, bool hidden, CharacterSelectCatalog catalog)
     {
         if (diceRow == null || diceTemplate == null)
             return;
@@ -102,6 +108,7 @@ public class CharacterSelectCard : MonoBehaviour, IPointerClickHandler, IPointer
             RectTransform item = items[i];
             Image icon = item.GetComponentInChildren<Image>(true);
             CharacterSelectUi.SetDiceIcon(icon, dice[i].sprite);
+            CharacterSelectUi.SetSilhouette(CharacterSelectUi.VisibleDiceImage(icon), hidden, catalog);
 
             TextMeshProUGUI count = item.GetComponentInChildren<TextMeshProUGUI>(true);
             if (count != null)
