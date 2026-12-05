@@ -37,6 +37,7 @@ public class CharacterApply : MonoBehaviour
     public void SetDedicateFigure(int idx)
     {
         if (idx < -1 || (idx >= 0 && (data == null || idx >= data.DedicateFigureDatas.Length))) return;
+        if (idx == 1 && !data.IsFigure2Unlocked) return; // 잠긴 피규어 B는 고를 수 없다
         if (selectedIdx == idx) return;
 
         selectedIdx = idx;

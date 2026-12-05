@@ -15,6 +15,7 @@ public class CharacterData : ScriptableObject
     [SerializeField] private Sprite characterSprite;
 
     [SerializeField] private UnlockFlag unlockCondition;
+    [SerializeField] private UnlockFlag figure2UnlockCondition;
 
     [Header("전용 데이터")]
     [SerializeField] private DiceItemSO dedicateDice;
@@ -38,6 +39,12 @@ public class CharacterData : ScriptableObject
     public Sprite CharacterSprite => characterSprite;
 
     public bool IsUnlocked => UnlockConditionManager.IsUnlocked(unlockCondition);
+    // 비워 두면(None) UnlockConditionManager의 캐릭터별 기본 규칙(FigureB_{CHAR})을 쓴다.
+    public UnlockFlag Figure2UnlockCondition => figure2UnlockCondition != UnlockFlag.None
+        ? figure2UnlockCondition
+        : UnlockConditionManager.GetFigureBFlag(this);
+
+    public bool IsFigure2Unlocked => UnlockConditionManager.IsUnlocked(Figure2UnlockCondition);
 
     public DiceItemSO DedicateDiceData => dedicateDice;
 
