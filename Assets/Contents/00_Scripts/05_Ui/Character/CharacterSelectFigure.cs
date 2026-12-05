@@ -39,6 +39,14 @@ public class CharacterSelectFigure : MonoBehaviour
                 animator.Play(0, 0, 0f);
         }
 
+        // 정체 숨김(실루엣)이 잠금 표시보다 우선한다.
+        if (CharacterSelectCatalog.IsHidden(entry) && catalog != null)
+        {
+            image.material = null;
+            image.color = catalog.silhouetteColor;
+            return;
+        }
+
         bool useMaterial = locked && catalog != null && catalog.lockedMaterial != null;
         image.material = useMaterial ? catalog.lockedMaterial : null;
         image.color = locked && !useMaterial && catalog != null ? catalog.lockedTint : Color.white;
