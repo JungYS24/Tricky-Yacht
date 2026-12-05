@@ -66,11 +66,13 @@ public class CharacterDetailView : MonoBehaviour
     {
         CharacterData data = entry.character;
         bool unlocked = data == null || data.IsUnlocked;
-        Color accent = entry.accent;
+        bool hidden = CharacterSelectCatalog.IsHidden(entry);
+        string Reveal(string value) => hidden ? CharacterSelectCatalog.HiddenText : value;
+        Color accent = CharacterSelectCatalog.AccentOf(entry);
         string accentHex = ColorUtility.ToHtmlStringRGB(accent);
 
         // 01은 목록 화면 번호이므로 캐릭터는 02부터 센다(레퍼런스와 같은 번호).
-        if (headerText != null) headerText.text = $"<color=#{accentHex}>{index + 2:00}</color>   {entry.englishName.Get()}";
+        if (headerText != null) headerText.text = $"<color=#{accentHex}>{index + 2:00}</color>   {Reveal(entry.englishName.Get())}";
 
         if (figure != null) figure.Show(entry, !unlocked, catalog);
         if (figureGlow != null)
@@ -81,26 +83,35 @@ public class CharacterDetailView : MonoBehaviour
         }
 
         SetText(baseHpLabel, CharacterSelectLabels.BaseHp.Get());
-        SetText(baseHpValue, data != null ? data.InitialHP.ToString() : "-");
+        SetText(baseHpValue, Reveal(data != null ? data.InitialHP.ToString() : "-"));
         SetText(baseGoldLabel, CharacterSelectLabels.BaseGold.Get());
-        SetText(baseGoldValue, CharacterSelectInteraction.StartingGold.ToString());
+        SetText(baseGoldValue, Reveal(CharacterSelectInteraction.StartingGold.ToString()));
         SetText(playLabel, CharacterSelectLabels.Play.Get());
-        SetText(playValue, entry.playTag.Get(), accent);
+        SetText(playValue, Reveal(entry.playTag.Get()), accent);
 
-        SetText(nameText, LocalizationManager.GetCharacterName(data));
-        SetText(subtitleText, entry.subtitle.Get(), accent);
-        SetText(summaryText, entry.summary.Get());
+        SetText(nameText, Reveal(LocalizationManager.GetCharacterName(data)));
+        SetText(subtitleText, Reveal(entry.subtitle.Get()), accent);
+        SetText(summaryText, Reveal(entry.summary.Get()));
 
         List<DiceData1> deck = catalog.BuildStartingDeck(data);
-        SetText(deckLabel, CharacterSelectLabels.Format(CharacterSelectLabels.StartDeck, deck.Count));
-        BindDeck(deck, catalog);
+        SetText(deckLabel, CharacterSelectLabels.Format(CharacterSelectLabels.StartDeck, hidden ? CharacterSelectCatalog.HiddenText : deck.Count));
+        BindDeck(deck, catalog, hidden);
 
         SetText(uniqueLabel, CharacterSelectLabels.UniqueDice.Get());
-        BindUniqueDice(entry, accent);
+        BindUniqueDice(entry, accent, hidden, catalog);
 
         SetText(figureLabel, CharacterSelectLabels.StartFigure.Get());
-        if (figureA != null) figureA.Bind(entry.figureA, accent, "A");
-        if (figureB != null) figureB.Bind(entry.figureB, accent, "B");
+        if (figureA != null)
+        {
+            figureA.Bind(entry.figureA, accent, "A");
+            figureA.ApplyMask(hidden, false, null, catalog);
+        }
+        if (figureB != null)
+        {
+            bool figureBLocked = data != null && !data.IsFigure2Unlocked;
+            figureB.Bind(entry.figureB, accent, "B");
+            figureB.ApplyMask(hidden, figureBLocked, figureBLocked ? UnlockConditionManager.GetFigureBConditionText(data) : null, catalog);
+        }
 
         if (startButton != null)
         {
@@ -112,12 +123,12 @@ public class CharacterDetailView : MonoBehaviour
 
         if (lockBox != null) lockBox.SetActive(!unlocked);
         SetText(lockHeaderText, CharacterSelectLabels.UnlockHeader.Get());
-        SetText(lockConditionText, entry.unlockCondition.Get());
+        SetText(lockConditionText, hidden && entry.hideUnlockCondition ? CharacterSelectCatalog.HiddenText : entry.unlockCondition.Get());
 
         SetText(backText, CharacterSelectLabels.Back.Get());
     }
 
-    private void BindDeck(List<DiceData1> deck, CharacterSelectCatalog catalog)
+    private void BindDeck(List<DiceData1> deck, CharacterSelectCatalog catalog, bool hidden)
     {
         if (deckRow == null || deckSlotTemplate == null)
             return;
@@ -131,10 +142,11 @@ public class CharacterDetailView : MonoBehaviour
 
             Image icon = slots[i].childCount > 0 ? slots[i].GetChild(0).GetComponent<Image>() : null;
             CharacterSelectUi.SetDiceIcon(icon, catalog.DieSprite(deck[i]));
+            CharacterSelectUi.SetSilhouette(CharacterSelectUi.VisibleDiceImage(icon), hidden, catalog);
         }
     }
 
-    private void BindUniqueDice(CharacterSelectEntry entry, Color accent)
+    private void BindUniqueDice(CharacterSelectEntry entry, Color accent, bool hidden, CharacterSelectCatalog catalog)
     {
         if (uniqueRoot == null || uniqueTemplate == null)
             return;
@@ -142,7 +154,11 @@ public class CharacterDetailView : MonoBehaviour
         int count = entry.uniqueDice != null ? entry.uniqueDice.Count : 0;
         List<RectTransform> cards = CharacterSelectUi.EnsureItems(uniqueRoot, (RectTransform)uniqueTemplate.transform, count, "UniqueDice_");
         for (int i = 0; i < cards.Count; i++)
-            cards[i].GetComponent<CharacterSelectInfoCardView>().Bind(entry.uniqueDice[i], accent, null, true);
+        {
+            var card = cards[i].GetComponent<CharacterSelectInfoCardView>();
+            card.Bind(entry.uniqueDice[i], accent, null, true);
+            card.ApplyMask(hidden, false, null, catalog);
+        }
     }
 
     private static void SetText(TextMeshProUGUI label, string value)
