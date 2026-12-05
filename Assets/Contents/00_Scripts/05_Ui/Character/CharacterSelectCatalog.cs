@@ -21,7 +21,21 @@ public class CharacterSelectCatalog : ScriptableObject
     public Material lockedMaterial;
     public Color lockedTint = new Color(0.55f, 0.55f, 0.55f, 1f);
 
+    [Header("정체 숨김 표시 (revealFlag 미달성)")]
+    [Tooltip("숨김 상태의 그림·아이콘 색. 알파는 그림 그대로 두고 색만 칠한다.")]
+    public Color silhouetteColor = new Color32(0x12, 0x0A, 0x06, 0xFF);
+
+    // 숨김 상태 문구와 강조색. 강조색이 캐릭터 힌트가 되지 않게 중립 회색으로 바꾼다.
+    public const string HiddenText = "????";
+    public static readonly Color HiddenAccent = new Color32(0x6E, 0x62, 0x58, 0xFF);
+
     public int Count => entries.Count;
+
+    // revealFlag가 아직 해금되지 않았으면 선택창에서 정보를 숨긴다(개발자 키 모드에서는 IsUnlocked가 항상 true라 풀린다).
+    public static bool IsHidden(CharacterSelectEntry e) =>
+        e != null && e.revealFlag != UnlockFlag.None && !UnlockConditionManager.IsUnlocked(e.revealFlag);
+
+    public static Color AccentOf(CharacterSelectEntry e) => IsHidden(e) ? HiddenAccent : e.accent;
 
     public int IndexOf(CharacterData character)
     {
@@ -92,6 +106,12 @@ public class CharacterSelectEntry
     [Tooltip("문구 키에 쓰는 이름. 예: PAWN → UI_CHARSELECT_PAWN_TAG")]
     public string id;
     public Color accent = Color.white;
+
+    [Header("정체 숨김")]
+    [Tooltip("이 조건을 달성하기 전까지 선택창에서 이름·수치·그림을 숨긴다. 코비코: BeatVoidBiom, 나머지: None")]
+    public UnlockFlag revealFlag;
+    [Tooltip("숨김 상태에서 해금 조건 문구까지 ????로 숨긴다.")]
+    public bool hideUnlockCondition;
 
     [Header("IDLE (256px 시트)")]
     public RuntimeAnimatorController idleController;
