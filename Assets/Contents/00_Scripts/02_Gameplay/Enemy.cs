@@ -304,6 +304,9 @@ public class Enemy : MonoBehaviour
         TakeDamage(damage, onDeathCallback, hitKind: EnemyHitKind.Flame, preserveFlameVisual: true);
     }
 
+    // 적이 실제로 입은 피해(체력 초과분 제외)와 피해 종류. 해금 진행도 집계용(UnlockConditionManager).
+    public static event System.Action<int, EnemyHitKind> OnDamaged;
+
     // damageTextOffsetX: 피해 숫자를 좌우로 옮길 거리(월드 단위). 폭탄 연쇄처럼 연달아 맞을 때 숫자가 겹치지 않게 한다.
     public void TakeDamage(int damage,System.Action onDeathCallback,bool isFirstNormalAttack = false, EnemyHitKind hitKind = EnemyHitKind.Other, bool includesDark = false, bool preserveFlameVisual = false, float damageTextOffsetX = 0f)
     {
@@ -318,6 +321,7 @@ public class Enemy : MonoBehaviour
         int previousHP = CurrentHP;
         int actualDamage = Mathf.Min(CurrentHP, damage);
         CurrentHP -= actualDamage;
+        OnDamaged?.Invoke(actualDamage, hitKind);
         CheckBossPhase2();
         UpdateDevilAngry();
 

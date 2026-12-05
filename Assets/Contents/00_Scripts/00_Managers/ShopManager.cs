@@ -446,6 +446,7 @@ public class ShopManager : MonoBehaviour
                     Sfx.Play(SfxId.Shop_Purchase);
                     // 구매 시 발동 피규어 (여우 지갑)
                     FigureEffectManager.Instance?.EvaluateItemPurchasedTriggers(diceManager, this);
+                    OnItemPurchased?.Invoke();
                     return true;
                 }
                 else
@@ -471,6 +472,7 @@ public class ShopManager : MonoBehaviour
                 Sfx.Play(SfxId.Shop_Purchase);
                 // 구매 시 발동 피규어 (여우 지갑)
                 FigureEffectManager.Instance?.EvaluateItemPurchasedTriggers(diceManager, this);
+                OnItemPurchased?.Invoke();
                 return true;
             }
         }
@@ -908,6 +910,9 @@ public class ShopManager : MonoBehaviour
     public void HideTooltip() => tooltipPanel.SetActive(false);
 
     public static event UnityAction<int> OnChangeGoldAmount;
+
+    // 상점 아이템 구매 성공. 해금 진행도 집계용(UnlockConditionManager).
+    public static event UnityAction OnItemPurchased;
 
     /// <summary>
     /// 골드를 추가하거나 뺍니다.<br/>
