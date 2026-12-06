@@ -18,8 +18,9 @@ public class DeckUI : MonoBehaviour
     public Button closeButton;
     public Button sortButton;
 
-    private List<DeckSlot> slotList = new List<DeckSlot>();
-    private bool isInitialized = false;
+    private readonly List<DeckSlot> slotList = new List<DeckSlot>();
+    private DeckPanelSkin skin;
+    private bool isInitialized;
     private int lastToggleFrame = -1;
 
     private void Awake()
@@ -43,15 +44,12 @@ public class DeckUI : MonoBehaviour
         DiceManager.OnDeckUpdateNeeded -= RefreshDeckVisuals;
     }
 
-    void InitializeSlots()
+    private void EnsureSlots(int count)
     {
-        int maxCapacity = 42;
-
-        for (int i = 0; i < maxCapacity; i++)
+        while (slotList.Count < count)
         {
             GameObject go = Instantiate(deckSlotPrefab, slotParent);
-            DeckSlot slot = go.GetComponent<DeckSlot>();
-            slotList.Add(slot);
+            slotList.Add(go.GetComponent<DeckSlot>());
         }
     }
 
@@ -67,19 +65,20 @@ public class DeckUI : MonoBehaviour
             return;
         }
 
+        if (deckPanel == null || slotParent == null || deckSlotPrefab == null || diceManager?.masterDeck == null)
+            return;
+
         if (!isInitialized)
         {
-            InitializeSlots();
+            skin = DeckPanelSkin.Build(deckPanel, slotParent, closeButton, sortButton);
             isInitialized = true;
         }
 
         IsPanelOpen = true;
         UpdateDeckUI();
-        if (deckPanel != null)
-        {
-            deckPanel.SetActive(true);
-            deckPanel.transform.SetAsLastSibling();
-        }
+        deckPanel.SetActive(true);
+        deckPanel.transform.SetAsLastSibling();
+        skin?.ScrollToStart();
     }
 
     private void RefreshDeckVisuals()
@@ -93,11 +92,16 @@ public class DeckUI : MonoBehaviour
         List<DiceData1> myDeck = diceManager.masterDeck;
         List<DiceData1> currentDrawPile = diceManager.drawPile;
         List<Dice> activeDice = diceManager.activeDiceList;
+        EnsureSlots(myDeck.Count);
 
         for (int i = 0; i < slotList.Count; i++)
         {
+            DeckSlot slot = slotList[i];
             if (i < myDeck.Count)
             {
+                if (!slot.gameObject.activeSelf)
+                    slot.gameObject.SetActive(true);
+
                 DiceData1 diceData = myDeck[i];
                 bool isUsed = false;
 
@@ -118,13 +122,16 @@ public class DeckUI : MonoBehaviour
                     }
                 }
 
-                slotList[i].SetDice(diceData, isUsed, exactValue, exactFaceIndex);
+                slot.SetDice(diceData, isUsed, exactValue, exactFaceIndex);
             }
-            else
+            else if (slot.gameObject.activeSelf)
             {
-                slotList[i].SetEmpty();
+                slot.SetEmpty();
+                slot.gameObject.SetActive(false);
             }
         }
+
+        skin?.Layout(myDeck.Count);
     }
 
     public void CloseDeckPanel()
