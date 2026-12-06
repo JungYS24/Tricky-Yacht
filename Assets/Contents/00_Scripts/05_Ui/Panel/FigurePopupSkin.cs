@@ -442,7 +442,7 @@ public class FigurePopupSkin : MonoBehaviour
         return shadowSprite;
     }
 
-    static Sprite CrossSprite()
+    internal static Sprite CrossSprite()
     {
         if (crossSprite == null)
             crossSprite = ShapeSprite("Figure Popup Cross", 24, (x, y) =>
