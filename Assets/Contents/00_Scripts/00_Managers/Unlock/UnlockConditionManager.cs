@@ -14,8 +14,12 @@ public class UnlockConditionManager : MonoBehaviour
     [SerializeField] private UnlockFlag initialFlag = 0;
 #if UNITY_EDITOR
     [SerializeField] private bool useUserData;
+
+    [Tooltip("0보다 크면 모든 고유 피규어 B 해금 목표를 이 값으로 바꾼다(테스트용). 예: 1")]
+    [SerializeField] private int figureBTargetOverride = 0;
 #else
     private bool useUserData = true;
+    private int figureBTargetOverride = 0;
 #endif
 
     private static RuntimeConditions rc;
@@ -83,8 +87,12 @@ public class UnlockConditionManager : MonoBehaviour
         PlayerPrefs.SetInt(UNLOCKED_KEY, (int)unlockedFlag);
     }
 
+    /// <summary>
+    /// 새 런을 시작할 때 런 단위 집계(골드 사용량 등)를 초기화합니다. 판을 넘어 누적되는 고유 피규어 B 진행도는 유지됩니다.
+    /// </summary>
     public static void Initialize()
     {
+        rc?.Dispose();
         rc = new();
     }
 
@@ -98,30 +106,175 @@ public class UnlockConditionManager : MonoBehaviour
         return flag;
     }
 
+    // 도메인 리로드를 끈 에디터에서도 정적 이벤트 구독이 플레이마다 겹치지 않게 지운다.
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics()
+    {
+        rc?.Dispose();
+        rc = null;
+        figureBTargetOverrideStatic = 0;
+    }
+
+    // 이 컴포넌트는 캐릭터 선택 씬에만 있다. 로비에서 이어하기로 바로 지도 씬에 들어가도
+    // 저장된 해금 값을 먼저 읽어 두어야 Unlock이 기존 해금을 덮어쓰지 않고, 런 집계도 돌아간다.
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    private static void Bootstrap()
+    {
+        unlockedFlag = (UnlockFlag)PlayerPrefs.GetInt(UNLOCKED_KEY, 0);
+        rc ??= new();
+    }
+
     private void Awake()
     {
         unlockedFlag = useUserData ? (UnlockFlag)PlayerPrefs.GetInt(UNLOCKED_KEY, 0) : initialFlag;
+        figureBTargetOverrideStatic = Mathf.Max(0, figureBTargetOverride);
     }
 
-    private void OnDestroy()
+    // ================= 고유 피규어 B 해금 =================
+    // 캐릭터별 목표·집계 종류. 진행도는 PlayerPrefs unlock_progress_{CHAR}에 판을 넘어 누적한다.
+    // 그 캐릭터로 플레이할 때만 집계하고, 개발자 키 런·튜토리얼 런은 집계하지 않는다.
+
+    private enum FigureBStat { Damage, FlameDamage, ShopPurchase, Heal, BombChain4 }
+
+    private sealed class FigureBRule
     {
-        rc = null;
+        public readonly string charId;
+        public readonly UnlockFlag flag;
+        public readonly FigureBStat stat;
+        public readonly int target;
+        public readonly string figureNameFallback;
+        public readonly string conditionFallback; // {0}=현재, {1}=목표
+
+        public FigureBRule(string charId, UnlockFlag flag, FigureBStat stat, int target, string figureNameFallback, string conditionFallback)
+        {
+            this.charId = charId;
+            this.flag = flag;
+            this.stat = stat;
+            this.target = target;
+            this.figureNameFallback = figureNameFallback;
+            this.conditionFallback = conditionFallback;
+        }
+
+        public string ProgressKey => PROGRESS_KEY_PREFIX + charId;
+        public int Target => figureBTargetOverrideStatic > 0 ? figureBTargetOverrideStatic : target;
     }
 
-    private class RuntimeConditions
+    private const string PROGRESS_KEY_PREFIX = "unlock_progress_";
+    private const int BombChainThreshold = 4;
+
+    private static int figureBTargetOverrideStatic;
+
+    // 목표값: 번트헤드·클로비스·코비코는 추정치(시뮬로 확정 필요).
+    private static readonly FigureBRule[] figureBRules =
+    {
+        new("PAWN",      UnlockFlag.FigureB_Pawn,      FigureBStat.Damage,       1000, "기사의 맹세", "폰 바르한으로 적에게 누적 피해 {1} 입히기 ({0} / {1})"),
+        new("BURNTHEAD", UnlockFlag.FigureB_Burnthead, FigureBStat.FlameDamage,   600, "불씨 심장",   "번트헤드로 화상 피해 누적 {1} 입히기 ({0} / {1})"),
+        new("CHRISTINA", UnlockFlag.FigureB_Christina, FigureBStat.ShopPurchase,   25, "여우 구슬",   "크리스티나로 상점에서 아이템 {1}개 구매하기 ({0} / {1})"),
+        new("CLOVIS",    UnlockFlag.FigureB_Clovis,    FigureBStat.Heal,          500, "윤회의 염주", "클로비스로 체력 누적 {1} 회복하기 ({0} / {1})"),
+        new("COBICO",    UnlockFlag.FigureB_Cobico,    FigureBStat.BombChain4,     10, "마룡의 심장", "코비코 크림슨으로 폭탄 4개 이상 연쇄 {1}번 터뜨리기 ({0} / {1})"),
+    };
+
+    // 에셋 이름 CHAR_PAWN → PAWN (CharacterApply와 같은 규칙)
+    public static string CharacterIdOf(CharacterData character)
+    {
+        string assetName = character != null ? character.name : string.Empty;
+        return assetName.StartsWith("CHAR_") ? assetName[5..] : assetName;
+    }
+
+    private static FigureBRule FindRule(string charId)
+    {
+        if (string.IsNullOrEmpty(charId)) return null;
+        foreach (var rule in figureBRules)
+            if (rule.charId == charId) return rule;
+        return null;
+    }
+
+    /// <summary>캐릭터의 고유 피규어 B 해금 플래그. 규칙이 없는 캐릭터는 None(항상 해금).</summary>
+    public static UnlockFlag GetFigureBFlag(CharacterData character) => FindRule(CharacterIdOf(character))?.flag ?? UnlockFlag.None;
+
+    /// <summary>고유 피규어 B 해금 진행도. 규칙이 없으면 false.</summary>
+    public static bool TryGetFigureBProgress(CharacterData character, out int current, out int target)
+    {
+        FigureBRule rule = FindRule(CharacterIdOf(character));
+        current = 0;
+        target = 0;
+        if (rule == null) return false;
+
+        target = rule.Target;
+        current = Mathf.Min(PlayerPrefs.GetInt(rule.ProgressKey, 0), target);
+        return true;
+    }
+
+    /// <summary>캐릭터 선택창에 띄울 해금 조건 + 진행도 문구(UI_CHARSELECT_{CHAR}_FIGURE_B_UNLOCK, {0}=현재 {1}=목표).</summary>
+    public static string GetFigureBConditionText(CharacterData character)
+    {
+        FigureBRule rule = FindRule(CharacterIdOf(character));
+        if (rule == null || !TryGetFigureBProgress(character, out int current, out int target)) return string.Empty;
+        return LocalizationManager.GetUi($"UI_CHARSELECT_{rule.charId}_FIGURE_B_UNLOCK", rule.conditionFallback, current, target);
+    }
+
+    // 지금 런의 캐릭터가 stat을 집계하는 캐릭터면 그 규칙을 돌려준다.
+    private static FigureBRule ActiveRule(FigureBStat stat)
+    {
+        if (DevKeyState.IsActive || TutorialMode.Active) return null;
+
+        FigureBRule rule = FindRule(CharacterStatus.Selected?.Id);
+        if (rule == null || rule.stat != stat) return null;
+        if ((unlockedFlag & rule.flag) == rule.flag) return null; // 이미 해금
+        return rule;
+    }
+
+    private static void AddFigureBProgress(FigureBStat stat, int amount)
+    {
+        if (amount <= 0) return;
+        FigureBRule rule = ActiveRule(stat);
+        if (rule == null) return;
+
+        long sum = (long)PlayerPrefs.GetInt(rule.ProgressKey, 0) + amount;
+        int progress = (int)Math.Min(sum, int.MaxValue);
+        PlayerPrefs.SetInt(rule.ProgressKey, progress);
+
+        if (progress < rule.Target) return;
+
+        Unlock(rule.flag);
+        PlayerPrefs.Save();
+
+        // 달성 순간(전투 중 포함) 알림. 선택은 다음 판부터 가능하다.
+        string figureName = LocalizationManager.GetUi($"UI_CHARSELECT_{rule.charId}_FIGURE_B_NAME", rule.figureNameFallback);
+        if (ToastPopupController.Instance != null)
+            ToastPopupController.Instance.ShowToast(LocalizationManager.GetSys("SYS_FIGURE_B_UNLOCKED", "{0} 해금!", figureName));
+    }
+
+    private class RuntimeConditions : IDisposable
     {
         public int UsedGolds { get; private set; } = 0;
+
+        private bool disposed;
 
         public RuntimeConditions()
         {
             ShopManager.OnChangeGoldAmount += AddUsedGold;
             DiceManager.OnChangeMaxHP += ChangeMaxHP;
+
+            Enemy.OnDamaged += OnEnemyDamaged;
+            PlayerStatus.OnHealed += OnPlayerHealed;
+            ShopManager.OnItemPurchased += OnItemPurchased;
+            TurnCalculator.OnBombChainSettled += OnBombChainSettled;
         }
 
-        ~RuntimeConditions()
+        // 정적 이벤트가 이 객체를 붙잡고 있어 소멸자는 불리지 않는다. 교체할 때 직접 해제한다.
+        public void Dispose()
         {
+            if (disposed) return;
+            disposed = true;
+
             ShopManager.OnChangeGoldAmount -= AddUsedGold;
             DiceManager.OnChangeMaxHP -= ChangeMaxHP;
+
+            Enemy.OnDamaged -= OnEnemyDamaged;
+            PlayerStatus.OnHealed -= OnPlayerHealed;
+            ShopManager.OnItemPurchased -= OnItemPurchased;
+            TurnCalculator.OnBombChainSettled -= OnBombChainSettled;
         }
 
         public void AddUsedGold(int amount)
@@ -139,6 +292,23 @@ public class UnlockConditionManager : MonoBehaviour
             {
                 Unlock(UnlockFlag.MaxHPThreshold300);
             }
+        }
+
+        private void OnEnemyDamaged(int actualDamage, EnemyHitKind hitKind)
+        {
+            AddFigureBProgress(FigureBStat.Damage, actualDamage);
+            if (hitKind == EnemyHitKind.Flame)
+                AddFigureBProgress(FigureBStat.FlameDamage, actualDamage);
+        }
+
+        private void OnPlayerHealed(int healed) => AddFigureBProgress(FigureBStat.Heal, healed);
+
+        private void OnItemPurchased() => AddFigureBProgress(FigureBStat.ShopPurchase, 1);
+
+        private void OnBombChainSettled(int bombCount)
+        {
+            if (bombCount >= BombChainThreshold)
+                AddFigureBProgress(FigureBStat.BombChain4, 1);
         }
     }
 }
