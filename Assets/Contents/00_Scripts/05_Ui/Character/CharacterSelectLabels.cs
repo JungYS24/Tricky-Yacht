@@ -37,6 +37,15 @@ public static class CharacterSelectLabels
         catch (System.FormatException) { return string.Format(fallback ?? string.Empty, args); }
     }
 
+    // 캐릭터 이름(CNT_Item 표의 CNT_{에셋 이름}_NAME). 키가 없으면 "No translation found …" 대신 SO 의 이름을 쓴다.
+    public static string CharacterName(CharacterData character)
+    {
+        if (character == null) return string.Empty;
+        return LocalizationManager.TryGetLocalized(LocalizationManager.ItemTable, "CNT_" + character.name + "_NAME", out string value)
+            ? value
+            : character.CharacterName;
+    }
+
     public static string Format(LocText text, params object[] args)
     {
         string pattern = text.Get();

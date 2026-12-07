@@ -54,7 +54,7 @@ public class CharacterApply : MonoBehaviour
         }
 
         if (confirmText != null)
-            confirmText.text = CharacterSelectLabels.Text("UI_CHARSELECT_CONFIRM", "{0}(으)로 시작할까요?", LocalizationManager.GetCharacterName(data));
+            confirmText.text = CharacterSelectLabels.Text("UI_CHARSELECT_CONFIRM", "{0}(으)로 시작할까요?", CharacterSelectLabels.CharacterName(data));
 
         finalCheckPanel.SetActive(true);
     }

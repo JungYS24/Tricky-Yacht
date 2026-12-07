@@ -43,7 +43,7 @@ public class CharacterSelectCard : MonoBehaviour, IPointerClickHandler, IPointer
 
         if (topLine != null) topLine.color = accent;
         if (figure != null) figure.Show(entry, locked, catalog);
-        if (nameText != null) nameText.text = hidden ? hiddenText : LocalizationManager.GetCharacterName(data);
+        if (nameText != null) nameText.text = hidden ? hiddenText : CharacterSelectLabels.CharacterName(data);
         if (tagText != null)
         {
             tagText.text = hidden ? hiddenText : entry.playTag.Get();

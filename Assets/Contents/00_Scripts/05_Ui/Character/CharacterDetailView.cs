@@ -85,7 +85,7 @@ public class CharacterDetailView : MonoBehaviour
         SetText(playLabel, CharacterSelectLabels.Play.Get());
         SetText(playValue, Reveal(entry.playTag.Get()), accent);
 
-        SetText(nameText, Reveal(LocalizationManager.GetCharacterName(data)));
+        SetText(nameText, Reveal(CharacterSelectLabels.CharacterName(data)));
         SetText(subtitleText, Reveal(entry.subtitle.Get()), accent);
         SetText(summaryText, Reveal(entry.summary.Get()));
 
