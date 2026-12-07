@@ -94,7 +94,7 @@ public class CharacterSelectInteraction : MonoBehaviour
     public void OpenDetail(int index)
     {
         Select(index);
-        detailView.Bind(CurrentEntry, SelectedIndex, catalog);
+        detailView.Bind(CurrentEntry, catalog);
         IsDetailOpen = true;
         SetVisible(listGroup, false, instant: false);
         SetVisible(detailGroup, true, instant: false);
@@ -116,7 +116,7 @@ public class CharacterSelectInteraction : MonoBehaviour
     public void Step(int direction)
     {
         Select(Wrap(SelectedIndex + direction));
-        detailView.Bind(CurrentEntry, SelectedIndex, catalog);
+        detailView.Bind(CurrentEntry, catalog);
         PlaySlide(direction);
     }
 

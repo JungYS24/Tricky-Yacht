@@ -119,7 +119,6 @@ public class CharacterSelectEntry
     public Sprite idleFirstFrame;
 
     [Header("문구")]
-    public LocText englishName;
     public LocText playTag;
     public LocText subtitle;
     public LocText summary;

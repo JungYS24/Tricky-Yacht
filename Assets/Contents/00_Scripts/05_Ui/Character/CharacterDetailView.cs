@@ -7,7 +7,6 @@ using UnityEngine.UI;
 public class CharacterDetailView : MonoBehaviour
 {
     [Header("왼쪽")]
-    [SerializeField] private TextMeshProUGUI headerText;
     [SerializeField] private CharacterSelectFigure figure;
     [SerializeField] private Image figureGlow;
     [SerializeField, Range(0f, 1f)] private float glowAlpha = 0.22f;
@@ -62,17 +61,13 @@ public class CharacterDetailView : MonoBehaviour
         if (figureB != null) figureB.SetSelected(index == 1);
     }
 
-    public void Bind(CharacterSelectEntry entry, int index, CharacterSelectCatalog catalog)
+    public void Bind(CharacterSelectEntry entry, CharacterSelectCatalog catalog)
     {
         CharacterData data = entry.character;
         bool unlocked = data == null || data.IsUnlocked;
         bool hidden = CharacterSelectCatalog.IsHidden(entry);
         string Reveal(string value) => hidden ? CharacterSelectCatalog.HiddenText : value;
         Color accent = CharacterSelectCatalog.AccentOf(entry);
-        string accentHex = ColorUtility.ToHtmlStringRGB(accent);
-
-        // 01은 목록 화면 번호이므로 캐릭터는 02부터 센다(레퍼런스와 같은 번호).
-        if (headerText != null) headerText.text = $"<color=#{accentHex}>{index + 2:00}</color>   {Reveal(entry.englishName.Get())}";
 
         if (figure != null) figure.Show(entry, !unlocked, catalog);
         if (figureGlow != null)
