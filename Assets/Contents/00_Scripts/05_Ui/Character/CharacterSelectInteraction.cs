@@ -79,7 +79,7 @@ public class CharacterSelectInteraction : MonoBehaviour
             if (left) Step(-1);
             else if (right) Step(1);
             else if (keyboard.escapeKey.wasPressedThisFrame || keyboard.backspaceKey.wasPressedThisFrame) ShowList();
-            else if (confirm && CurrentEntry.character != null && CurrentEntry.character.IsUnlocked) apply.OnApply();
+            else if (confirm && CurrentEntry.character != null && CharacterSelectCatalog.CanStart(CurrentEntry)) apply.OnApply();
         }
         else
         {

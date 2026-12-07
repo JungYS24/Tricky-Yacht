@@ -65,6 +65,7 @@ public class CharacterDetailView : MonoBehaviour
     {
         CharacterData data = entry.character;
         bool unlocked = data == null || data.IsUnlocked;
+        bool canStart = CharacterSelectCatalog.CanStart(entry);
         bool hidden = CharacterSelectCatalog.IsHidden(entry);
         string Reveal(string value) => hidden ? CharacterSelectCatalog.HiddenText : value;
         Color accent = CharacterSelectCatalog.AccentOf(entry);
@@ -111,15 +112,16 @@ public class CharacterDetailView : MonoBehaviour
 
         if (startButton != null)
         {
-            startButton.gameObject.SetActive(unlocked);
-            startButton.interactable = unlocked;
+            startButton.gameObject.SetActive(canStart);
+            startButton.interactable = canStart;
             if (startButton.targetGraphic != null) startButton.targetGraphic.color = accent;
         }
         SetText(startText, CharacterSelectLabels.Start.Get());
 
-        if (lockBox != null) lockBox.SetActive(!unlocked);
+        if (lockBox != null) lockBox.SetActive(!canStart);
         SetText(lockHeaderText, CharacterSelectLabels.UnlockHeader.Get());
-        SetText(lockConditionText, hidden && entry.hideUnlockCondition ? CharacterSelectCatalog.HiddenText : entry.unlockCondition.Get());
+        bool hideCondition = hidden && (entry.hideUnlockCondition || entry.alwaysHidden);
+        SetText(lockConditionText, hideCondition ? CharacterSelectCatalog.HiddenText : entry.unlockCondition.Get());
 
         SetText(backText, CharacterSelectLabels.Back.Get());
     }

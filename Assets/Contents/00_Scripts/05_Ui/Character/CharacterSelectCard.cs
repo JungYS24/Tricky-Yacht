@@ -112,7 +112,7 @@ public class CharacterSelectCard : MonoBehaviour, IPointerClickHandler, IPointer
 
             TextMeshProUGUI count = item.GetComponentInChildren<TextMeshProUGUI>(true);
             if (count != null)
-                count.text = string.Format(countFormat, dice[i].count);
+                count.text = string.Format(countFormat, hidden ? CharacterSelectCatalog.HiddenText : dice[i].count.ToString());
         }
     }
 }

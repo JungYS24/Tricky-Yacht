@@ -32,8 +32,13 @@ public class CharacterSelectCatalog : ScriptableObject
     public int Count => entries.Count;
 
     // revealFlag가 아직 해금되지 않았으면 선택창에서 정보를 숨긴다(개발자 키 모드에서는 IsUnlocked가 항상 true라 풀린다).
+    // alwaysHidden이면 해금·개발자 키와 상관없이 늘 숨긴다(이번 빌드 공개 범위 밖 캐릭터).
     public static bool IsHidden(CharacterSelectEntry e) =>
-        e != null && e.revealFlag != UnlockFlag.None && !UnlockConditionManager.IsUnlocked(e.revealFlag);
+        e != null && (e.alwaysHidden || (e.revealFlag != UnlockFlag.None && !UnlockConditionManager.IsUnlocked(e.revealFlag)));
+
+    // 시작할 수 있는 캐릭터: 해금됐고 비공개(alwaysHidden)가 아니어야 한다.
+    public static bool CanStart(CharacterSelectEntry e) =>
+        e != null && !e.alwaysHidden && (e.character == null || e.character.IsUnlocked);
 
     public static Color AccentOf(CharacterSelectEntry e) => IsHidden(e) ? HiddenAccent : e.accent;
 
@@ -118,6 +123,8 @@ public class CharacterSelectEntry
     public UnlockFlag revealFlag;
     [Tooltip("숨김 상태에서 해금 조건 문구까지 ????로 숨긴다.")]
     public bool hideUnlockCondition;
+    [Tooltip("해금 여부와 상관없이 늘 숨기고 시작도 막는다(공개 범위 밖 캐릭터). 해금 조건 문구도 ????로 숨긴다.")]
+    public bool alwaysHidden;
 
     [Header("IDLE (256px 시트)")]
     public RuntimeAnimatorController idleController;
