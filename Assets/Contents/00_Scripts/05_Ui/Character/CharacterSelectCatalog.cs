@@ -56,7 +56,9 @@ public class CharacterSelectCatalog : ScriptableObject
         return deck.masterDeck;
     }
 
-    // 덱 칸에 그릴 주사위 그림. 전용 면 그림이 있으면 마지막 면(가장 큰 눈)을, 없으면 기본 주사위 그림을 쓴다.
+    // 덱 칸에 그릴 주사위 그림. 전용 면 그림이 있으면 마지막 면(가장 큰 눈)을 쓴다.
+    // 짝수·홀수·로우·하이처럼 면 그림을 에셋에 두지 않는 주사위는 게임 판과 같은 특수 면 표에서 마지막 면을 찾는다.
+    // 둘 다 없으면 기본 주사위 그림을 쓴다.
     public Sprite DieSprite(DiceData1 die)
     {
         if (die == null)
@@ -69,6 +71,10 @@ public class CharacterSelectCatalog : ScriptableObject
             for (int i = die.customFaceSprites.Length - 1; i >= 0; i--)
                 if (die.customFaceSprites[i] != null)
                     return die.customFaceSprites[i];
+
+        int lastFace = die.faceValues != null && die.faceValues.Length > 0 ? die.faceValues.Length - 1 : 5;
+        if (SpecialDiceSprites.TryGetSpecialFaceSprite(die, lastFace, out Sprite special) && special != null)
+            return special;
 
         return die.customDiceShell != null ? die.customDiceShell : basicDieSprite;
     }
