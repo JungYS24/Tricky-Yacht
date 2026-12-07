@@ -95,6 +95,7 @@ public class CharacterSelectInteraction : MonoBehaviour
     {
         Select(index);
         detailView.Bind(CurrentEntry, catalog);
+        SelectDefaultFigure();
         IsDetailOpen = true;
         SetVisible(listGroup, false, instant: false);
         SetVisible(detailGroup, true, instant: false);
@@ -117,7 +118,14 @@ public class CharacterSelectInteraction : MonoBehaviour
     {
         Select(Wrap(SelectedIndex + direction));
         detailView.Bind(CurrentEntry, catalog);
+        SelectDefaultFigure();
         PlaySlide(direction);
+    }
+
+    // 상세 화면에 들어오거나 캐릭터를 넘길 때마다 시작 피규어 A를 고른 상태로 둔다. B는 유저가 눌러야 바뀐다.
+    private void SelectDefaultFigure()
+    {
+        apply.SetDedicateFigure(0);
     }
 
     // 목록 강조와 CharacterApply의 시작 대상(잠긴 캐릭터는 시작 불가)을 함께 맞춘다.
