@@ -7,7 +7,6 @@ using UnityEngine.UI;
 public class CharacterDetailView : MonoBehaviour
 {
     [Header("왼쪽")]
-    [SerializeField] private TextMeshProUGUI headerText;
     [SerializeField] private CharacterSelectFigure figure;
     [SerializeField] private Image figureGlow;
     [SerializeField, Range(0f, 1f)] private float glowAlpha = 0.22f;
@@ -62,17 +61,14 @@ public class CharacterDetailView : MonoBehaviour
         if (figureB != null) figureB.SetSelected(index == 1);
     }
 
-    public void Bind(CharacterSelectEntry entry, int index, CharacterSelectCatalog catalog)
+    public void Bind(CharacterSelectEntry entry, CharacterSelectCatalog catalog)
     {
         CharacterData data = entry.character;
         bool unlocked = data == null || data.IsUnlocked;
+        bool canStart = CharacterSelectCatalog.CanStart(entry);
         bool hidden = CharacterSelectCatalog.IsHidden(entry);
         string Reveal(string value) => hidden ? CharacterSelectCatalog.HiddenText : value;
         Color accent = CharacterSelectCatalog.AccentOf(entry);
-        string accentHex = ColorUtility.ToHtmlStringRGB(accent);
-
-        // 01은 목록 화면 번호이므로 캐릭터는 02부터 센다(레퍼런스와 같은 번호).
-        if (headerText != null) headerText.text = $"<color=#{accentHex}>{index + 2:00}</color>   {Reveal(entry.englishName.Get())}";
 
         if (figure != null) figure.Show(entry, !unlocked, catalog);
         if (figureGlow != null)
@@ -89,46 +85,49 @@ public class CharacterDetailView : MonoBehaviour
         SetText(playLabel, CharacterSelectLabels.Play.Get());
         SetText(playValue, Reveal(entry.playTag.Get()), accent);
 
-        SetText(nameText, Reveal(LocalizationManager.GetCharacterName(data)));
+        SetText(nameText, Reveal(CharacterSelectLabels.CharacterName(data)));
         SetText(subtitleText, Reveal(entry.subtitle.Get()), accent);
         SetText(summaryText, Reveal(entry.summary.Get()));
 
         List<DiceData1> deck = catalog.BuildStartingDeck(data);
         SetText(deckLabel, CharacterSelectLabels.Format(CharacterSelectLabels.StartDeck, hidden ? CharacterSelectCatalog.HiddenText : deck.Count));
-        BindDeck(deck, catalog, hidden);
+        bool conceal = CharacterSelectCatalog.ConcealsIcons(entry);
+        BindDeck(deck, catalog, hidden, conceal);
 
         SetText(uniqueLabel, CharacterSelectLabels.UniqueDice.Get());
-        BindUniqueDice(entry, accent, hidden, catalog);
+        BindUniqueDice(entry, accent, hidden, conceal, catalog);
 
         SetText(figureLabel, CharacterSelectLabels.StartFigure.Get());
         if (figureA != null)
         {
             figureA.Bind(entry.figureA, accent, "A");
-            figureA.ApplyMask(hidden, false, null, catalog);
+            figureA.ApplyMask(hidden, false, null, catalog, conceal);
         }
         if (figureB != null)
         {
             bool figureBLocked = data != null && !data.IsFigure2Unlocked;
             figureB.Bind(entry.figureB, accent, "B");
-            figureB.ApplyMask(hidden, figureBLocked, figureBLocked ? UnlockConditionManager.GetFigureBConditionText(data) : null, catalog);
+            // 해금 조건·진행도 줄(UI_CHARSELECT_{CHAR}_FIGURE_B_UNLOCK)은 문구가 정해질 때까지 표시하지 않는다. 잠금 표시·선택 차단은 그대로다.
+            figureB.ApplyMask(hidden, figureBLocked, null, catalog, conceal);
         }
 
         if (startButton != null)
         {
-            startButton.gameObject.SetActive(unlocked);
-            startButton.interactable = unlocked;
+            startButton.gameObject.SetActive(canStart);
+            startButton.interactable = canStart;
             if (startButton.targetGraphic != null) startButton.targetGraphic.color = accent;
         }
         SetText(startText, CharacterSelectLabels.Start.Get());
 
-        if (lockBox != null) lockBox.SetActive(!unlocked);
+        if (lockBox != null) lockBox.SetActive(!canStart);
         SetText(lockHeaderText, CharacterSelectLabels.UnlockHeader.Get());
-        SetText(lockConditionText, hidden && entry.hideUnlockCondition ? CharacterSelectCatalog.HiddenText : entry.unlockCondition.Get());
+        bool hideCondition = hidden && (entry.hideUnlockCondition || entry.alwaysHidden);
+        SetText(lockConditionText, hideCondition ? CharacterSelectCatalog.HiddenText : entry.unlockCondition.Get());
 
         SetText(backText, CharacterSelectLabels.Back.Get());
     }
 
-    private void BindDeck(List<DiceData1> deck, CharacterSelectCatalog catalog, bool hidden)
+    private void BindDeck(List<DiceData1> deck, CharacterSelectCatalog catalog, bool hidden, bool conceal)
     {
         if (deckRow == null || deckSlotTemplate == null)
             return;
@@ -138,15 +137,15 @@ public class CharacterDetailView : MonoBehaviour
         {
             Image background = slots[i].GetComponent<Image>();
             if (background != null)
-                background.color = deck[i].isJourneyDice ? journeySlotColor : Color.clear;
+                background.color = deck[i].isJourneyDice && !conceal ? journeySlotColor : Color.clear;
 
             Image icon = slots[i].childCount > 0 ? slots[i].GetChild(0).GetComponent<Image>() : null;
-            CharacterSelectUi.SetDiceIcon(icon, catalog.DieSprite(deck[i]));
+            CharacterSelectUi.SetDiceIcon(icon, conceal ? null : catalog.DieSprite(deck[i]));
             CharacterSelectUi.SetSilhouette(CharacterSelectUi.VisibleDiceImage(icon), hidden, catalog);
         }
     }
 
-    private void BindUniqueDice(CharacterSelectEntry entry, Color accent, bool hidden, CharacterSelectCatalog catalog)
+    private void BindUniqueDice(CharacterSelectEntry entry, Color accent, bool hidden, bool conceal, CharacterSelectCatalog catalog)
     {
         if (uniqueRoot == null || uniqueTemplate == null)
             return;
@@ -157,7 +156,7 @@ public class CharacterDetailView : MonoBehaviour
         {
             var card = cards[i].GetComponent<CharacterSelectInfoCardView>();
             card.Bind(entry.uniqueDice[i], accent, null, true);
-            card.ApplyMask(hidden, false, null, catalog);
+            card.ApplyMask(hidden, false, null, catalog, conceal);
         }
     }
 

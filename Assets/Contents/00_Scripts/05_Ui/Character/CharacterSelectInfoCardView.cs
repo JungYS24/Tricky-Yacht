@@ -54,7 +54,8 @@ public class CharacterSelectInfoCardView : MonoBehaviour
     // Bind 다음에 매번 부른다(같은 카드를 캐릭터마다 다시 쓰므로 해제도 여기서 한다).
     // hidden: 정체 숨김 → 이름·설명 ????, 아이콘 실루엣(잠금보다 우선).
     // locked: 잠긴 피규어 B → 아이콘에 잠금 머티리얼, 설명 아래에 해금 조건·진행도.
-    public void ApplyMask(bool hidden, bool locked, string lockNote, CharacterSelectCatalog catalog)
+    // concealIcon: 숨김일 때 실루엣 대신 아이콘을 끄고 "?" 칸을 보여 준다(비공개 캐릭터). 다음 Bind가 아이콘을 다시 켠다.
+    public void ApplyMask(bool hidden, bool locked, string lockNote, CharacterSelectCatalog catalog, bool concealIcon = false)
     {
         Image target = CharacterSelectUi.VisibleDiceImage(icon);
 
@@ -64,6 +65,11 @@ public class CharacterSelectInfoCardView : MonoBehaviour
             if (descriptionText != null) descriptionText.text = CharacterSelectCatalog.HiddenText;
             if (provisionalTag != null) provisionalTag.SetActive(false);
             CharacterSelectUi.SetSilhouette(target, true, catalog);
+            if (concealIcon)
+            {
+                if (target != null) target.enabled = false;
+                if (unknownIcon != null) unknownIcon.SetActive(true);
+            }
             return;
         }
 

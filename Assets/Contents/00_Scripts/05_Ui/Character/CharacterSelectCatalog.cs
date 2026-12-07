@@ -32,8 +32,16 @@ public class CharacterSelectCatalog : ScriptableObject
     public int Count => entries.Count;
 
     // revealFlag가 아직 해금되지 않았으면 선택창에서 정보를 숨긴다(개발자 키 모드에서는 IsUnlocked가 항상 true라 풀린다).
+    // alwaysHidden이면 해금·개발자 키와 상관없이 늘 숨긴다(이번 빌드 공개 범위 밖 캐릭터).
     public static bool IsHidden(CharacterSelectEntry e) =>
-        e != null && e.revealFlag != UnlockFlag.None && !UnlockConditionManager.IsUnlocked(e.revealFlag);
+        e != null && (e.alwaysHidden || (e.revealFlag != UnlockFlag.None && !UnlockConditionManager.IsUnlocked(e.revealFlag)));
+
+    // 시작할 수 있는 캐릭터: 해금됐고 비공개(alwaysHidden)가 아니어야 한다.
+    public static bool CanStart(CharacterSelectEntry e) =>
+        e != null && !e.alwaysHidden && (e.character == null || e.character.IsUnlocked);
+
+    // 비공개 캐릭터는 주사위·피규어 아이콘을 실루엣으로도 보여 주지 않는다(아이콘 숨김, 카드는 "?" 칸).
+    public static bool ConcealsIcons(CharacterSelectEntry e) => e != null && e.alwaysHidden;
 
     public static Color AccentOf(CharacterSelectEntry e) => IsHidden(e) ? HiddenAccent : e.accent;
 
@@ -56,7 +64,9 @@ public class CharacterSelectCatalog : ScriptableObject
         return deck.masterDeck;
     }
 
-    // 덱 칸에 그릴 주사위 그림. 전용 면 그림이 있으면 마지막 면(가장 큰 눈)을, 없으면 기본 주사위 그림을 쓴다.
+    // 덱 칸에 그릴 주사위 그림. 전용 면 그림이 있으면 마지막 면(가장 큰 눈)을 쓴다.
+    // 짝수·홀수·로우·하이처럼 면 그림을 에셋에 두지 않는 주사위는 게임 판과 같은 특수 면 표에서 마지막 면을 찾는다.
+    // 둘 다 없으면 기본 주사위 그림을 쓴다.
     public Sprite DieSprite(DiceData1 die)
     {
         if (die == null)
@@ -69,6 +79,10 @@ public class CharacterSelectCatalog : ScriptableObject
             for (int i = die.customFaceSprites.Length - 1; i >= 0; i--)
                 if (die.customFaceSprites[i] != null)
                     return die.customFaceSprites[i];
+
+        int lastFace = die.faceValues != null && die.faceValues.Length > 0 ? die.faceValues.Length - 1 : 5;
+        if (SpecialDiceSprites.TryGetSpecialFaceSprite(die, lastFace, out Sprite special) && special != null)
+            return special;
 
         return die.customDiceShell != null ? die.customDiceShell : basicDieSprite;
     }
@@ -112,6 +126,8 @@ public class CharacterSelectEntry
     public UnlockFlag revealFlag;
     [Tooltip("숨김 상태에서 해금 조건 문구까지 ????로 숨긴다.")]
     public bool hideUnlockCondition;
+    [Tooltip("해금 여부와 상관없이 늘 숨기고 시작도 막는다(공개 범위 밖 캐릭터). 해금 조건 문구도 ????로 숨긴다.")]
+    public bool alwaysHidden;
 
     [Header("IDLE (256px 시트)")]
     public RuntimeAnimatorController idleController;
@@ -119,7 +135,6 @@ public class CharacterSelectEntry
     public Sprite idleFirstFrame;
 
     [Header("문구")]
-    public LocText englishName;
     public LocText playTag;
     public LocText subtitle;
     public LocText summary;
