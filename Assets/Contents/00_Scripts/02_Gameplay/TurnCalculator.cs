@@ -68,6 +68,10 @@ public struct TurnScoreResult
 
 public static class TurnCalculator
 {
+    // 실제 결산에서 터진 폭탄 개수(연쇄 수). 해금 진행도 집계용(UnlockConditionManager).
+    // 미리보기 계산(MainUIPresenter)은 scoredHand를 넘기지 않으므로 결산(CombatFlowController) 호출에서만 발생한다.
+    public static event System.Action<int> OnBombChainSettled;
+
     public const int GoldPerPip = 10;
 
     // 스탬프 수치
@@ -346,6 +350,7 @@ public static class TurnCalculator
             }
         }
         res.bombDamage = ApplyBombChain(bombRawDamage, bombCount);
+        if (scoredHand.HasValue && bombCount > 0) OnBombChainSettled?.Invoke(bombCount);
         float bombMult = FigureEffectManager.Instance != null ? FigureEffectManager.Instance.GetBombDamageMultiplier() : 1f;
         res.bombDamage = ApplyBombDamageMultiplier(res.bombDamage, bombMult);
         return res;

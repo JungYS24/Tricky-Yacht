@@ -51,6 +51,30 @@ public class CharacterSelectInfoCardView : MonoBehaviour
         if (selectionOutline != null && selectionOutline.enabled) SetSelected(true);
     }
 
+    // Bind 다음에 매번 부른다(같은 카드를 캐릭터마다 다시 쓰므로 해제도 여기서 한다).
+    // hidden: 정체 숨김 → 이름·설명 ????, 아이콘 실루엣(잠금보다 우선).
+    // locked: 잠긴 피규어 B → 아이콘에 잠금 머티리얼, 설명 아래에 해금 조건·진행도.
+    public void ApplyMask(bool hidden, bool locked, string lockNote, CharacterSelectCatalog catalog)
+    {
+        Image target = CharacterSelectUi.VisibleDiceImage(icon);
+
+        if (hidden)
+        {
+            if (nameText != null) nameText.text = CharacterSelectCatalog.HiddenText;
+            if (descriptionText != null) descriptionText.text = CharacterSelectCatalog.HiddenText;
+            if (provisionalTag != null) provisionalTag.SetActive(false);
+            CharacterSelectUi.SetSilhouette(target, true, catalog);
+            return;
+        }
+
+        bool useMaterial = locked && catalog != null && catalog.lockedMaterial != null;
+        Color tint = useMaterial || catalog == null ? Color.white : catalog.lockedTint;
+        CharacterSelectUi.SetImageOverride(target, locked, useMaterial ? catalog.lockedMaterial : null, tint);
+
+        if (locked && descriptionText != null && !string.IsNullOrEmpty(lockNote))
+            descriptionText.text = $"{descriptionText.text}\n<color=#9A9088>{lockNote}</color>";
+    }
+
     public void SetSelected(bool selected)
     {
         if (selectionOutline == null)
