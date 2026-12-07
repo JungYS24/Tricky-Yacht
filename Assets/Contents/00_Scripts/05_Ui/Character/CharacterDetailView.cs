@@ -105,7 +105,8 @@ public class CharacterDetailView : MonoBehaviour
         {
             bool figureBLocked = data != null && !data.IsFigure2Unlocked;
             figureB.Bind(entry.figureB, accent, "B");
-            figureB.ApplyMask(hidden, figureBLocked, figureBLocked ? UnlockConditionManager.GetFigureBConditionText(data) : null, catalog);
+            // 해금 조건·진행도 줄(UI_CHARSELECT_{CHAR}_FIGURE_B_UNLOCK)은 문구가 정해질 때까지 표시하지 않는다. 잠금 표시·선택 차단은 그대로다.
+            figureB.ApplyMask(hidden, figureBLocked, null, catalog);
         }
 
         if (startButton != null)

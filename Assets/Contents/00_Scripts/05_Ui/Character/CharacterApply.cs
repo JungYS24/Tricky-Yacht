@@ -54,7 +54,7 @@ public class CharacterApply : MonoBehaviour
         }
 
         if (confirmText != null)
-            confirmText.text = LocalizationManager.GetUi("UI_CHARSELECT_CONFIRM", "{0}(으)로 시작할까요?", LocalizationManager.GetCharacterName(data));
+            confirmText.text = CharacterSelectLabels.Text("UI_CHARSELECT_CONFIRM", "{0}(으)로 시작할까요?", LocalizationManager.GetCharacterName(data));
 
         finalCheckPanel.SetActive(true);
     }
@@ -93,10 +93,10 @@ public class CharacterApply : MonoBehaviour
     {
         if (cancelLabels != null)
             foreach (TextMeshProUGUI label in cancelLabels)
-                if (label != null) label.text = LocalizationManager.GetUi("UI_CHARSELECT_CANCEL", "취소");
+                if (label != null) label.text = CharacterSelectLabels.Text("UI_CHARSELECT_CANCEL", "취소");
 
         if (startLabels != null)
             foreach (TextMeshProUGUI label in startLabels)
-                if (label != null) label.text = LocalizationManager.GetUi("UI_CHARSELECT_START", "시작");
+                if (label != null) label.text = CharacterSelectLabels.Text("UI_CHARSELECT_START", "시작");
     }
 }

@@ -28,6 +28,15 @@ public static class CharacterSelectLabels
         StartDeck, UniqueDice, StartFigure, Provisional, UnlockHeader, Back
     };
 
+    // 이 화면에서 키로 바로 문구를 가져올 때 쓴다. 키가 없거나 번역이 비어 있으면 "No translation found …" 대신 fallback을 쓴다.
+    public static string Text(string key, string fallback, params object[] args)
+    {
+        string pattern = LocalizationManager.TryGetLocalized(Ui, key, out string value) ? value : fallback ?? string.Empty;
+        if (args == null || args.Length == 0) return pattern;
+        try { return string.Format(pattern, args); }
+        catch (System.FormatException) { return string.Format(fallback ?? string.Empty, args); }
+    }
+
     public static string Format(LocText text, params object[] args)
     {
         string pattern = text.Get();
