@@ -200,6 +200,7 @@ public sealed class DebuffDetailPanel : MonoBehaviour
                 var p = DebuffFeedback.Profile;
                 float box = FigureDetailPanel.PopupFigureIconBox * (p != null ? p.panelDieScale : 0.65f);
                 FigureDetailPanel.FitPopupStage(dieImage, stage, stageShadow, box);
+                FitDieGrid(dieImage, box);
             }
         }
         if (nameText != null) nameText.text = entry.count > 1 ? $"{entry.name} ×{entry.count}" : entry.name;
@@ -241,5 +242,17 @@ public sealed class DebuffDetailPanel : MonoBehaviour
         for (Transform t = original.transform; t != null && t != sourceRoot; t = t.parent) path.Insert(0, t.name);
         Transform found = cloneRoot.Find(string.Join("/", path));
         return found != null ? found.GetComponent<T>() : null;
+    }
+
+    // 주사위 그림 PPU 와 상관없이 64칸 주사위 격자(PPU 52 기준) 크기의 정수 배로 키운다.
+    // 256px(PPU 208) 그림도 예전 64px 그림처럼 3배(192)로 보인다. 발 위치는 FitPopupStage 가 맞춘 그대로다.
+    const float DieGridPpu = 52f;
+
+    static void FitDieGrid(UnityEngine.UI.Image image, float box)
+    {
+        if (image == null || image.sprite == null || image.sprite.pixelsPerUnit <= 0f) return;
+        Vector2 grid = image.sprite.rect.size * (DieGridPpu / image.sprite.pixelsPerUnit);
+        int scale = Mathf.FloorToInt(box / Mathf.Max(1f, Mathf.Max(grid.x, grid.y)));
+        if (scale >= 1) image.rectTransform.sizeDelta = grid * scale;
     }
 }

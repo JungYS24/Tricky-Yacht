@@ -78,6 +78,8 @@ public class LootChoiceSlot : MonoBehaviour, IPointerEnterHandler, IPointerExitH
         lootIcon.sprite = data.icon;
         lootIcon.enabled = true;
         FigureDetailPanel.FitPopupStage(lootIcon, iconStage, iconShadow, IconBox);
+        // 주사위 그림은 256px라 박스(160)에 맞춰 늘리지 않고 표 경로와 같이 128로 줄인다(예전 64px ×2 와 같은 크기).
+        if (data is DiceItemSO) FitRewardIcon(lootIcon, IconBox);
         lootNameText.text = LocalizationManager.GetItemDisplayName(data);
         if (lootDescText != null)
         {
