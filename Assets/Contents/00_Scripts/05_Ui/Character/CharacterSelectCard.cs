@@ -56,7 +56,10 @@ public class CharacterSelectCard : MonoBehaviour, IPointerClickHandler, IPointer
             statsText.text = $"<color=#9A9088>{hpLabel}</color> {hp}      <color=#9A9088>{goldLabel}</color> {goldValue}";
         }
 
-        BindDice(dice, countFormat, hidden, catalog);
+        // 비공개 캐릭터는 주사위 종류 수도 드러나지 않게 아이콘 없는 한 칸(×????)만 둔다.
+        bool conceal = CharacterSelectCatalog.ConcealsIcons(entry);
+        if (conceal && dice.Count > 1) dice = dice.GetRange(0, 1);
+        BindDice(dice, countFormat, hidden, conceal, catalog);
         Refresh();
     }
 
@@ -97,7 +100,7 @@ public class CharacterSelectCard : MonoBehaviour, IPointerClickHandler, IPointer
         }
     }
 
-    private void BindDice(List<CharacterSelectCatalog.DeckGroup> dice, string countFormat, bool hidden, CharacterSelectCatalog catalog)
+    private void BindDice(List<CharacterSelectCatalog.DeckGroup> dice, string countFormat, bool hidden, bool conceal, CharacterSelectCatalog catalog)
     {
         if (diceRow == null || diceTemplate == null)
             return;
@@ -107,7 +110,7 @@ public class CharacterSelectCard : MonoBehaviour, IPointerClickHandler, IPointer
         {
             RectTransform item = items[i];
             Image icon = item.GetComponentInChildren<Image>(true);
-            CharacterSelectUi.SetDiceIcon(icon, dice[i].sprite);
+            CharacterSelectUi.SetDiceIcon(icon, conceal ? null : dice[i].sprite);
             CharacterSelectUi.SetSilhouette(CharacterSelectUi.VisibleDiceImage(icon), hidden, catalog);
 
             TextMeshProUGUI count = item.GetComponentInChildren<TextMeshProUGUI>(true);

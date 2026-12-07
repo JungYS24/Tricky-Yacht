@@ -91,23 +91,24 @@ public class CharacterDetailView : MonoBehaviour
 
         List<DiceData1> deck = catalog.BuildStartingDeck(data);
         SetText(deckLabel, CharacterSelectLabels.Format(CharacterSelectLabels.StartDeck, hidden ? CharacterSelectCatalog.HiddenText : deck.Count));
-        BindDeck(deck, catalog, hidden);
+        bool conceal = CharacterSelectCatalog.ConcealsIcons(entry);
+        BindDeck(deck, catalog, hidden, conceal);
 
         SetText(uniqueLabel, CharacterSelectLabels.UniqueDice.Get());
-        BindUniqueDice(entry, accent, hidden, catalog);
+        BindUniqueDice(entry, accent, hidden, conceal, catalog);
 
         SetText(figureLabel, CharacterSelectLabels.StartFigure.Get());
         if (figureA != null)
         {
             figureA.Bind(entry.figureA, accent, "A");
-            figureA.ApplyMask(hidden, false, null, catalog);
+            figureA.ApplyMask(hidden, false, null, catalog, conceal);
         }
         if (figureB != null)
         {
             bool figureBLocked = data != null && !data.IsFigure2Unlocked;
             figureB.Bind(entry.figureB, accent, "B");
             // 해금 조건·진행도 줄(UI_CHARSELECT_{CHAR}_FIGURE_B_UNLOCK)은 문구가 정해질 때까지 표시하지 않는다. 잠금 표시·선택 차단은 그대로다.
-            figureB.ApplyMask(hidden, figureBLocked, null, catalog);
+            figureB.ApplyMask(hidden, figureBLocked, null, catalog, conceal);
         }
 
         if (startButton != null)
@@ -126,7 +127,7 @@ public class CharacterDetailView : MonoBehaviour
         SetText(backText, CharacterSelectLabels.Back.Get());
     }
 
-    private void BindDeck(List<DiceData1> deck, CharacterSelectCatalog catalog, bool hidden)
+    private void BindDeck(List<DiceData1> deck, CharacterSelectCatalog catalog, bool hidden, bool conceal)
     {
         if (deckRow == null || deckSlotTemplate == null)
             return;
@@ -136,15 +137,15 @@ public class CharacterDetailView : MonoBehaviour
         {
             Image background = slots[i].GetComponent<Image>();
             if (background != null)
-                background.color = deck[i].isJourneyDice ? journeySlotColor : Color.clear;
+                background.color = deck[i].isJourneyDice && !conceal ? journeySlotColor : Color.clear;
 
             Image icon = slots[i].childCount > 0 ? slots[i].GetChild(0).GetComponent<Image>() : null;
-            CharacterSelectUi.SetDiceIcon(icon, catalog.DieSprite(deck[i]));
+            CharacterSelectUi.SetDiceIcon(icon, conceal ? null : catalog.DieSprite(deck[i]));
             CharacterSelectUi.SetSilhouette(CharacterSelectUi.VisibleDiceImage(icon), hidden, catalog);
         }
     }
 
-    private void BindUniqueDice(CharacterSelectEntry entry, Color accent, bool hidden, CharacterSelectCatalog catalog)
+    private void BindUniqueDice(CharacterSelectEntry entry, Color accent, bool hidden, bool conceal, CharacterSelectCatalog catalog)
     {
         if (uniqueRoot == null || uniqueTemplate == null)
             return;
@@ -155,7 +156,7 @@ public class CharacterDetailView : MonoBehaviour
         {
             var card = cards[i].GetComponent<CharacterSelectInfoCardView>();
             card.Bind(entry.uniqueDice[i], accent, null, true);
-            card.ApplyMask(hidden, false, null, catalog);
+            card.ApplyMask(hidden, false, null, catalog, conceal);
         }
     }
 

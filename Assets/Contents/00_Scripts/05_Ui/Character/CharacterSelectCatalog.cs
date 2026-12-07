@@ -40,6 +40,9 @@ public class CharacterSelectCatalog : ScriptableObject
     public static bool CanStart(CharacterSelectEntry e) =>
         e != null && !e.alwaysHidden && (e.character == null || e.character.IsUnlocked);
 
+    // 비공개 캐릭터는 주사위·피규어 아이콘을 실루엣으로도 보여 주지 않는다(아이콘 숨김, 카드는 "?" 칸).
+    public static bool ConcealsIcons(CharacterSelectEntry e) => e != null && e.alwaysHidden;
+
     public static Color AccentOf(CharacterSelectEntry e) => IsHidden(e) ? HiddenAccent : e.accent;
 
     public int IndexOf(CharacterData character)
