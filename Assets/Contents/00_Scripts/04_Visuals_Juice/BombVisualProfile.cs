@@ -9,6 +9,9 @@
 [CreateAssetMenu(fileName = "BombVisualProfile", menuName = "ScriptableObjects/BombVisualProfile")]
 public sealed class BombVisualProfile : ScriptableObject
 {
+    // FX 그림·픽셀 거리가 기준으로 삼는 주사위 한 변의 점 수. 주사위 그림이 256px로 바뀌어도 FX는 이 격자로 그린다.
+    public const float DieGridPixels = 64f;
+
     [Header("주사위 쪽 그림 (02_Sprites/04_Dice/Boom_Dice/FX, 주사위와 같은 점 크기)")]
     public Sprite[] diePopFrames;  // 96px: 주사위를 덮는 폭발
     public Sprite[] ringFrames;    // 128px: 옆 주사위까지 퍼지는 충격파

@@ -62,7 +62,8 @@ public static class BombFeedback
         int chainBonus = Mathf.Max(0, totalDamage - rawSum);
         SpriteRenderer firstBody = bombs[0].Body;
         float dieWidth = firstBody != null ? firstBody.bounds.size.x : 1f;
-        float diePixel = firstBody != null && firstBody.sprite != null ? dieWidth / Mathf.Max(1f, firstBody.sprite.rect.width) : dieWidth / 64f;
+        // FX 그림·이동 거리는 주사위 64칸 격자 기준이다. 주사위 그림 해상도(256 등)와 상관없이 몸체 폭의 1/64을 한 칸으로 쓴다.
+        float diePixel = dieWidth / BombVisualProfile.DieGridPixels;
 
         AudioSource lastSfx = null; // 같은 프레임에 겹치면 앞 소리를 끊고 마지막 것만 낸다
         int lastSfxFrame = -1;
