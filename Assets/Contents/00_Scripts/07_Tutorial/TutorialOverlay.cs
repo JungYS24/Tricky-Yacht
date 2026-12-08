@@ -5,10 +5,11 @@ using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 // 튜토리얼 모드에서만 MainScene_Map에 런타임으로 생성하는 안내 오버레이(임시·최소 구현).
-// 딤이나 입력 차단 없이 말풍선과 강조 테두리만 보여 준다. 행동 단계는 해당 행동이 일어나면 넘어가고,
+// 말풍선과 강조 테두리로 안내한다. 행동 단계는 해당 행동이 일어나면 넘어가고,
 // 순서를 틀려도 막히지 않도록 뒤 단계의 행동이 먼저 일어나면 그 단계로 건너뛴다.
 // 행동 단계(여정 굴리기·전투 칸 이동·굴리기·킵·끝내기·전리품)는 다음을 누르면 말풍선이 내려가고,
 // 눌러야 할 곳의 강조 테두리가 또렷하게 깜빡인다. 행동을 하면(결과가 끝난 뒤) 다음 말풍선이 다시 올라온다.
+// 말풍선이 떠 있는 동안에는 화면을 어둡게 하고(강조 대상 자리만 밝게 남기는 스포트라이트), 다음·건너뛰기 말고는 누를 수 없다.
 public class TutorialOverlay : MonoBehaviour
 {
     enum Step { Intro, MapRoll, MapResult, GoToBattle, Roll, Keep, Reroll, Score, Finish, Loot, Outro }
@@ -42,6 +43,7 @@ public class TutorialOverlay : MonoBehaviour
     const float StrongBlinkSpeed = 6.5f;  // 말풍선을 내렸을 때: 약 1초에 한 번
     const float StrongAlphaMin = 0.15f;   // 말풍선을 내렸을 때: 거의 사라졌다가 다시 나타난다
     const float StrongScale = 0.06f;      // 말풍선을 내렸을 때: 테두리가 1.0~1.06배로 커졌다 작아진다
+    const float DimAlpha = 0.5f;          // 말풍선이 떠 있을 때 화면을 어둡게 하는 정도(검정 50%)
 
     DiceManager dm;
     Step step;
@@ -60,6 +62,12 @@ public class TutorialOverlay : MonoBehaviour
     readonly List<RectTransform> targets = new List<RectTransform>();
     readonly List<Rect> targetAreas = new List<Rect>();
     readonly List<Image> frames = new List<Image>(); // 강조 테두리들. 0번은 프리팹의 highlight, 대상이 여럿이면 복제해 쓴다
+
+    // 어둠은 위·아래·왼쪽·오른쪽 네 장으로 깔아 강조 대상 자리만 구멍(스포트라이트)으로 남긴다.
+    readonly Image[] dimPieces = new Image[4];
+    Image clickBlocker;   // 말풍선이 떠 있는 동안 다음·건너뛰기 말고는 못 누르게 막는 투명한 막(구멍 자리도 막는다)
+    bool hasHole;
+    Rect hole;
 
     public static void Spawn(DiceManager diceManager)
     {
@@ -85,6 +93,7 @@ public class TutorialOverlay : MonoBehaviour
         bubbleGroup = bubble.GetComponent<CanvasGroup>();
         if (bubbleGroup == null) bubbleGroup = bubble.gameObject.AddComponent<CanvasGroup>();
         frames.Add(highlight);
+        CreateDim();
         if (dm.ui != null)
         {
             if (dm.ui.rollButton != null) dm.ui.rollButton.onClick.AddListener(OnRollClicked);
@@ -154,8 +163,10 @@ public class TutorialOverlay : MonoBehaviour
         }
 
         // 끝내기 후 몬스터가 살아남아 다음 턴이 오면 굴리기부터 다시 안내한다.
+        // 플레이어가 쓰러졌으면(첫 판 안내 중 패배) 게임오버 화면을 어둠으로 막지 않게 띄우지 않는다.
         if (waitingTurnEnd && Time.unscaledTime - finishClickedAt > TurnEndCheckDelay
-            && !dm.isCalculating && !dm.isStageClearing && dm.enemy != null && !dm.enemy.IsDead)
+            && !dm.isCalculating && !dm.isStageClearing && dm.enemy != null && !dm.enemy.IsDead
+            && dm.currentPlayerHP > 0)
         {
             Show(Step.Roll);
             return;
@@ -178,6 +189,83 @@ public class TutorialOverlay : MonoBehaviour
         CollectTargets();
         PlaceHighlight();
         PlaceBubble(visible);
+        PlaceDim(visible);
+    }
+
+    // 어둠 네 장과 클릭 막기를 오버레이 맨 뒤에 만든다(강조 테두리·말풍선·건너뛰기 버튼은 그 위에 남아 보이고 눌린다).
+    // 오버레이 캔버스는 게임 화면들보다 위에 그려지므로 이 막이 지도·전투·전리품 화면의 클릭을 모두 막는다.
+    void CreateDim()
+    {
+        clickBlocker = CreateOverlayImage("Tutorial Click Blocker", Color.clear);
+        RectTransform blockerRect = clickBlocker.rectTransform;
+        blockerRect.anchorMin = Vector2.zero;
+        blockerRect.anchorMax = Vector2.one;
+        blockerRect.offsetMin = Vector2.zero;
+        blockerRect.offsetMax = Vector2.zero;
+        for (int i = 0; i < dimPieces.Length; i++)
+            dimPieces[i] = CreateOverlayImage("Tutorial Dim " + i, new Color(0f, 0f, 0f, 0f));
+    }
+
+    Image CreateOverlayImage(string name, Color color)
+    {
+        var go = new GameObject(name, typeof(RectTransform), typeof(Image));
+        var rect = (RectTransform)go.transform;
+        rect.SetParent(root, false);
+        rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0.5f, 0.5f);
+        rect.SetAsFirstSibling();
+        var image = go.GetComponent<Image>();
+        image.color = color;
+        image.raycastTarget = false;
+        return image;
+    }
+
+    // 말풍선이 떠 있는 동안 화면을 어둡게 하고, 강조 대상 자리만 구멍을 남겨 밝게 둔다(스포트라이트).
+    // 어둠은 말풍선과 같이 서서히 깔리고 걷힌다. 구멍 자리는 말풍선이 보일 때만 다시 정한다(사라지는 도중에 바뀌지 않게).
+    void PlaceDim(bool visible)
+    {
+        if (clickBlocker == null) return;
+        clickBlocker.raycastTarget = visible;
+        if (visible)
+        {
+            hasHole = !boxHidden && targetAreas.Count > 0;
+            if (hasHole)
+            {
+                Rect area = targetAreas[0];
+                hole = new Rect(area.xMin - HighlightPad, area.yMin - HighlightPad, area.width + HighlightPad * 2f, area.height + HighlightPad * 2f);
+            }
+        }
+
+        Rect screen = root.rect;
+        float alpha = DimAlpha * boxShown;
+        if (!hasHole)
+        {
+            SetDimPiece(0, screen, screen, alpha);
+            for (int i = 1; i < dimPieces.Length; i++) SetDimPiece(i, Rect.zero, screen, 0f);
+            return;
+        }
+
+        // 구멍을 화면 안으로 자른 뒤, 그 둘레를 네 장으로 덮는다
+        float xMin = Mathf.Clamp(hole.xMin, screen.xMin, screen.xMax);
+        float xMax = Mathf.Clamp(hole.xMax, screen.xMin, screen.xMax);
+        float yMin = Mathf.Clamp(hole.yMin, screen.yMin, screen.yMax);
+        float yMax = Mathf.Clamp(hole.yMax, screen.yMin, screen.yMax);
+        SetDimPiece(0, Rect.MinMaxRect(screen.xMin, screen.yMin, screen.xMax, yMin), screen, alpha); // 아래
+        SetDimPiece(1, Rect.MinMaxRect(screen.xMin, yMax, screen.xMax, screen.yMax), screen, alpha); // 위
+        SetDimPiece(2, Rect.MinMaxRect(screen.xMin, yMin, xMin, yMax), screen, alpha);               // 왼쪽
+        SetDimPiece(3, Rect.MinMaxRect(xMax, yMin, screen.xMax, yMax), screen, alpha);               // 오른쪽
+    }
+
+    void SetDimPiece(int index, Rect area, Rect screen, float alpha)
+    {
+        Image piece = dimPieces[index];
+        if (piece == null) return;
+        bool on = alpha > 0.001f && area.width > 0.5f && area.height > 0.5f;
+        if (piece.enabled != on) piece.enabled = on;
+        if (!on) return;
+        RectTransform rect = piece.rectTransform;
+        rect.anchoredPosition = area.center - screen.center; // 가운데 기준 자리(오버레이 루트 가운데에서 떨어진 거리)
+        rect.sizeDelta = area.size;
+        piece.color = new Color(0f, 0f, 0f, alpha);
     }
 
     // 말풍선은 행동 단계에서 다음을 눌러 내렸을 때와, 행동을 하고 결과를 기다리는 동안 숨는다.

@@ -13,6 +13,10 @@ public class BalanceConfig : ScriptableObject
     public int playerMaxHP = 80;
     public int startGold = 100;
     public int maxRerolls = 2;
+    [Tooltip("새 판을 시작할 때 주는 페퍼민트 개수(튜토리얼 모드 제외)")]
+    public int startPeppermint = 3;
+    [Tooltip("새 판을 시작할 때 주는 스테이크 개수(튜토리얼 모드 제외)")]
+    public int startSteak = 2;
     [Range(0, 100)] public int restHealPercent = 25;
     [Tooltip("바이옴 보스를 잡았을 때 최대 체력의 몇 %를 회복할지")]
     [Range(0, 100)] public int biomeClearHealPercent = 100;
@@ -81,6 +85,8 @@ public class BalanceConfig : ScriptableObject
     [Range(0f, 1f)] public float devilPhase2HpRatio = 0.6f;
     [Tooltip("3페이즈(공격 패턴 굴림) 시작 체력 비율")]
     [Range(0f, 1f)] public float devilPhase3HpRatio = 0.25f;
+    [Tooltip("악마주사위 체력에는 바이옴 단계 배율(tierHp) 대신 이 배율을 곱한다")]
+    public float devilDiceTierHp = 1.95f;
 
     [Header("최종보스 악마주사위 (처치형 2페이즈)")]
     [Tooltip("1페이즈를 쓰러뜨린 뒤 2페이즈(타락한 악마주사위) 최대 체력 = 1페이즈 최대 체력 × 이 값")]
@@ -180,6 +186,12 @@ public class BalanceConfig : ScriptableObject
         if (useLegacyGrowth)
             return Mathf.RoundToInt(baseHp * Mathf.Pow(legacyHpGrowth, legacyStage - 1));
         return Mathf.RoundToInt(baseHp * Tier(tierHp, biomeTier) * (1f + hpPerNodeInBiome * Mathf.Max(0, nodeInBiome)));
+    }
+
+    // ScaleHp 와 같은 공식이지만 바이옴 단계 배율 대신 tierMultiplier 를 곱한다(악마주사위용).
+    public int ScaleHpWithTier(int baseHp, float tierMultiplier, int nodeInBiome)
+    {
+        return Mathf.RoundToInt(baseHp * tierMultiplier * (1f + hpPerNodeInBiome * Mathf.Max(0, nodeInBiome)));
     }
 
     public int ScaleAtk(int baseAtk, int biomeTier, int nodeInBiome, int legacyStage)

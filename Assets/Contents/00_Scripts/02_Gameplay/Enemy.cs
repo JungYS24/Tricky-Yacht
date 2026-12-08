@@ -221,7 +221,9 @@ public class Enemy : MonoBehaviour
         Grade = MonsterSpawnRules.ResolveGrade(nextMonsterData);
 
         // 바이옴 성장, 눈먼 점술가 패널티, 튜토리얼 체력 상한은 MonsterSpawnRules가 계산한다.
-        MonsterSpawnRules.ScaleStats(dice, currentStage, ref finalMaxHP, ref finalAttack);
+        // 악마주사위는 바이옴 단계 배율 대신 BalanceConfig.devilDiceTierHp(1.95)를 쓴다.
+        MonsterSpawnRules.ScaleStats(dice, currentStage, ref finalMaxHP, ref finalAttack,
+            nextMonsterData != null && CurrentBossAbility == BossAbilityType.DevilDice);
         // 테스트(DiceManager.testDevilBossHp): 악마주사위 1페이즈 체력을 고정한다.
         if (dice != null && dice.testDevilBossHp > 0 && CurrentBossAbility == BossAbilityType.DevilDice && !TutorialMode.Active)
             finalMaxHP = dice.testDevilBossHp;
