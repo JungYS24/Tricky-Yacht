@@ -262,6 +262,7 @@ MonoBehaviour:
   nextLabel: {fileID: 886419834992703952}
   skipButton: {fileID: 2239414580042358376}
   skipLabel: {fileID: 7332723731693723471}
+  devilAnimator: {fileID: 9100000, guid: 97cf4c204fd6446a9f2ccc49827bc459, type: 2}
 --- !u!1 &4189976102450612096
 GameObject:
   m_ObjectHideFlags: 0
