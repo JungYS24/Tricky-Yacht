@@ -40,7 +40,7 @@ public class SnackItemSO : BaseItemDataSO
             case SnackType.Steak:
                 {
                     // [스테이크] 체력 10 회복
-                    // 스낵 배율과 도도새 모자의 회복 배율을 각각 한 번 적용
+                    // 스낵 배율과 도도새의 고글의 회복 배율을 각각 한 번 적용
                     float healMultiplier = FigureEffectManager.Instance != null
                         ? FigureEffectManager.Instance.GetHealMultiplier()
                         : 1f;

@@ -42,7 +42,7 @@ public enum FigureEffectType
 
     //3번
     ReduceDamageTakenLowHP, // [안전모] 체력이 30% 이하일 때만 피해 감소
-    IncreaseHealMultiplier,  // [도도새 모자] 받는 모든 체력 회복량 증가 (%)
+    IncreaseHealMultiplier,  // [도도새의 고글] 받는 모든 체력 회복량 증가 (%)
 
     //[상점/구매 관련]
     DiscountCoating,       // 코팅 구매 비용 할인 (%)

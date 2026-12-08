@@ -208,6 +208,9 @@ public class GameSaveManager : MonoBehaviour
             // 최종보스 2페이즈 여부와 악마의 눈 기준 공격력
             data.savedDevilAwakened = dice.enemy.DevilAwakened;
             data.savedMonsterBaseAttack = dice.enemy.BaseAttackPower;
+
+            data.savedMonsterId = dice.enemy.CurrentMonsterData != null ? dice.enemy.CurrentMonsterData.monsterID : null;
+            data.savedDropFigureId = dice.enemy.dropFigureData != null ? dice.enemy.dropFigureData.Item_ID : null;
         }
     }
 

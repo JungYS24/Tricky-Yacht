@@ -103,6 +103,20 @@ public class MonsterDataSyncWindow : EditorWindow
             FigureItemSO dropFigure = FindFigureAsset(data.dropFigureId);
             if (dropFigure != null || string.IsNullOrEmpty(data.dropFigureId)) asset.dropFigureData = dropFigure;
 
+            // 추가 드롭 후보(선택 필드). 기본 드롭과 균등 확률로 하나가 뽑힌다.
+            var extraDrops = new List<FigureItemSO>();
+            if (data.extraDropFigureIds != null)
+            {
+                foreach (string extraId in data.extraDropFigureIds)
+                {
+                    if (string.IsNullOrEmpty(extraId)) continue;
+                    FigureItemSO extra = FindFigureAsset(extraId);
+                    if (extra != null) extraDrops.Add(extra);
+                    else Debug.LogWarning($"[Studio 10&6] 추가 드롭 피규어 SO 매칭 실패: {currentID} / {extraId}");
+                }
+            }
+            asset.extraDropFigures = extraDrops.ToArray();
+
             // 비주얼 리소스 폴더 구조화 경로 추적
             string monsterFolderPath = $"Assets/Contents/02_Sprites/01_Characters/{biomeFolder}/{currentID}";
             string spriteAssetPath = $"{monsterFolderPath}/{data.monsterSprite}.png";
@@ -202,5 +216,6 @@ public class JsonMonsterItem
     public string monsterAnimator;
     public float figureDropRate;
     public string dropFigureId;
+    public string[] extraDropFigureIds;
     public string description;
 }

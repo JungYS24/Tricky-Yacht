@@ -485,7 +485,7 @@ public class FigureEffectManager : MonoBehaviour
         return result;
     }
 
-    // 도도새 모자 등의 힐량 증가(%) 수치를 가져오는 함수 (기본 1배 = 1.0f)
+    // 도도새의 고글 등의 힐량 증가(%) 수치를 가져오는 함수 (기본 1배 = 1.0f)
     public float GetHealMultiplier()
     {
         return Mathf.Max(0f, cachedHealMultiplier);
