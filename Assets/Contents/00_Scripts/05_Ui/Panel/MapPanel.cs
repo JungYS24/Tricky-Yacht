@@ -484,7 +484,7 @@ public class MapPanel : MonoBehaviour
                 icon.preserveAspect = true;
             }
             Text label = item.Find("Label") != null ? item.Find("Label").GetComponent<Text>() : null;
-            if (label != null) label.text = table.GetNodeName(MapLegend.Types[i]);
+            if (label != null) label.text = MapLegend.LabelFor(table, MapLegend.Types[i]);
         }
     }
 

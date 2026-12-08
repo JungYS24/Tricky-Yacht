@@ -20,24 +20,6 @@ TextureImporter:
   - first:
       213: -2283802699377604003
     second: Flame_ico_5
-  - first:
-      213: 7410774959949533241
-    second: Flame_ico_6
-  - first:
-      213: 2141665017984491862
-    second: Flame_ico_7
-  - first:
-      213: -4032304960098274699
-    second: Flame_ico_8
-  - first:
-      213: -485584934527518895
-    second: Flame_ico_9
-  - first:
-      213: -8867303321433304249
-    second: Flame_ico_10
-  - first:
-      213: 4303533510667432100
-    second: Flame_ico_11
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -149,12 +131,12 @@ TextureImporter:
       name: Flame_ico_0
       rect:
         serializedVersion: 2
-        x: 725
-        y: 238
-        width: 181
-        height: 315
-      alignment: 0
-      pivot: {x: 0, y: 0}
+        x: 0
+        y: 0
+        width: 160
+        height: 200
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -171,12 +153,12 @@ TextureImporter:
       name: Flame_ico_1
       rect:
         serializedVersion: 2
-        x: 813
-        y: 549
-        width: 11
-        height: 11
-      alignment: 0
-      pivot: {x: 0, y: 0}
+        x: 160
+        y: 0
+        width: 160
+        height: 200
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -193,12 +175,12 @@ TextureImporter:
       name: Flame_ico_2
       rect:
         serializedVersion: 2
-        x: 566
-        y: 519
-        width: 12
-        height: 11
-      alignment: 0
-      pivot: {x: 0, y: 0}
+        x: 320
+        y: 0
+        width: 160
+        height: 200
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -215,12 +197,12 @@ TextureImporter:
       name: Flame_ico_3
       rect:
         serializedVersion: 2
-        x: 583
-        y: 502
-        width: 24
-        height: 45
-      alignment: 0
-      pivot: {x: 0, y: 0}
+        x: 480
+        y: 0
+        width: 160
+        height: 200
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -237,12 +219,12 @@ TextureImporter:
       name: Flame_ico_4
       rect:
         serializedVersion: 2
-        x: 1012
-        y: 466
-        width: 24
-        height: 53
-      alignment: 0
-      pivot: {x: 0, y: 0}
+        x: 640
+        y: 0
+        width: 160
+        height: 200
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -259,12 +241,12 @@ TextureImporter:
       name: Flame_ico_5
       rect:
         serializedVersion: 2
-        x: 502
-        y: 238
-        width: 175
-        height: 269
-      alignment: 0
-      pivot: {x: 0, y: 0}
+        x: 800
+        y: 0
+        width: 160
+        height: 200
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -273,138 +255,6 @@ TextureImporter:
       bones: []
       spriteID: d5a05868b8d4e40e0800000000000000
       internalID: -2283802699377604003
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Flame_ico_6
-      rect:
-        serializedVersion: 2
-        x: 1041
-        y: 496
-        width: 12
-        height: 11
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 930d626ef8c58d660800000000000000
-      internalID: 7410774959949533241
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Flame_ico_7
-      rect:
-        serializedVersion: 2
-        x: 68
-        y: 238
-        width: 157
-        height: 187
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 651a8d0acf8b8bd10800000000000000
-      internalID: 2141665017984491862
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Flame_ico_8
-      rect:
-        serializedVersion: 2
-        x: 150
-        y: 402
-        width: 17
-        height: 40
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 572fb4bb0006a08c0800000000000000
-      internalID: -4032304960098274699
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Flame_ico_9
-      rect:
-        serializedVersion: 2
-        x: 285
-        y: 238
-        width: 158
-        height: 233
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 157b435231bd249f0800000000000000
-      internalID: -485584934527518895
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Flame_ico_10
-      rect:
-        serializedVersion: 2
-        x: 954
-        y: 238
-        width: 169
-        height: 245
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 74393523c9201f480800000000000000
-      internalID: -8867303321433304249
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Flame_ico_11
-      rect:
-        serializedVersion: 2
-        x: 1183
-        y: 238
-        width: 157
-        height: 198
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 4a072564de839bb30800000000000000
-      internalID: 4303533510667432100
       vertices: []
       indices: 
       edges: []
@@ -425,16 +275,10 @@ TextureImporter:
     nameFileIdTable:
       Flame_ico_0: 6643177005060408796
       Flame_ico_1: 6297788177820532673
-      Flame_ico_10: -8867303321433304249
-      Flame_ico_11: 4303533510667432100
       Flame_ico_2: -1508631186131097735
       Flame_ico_3: 1653206489946358871
       Flame_ico_4: 2141760388759667236
       Flame_ico_5: -2283802699377604003
-      Flame_ico_6: 7410774959949533241
-      Flame_ico_7: 2141665017984491862
-      Flame_ico_8: -4032304960098274699
-      Flame_ico_9: -485584934527518895
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

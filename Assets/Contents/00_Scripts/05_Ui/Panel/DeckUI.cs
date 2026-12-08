@@ -78,6 +78,8 @@ public class DeckUI : MonoBehaviour
         UpdateDeckUI();
         deckPanel.SetActive(true);
         deckPanel.transform.SetAsLastSibling();
+        // 패널을 덱 버튼 바로 옆에 두고, 열린 채로 덱 버튼을 다시 누르면 닫히게 버튼 자리 클릭은 어둠을 통과시킨다
+        skin?.PlaceBeside(diceManager.HudRect("Deck_BTN"));
         skin?.ScrollToStart();
     }
 
