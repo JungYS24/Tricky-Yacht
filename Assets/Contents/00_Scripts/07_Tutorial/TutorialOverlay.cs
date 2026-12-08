@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
@@ -10,7 +11,9 @@ using UnityEngine.UI;
 // 순서를 틀려도 막히지 않도록 뒤 단계의 행동이 먼저 일어나면 그 단계로 건너뛴다.
 // 행동 단계(여정 굴리기·전투 칸 이동·굴리기·킵·끝내기·전리품)는 다음을 누르면 말풍선이 내려가고,
 // 눌러야 할 곳의 강조 테두리가 또렷하게 깜빡인다. 행동을 하면(결과가 끝난 뒤) 다음 말풍선이 다시 올라온다.
-// 말풍선이 떠 있는 동안에는 화면을 어둡게 하고(강조 대상 자리만 밝게 남기는 스포트라이트), 다음·건너뛰기 말고는 누를 수 없다.
+// 말풍선이 떠 있는 동안에는 화면을 어둡게 하고(강조 대상 자리만 밝게 남기는 스포트라이트), 다음·건너뛰기와
+// 그 단계에서 할 행동 자리(굴리기·전투 칸·주사위·끝내기·보상 카드 등)만 누를 수 있다. 다음을 누르지 않고 바로 행동해도 된다.
+// 처음 들어오면 5초 동안 아무것도 누를 수 없고(키보드 포함) 지도만 보이다가, 데블 다이스가 서서히 나타난 뒤 대사가 시작된다.
 // 대사는 조우자 대화처럼 한 글자씩 나오며 데블 다이스 목소리를 낸다(글자가 나오는 중에 다음을 누르면 그 줄을 한 번에 보여 준다).
 // 첫 인사(Intro)와 마지막 인사(Outro)에서는 화면 가운데에 데블 다이스가 IDLE 애니메이션으로 서서히 나타났다가 서서히 사라진다.
 public class TutorialOverlay : MonoBehaviour
@@ -61,6 +64,10 @@ public class TutorialOverlay : MonoBehaviour
     const float DevilRise = 30f;          // 나타날 때 아래에서 떠오르는 거리
     const float DevilScaleFrom = 0.94f;   // 나타날 때 이 크기에서 1배로 커진다
 
+    // 오프닝: 들어오고 이만큼 입력을 막고 기다린 뒤 데블 다이스가 나타나고, 그다음 말풍선이 올라온다
+    const float OpeningDelay = 5f;
+    const float OpeningBubbleDelay = 0.6f;  // 데블 다이스가 나타나기 시작하고 말풍선이 올라올 때까지
+
     DiceManager dm;
     Step step;
     JourneyRollResult lastJourney;
@@ -71,13 +78,22 @@ public class TutorialOverlay : MonoBehaviour
 
     bool boxHidden;            // 행동 단계에서 다음을 눌러 말풍선을 내린 상태
     bool waitingRollSettle;    // 굴리기를 눌렀고 주사위가 멈추기를 기다리는 중
+    Step settleStep;           // 주사위가 멈추면 띄울 단계
     float rollClickedAt;
-    float boxShown = 1f;       // 말풍선이 보이는 정도(0 = 숨음, 1 = 보임)
+    float boxShown;            // 말풍선이 보이는 정도(0 = 숨음, 1 = 보임). 오프닝 동안 숨어 있다가 올라온다
     bool boxAtTop;
     CanvasGroup bubbleGroup;
     readonly List<RectTransform> targets = new List<RectTransform>();
     readonly List<Rect> targetAreas = new List<Rect>();
     readonly List<Image> frames = new List<Image>(); // 강조 테두리들. 0번은 프리팹의 highlight, 대상이 여럿이면 복제해 쓴다
+    readonly List<RectTransform> passTargets = new List<RectTransform>(); // 말풍선이 떠 있어도 바로 누를 수 있는 자리
+
+    bool opening;              // 처음 들어와 데블 다이스·대사가 시작되기 전(입력을 막는다)
+    float openingAt;
+    EventSystem lockedEvents;  // 오프닝 동안 키보드 이동·확인을 꺼 둔 이벤트 시스템
+    bool lockedNavigation;
+    CanvasGroup skipGroup;
+    float skipShown;
 
     // 어둠은 위·아래·왼쪽·오른쪽 네 장으로 깔아 강조 대상 자리만 구멍(스포트라이트)으로 남긴다.
     readonly Image[] dimPieces = new Image[4];
@@ -121,6 +137,9 @@ public class TutorialOverlay : MonoBehaviour
         frames.Add(highlight);
         CreateDim();
         CreateDevil();
+        skipGroup = skipButton.GetComponent<CanvasGroup>();
+        if (skipGroup == null) skipGroup = skipButton.gameObject.AddComponent<CanvasGroup>();
+        BeginOpening();
         voiceProfile = DialogueVoicePlayer.Load(VoiceProfileName);
         if (dm.ui != null)
         {
@@ -168,6 +187,7 @@ public class TutorialOverlay : MonoBehaviour
     void OnDestroy()
     {
         StopTyping();
+        UnlockKeyboard();
         if (!bound) return;
         MapPanel.JourneyRolled -= OnJourneyRolled;
         DiceManager.MapCombatStarted -= OnCombatStarted;
@@ -207,19 +227,68 @@ public class TutorialOverlay : MonoBehaviour
             float waited = Time.unscaledTime - rollClickedAt;
             bool settled = !dm.IsDiceInputLocked && dm.IsSaveStateStable;
             if (waited > RollSettleMax || (waited > RollSettleMin && settled))
-                Show(Step.Keep);
+            {
+                if (settleStep == step)
+                {
+                    // 같은 단계에서 다시 굴렸으면 대사는 그대로 두고 말풍선만 다시 올린다
+                    waitingRollSettle = false;
+                    boxHidden = false;
+                }
+                else Show(settleStep);
+            }
         }
     }
 
     void LateUpdate()
     {
+        UpdateOpening();
         UpdateDevil();
         bool visible = BoxVisible;
         FadeBubble(visible);
         CollectTargets();
+        CollectPassTargets(visible);
         PlaceHighlight();
         PlaceBubble(visible);
         PlaceDim(visible);
+    }
+
+    // 오프닝: 들어오면 말풍선·어둠·건너뛰기를 숨기고 클릭과 키보드를 모두 막은 채 OpeningDelay를 기다린다.
+    // 그 뒤 데블 다이스가 서서히 나타나고(어둠도 같이 깔림), OpeningBubbleDelay 뒤 말풍선이 올라오며 대사가 시작된다.
+    void BeginOpening()
+    {
+        opening = true;
+        openingAt = Time.unscaledTime;
+        lockedEvents = EventSystem.current;
+        if (lockedEvents != null)
+        {
+            lockedNavigation = lockedEvents.sendNavigationEvents;
+            lockedEvents.sendNavigationEvents = false;
+        }
+    }
+
+    bool OpeningWait => opening && Time.unscaledTime - openingAt < OpeningDelay;
+
+    void UpdateOpening()
+    {
+        if (opening && Time.unscaledTime - openingAt >= OpeningDelay + OpeningBubbleDelay)
+        {
+            opening = false;
+            UnlockKeyboard();
+        }
+        skipShown = Mathf.MoveTowards(skipShown, OpeningWait ? 0f : 1f, Time.unscaledDeltaTime / DevilFadeTime);
+        if (skipGroup != null)
+        {
+            skipGroup.alpha = skipShown;
+            skipGroup.interactable = !opening;
+            skipGroup.blocksRaycasts = !opening;
+        }
+    }
+
+    void UnlockKeyboard()
+    {
+        if (lockedEvents == null) return;
+        lockedEvents.sendNavigationEvents = lockedNavigation;
+        lockedEvents = null;
     }
 
     // 어둠 네 장과 클릭 막기를 오버레이 맨 뒤에 만든다(강조 테두리·말풍선·건너뛰기 버튼은 그 위에 남아 보이고 눌린다).
@@ -227,6 +296,7 @@ public class TutorialOverlay : MonoBehaviour
     void CreateDim()
     {
         clickBlocker = CreateOverlayImage("Tutorial Click Blocker", Color.clear);
+        clickBlocker.gameObject.AddComponent<TutorialClickFilter>().Passes = PassesClick;
         RectTransform blockerRect = clickBlocker.rectTransform;
         blockerRect.anchorMin = Vector2.zero;
         blockerRect.anchorMax = Vector2.one;
@@ -283,7 +353,7 @@ public class TutorialOverlay : MonoBehaviour
     void UpdateDevil()
     {
         if (devilRect == null) return;
-        bool show = !closing && (step == Step.Intro || step == Step.Outro);
+        bool show = !closing && !OpeningWait && (step == Step.Intro || step == Step.Outro);
         devilShown = Mathf.MoveTowards(devilShown, show ? 1f : 0f, Time.unscaledDeltaTime / DevilFadeTime);
         bool active = devilShown > 0f || show;
         if (devilRect.gameObject.activeSelf != active) devilRect.gameObject.SetActive(active);
@@ -306,7 +376,7 @@ public class TutorialOverlay : MonoBehaviour
     void PlaceDim(bool visible)
     {
         if (clickBlocker == null) return;
-        clickBlocker.raycastTarget = visible;
+        clickBlocker.raycastTarget = visible || opening;
         if (visible)
         {
             hasHole = !boxHidden && targetAreas.Count > 0;
@@ -318,7 +388,7 @@ public class TutorialOverlay : MonoBehaviour
         }
 
         Rect screen = root.rect;
-        float alpha = DimAlpha * boxShown;
+        float alpha = DimAlpha * Mathf.Max(boxShown, devilShown); // 데블 다이스가 먼저 나타날 때도 어둠이 같이 깔린다
         if (!hasHole)
         {
             SetDimPiece(0, screen, screen, alpha);
@@ -351,7 +421,7 @@ public class TutorialOverlay : MonoBehaviour
     }
 
     // 말풍선은 행동 단계에서 다음을 눌러 내렸을 때와, 행동을 하고 결과를 기다리는 동안 숨는다.
-    bool BoxVisible => !closing && !boxHidden && !waitingRollSettle && !waitingTurnEnd;
+    bool BoxVisible => !closing && !opening && !boxHidden && !waitingRollSettle && !waitingTurnEnd;
 
     static bool IsActionStep(Step s) =>
         s == Step.MapRoll || s == Step.GoToBattle || s == Step.Roll || s == Step.Keep || s == Step.Finish || s == Step.Loot;
@@ -380,17 +450,13 @@ public class TutorialOverlay : MonoBehaviour
         switch (step)
         {
             case Step.GoToBattle:
-                if (dm.mapPanel != null)
-                {
-                    dm.mapPanel.CollectSelectableNodeRects(targets, true);
-                    if (targets.Count == 0) dm.mapPanel.CollectSelectableNodeRects(targets, false); // 갈 수 있는 전투 칸이 없으면 고를 수 있는 칸 전부
-                }
+                AddBattleNodes(targets);
                 break;
             case Step.Keep:
-                AddUnkeptDice();
+                AddUnkeptDice(targets);
                 break;
             case Step.Loot:
-                AddLootCards();
+                AddLootCards(targets);
                 break;
             default:
                 if (target != null) targets.Add(target);
@@ -398,20 +464,91 @@ public class TutorialOverlay : MonoBehaviour
         }
     }
 
-    void AddUnkeptDice()
+    void AddBattleNodes(List<RectTransform> into)
     {
+        if (dm.mapPanel == null) return;
+        int before = into.Count;
+        dm.mapPanel.CollectSelectableNodeRects(into, true);
+        if (into.Count == before) dm.mapPanel.CollectSelectableNodeRects(into, false); // 갈 수 있는 전투 칸이 없으면 고를 수 있는 칸 전부
+    }
+
+    void AddUnkeptDice(List<RectTransform> into) => AddDice(into, false);
+
+    // keptToo면 킵한 주사위도 더한다(다시 눌러 내릴 수 있게). 더할 주사위가 없으면 주사위 칸 전체를 더한다.
+    void AddDice(List<RectTransform> into, bool keptToo)
+    {
+        int before = into.Count;
         var dice = dm.activeDiceList;
         if (dice != null)
         {
             foreach (Dice die in dice)
             {
-                if (die != null && !die.isKept && die.transform is RectTransform rect) targets.Add(rect);
+                if (die != null && (keptToo || !die.isKept) && die.transform is RectTransform rect) into.Add(rect);
             }
         }
-        if (targets.Count == 0 && dm.rollSlotParent is RectTransform tray) targets.Add(tray);
+        if (into.Count == before && dm.rollSlotParent is RectTransform tray) into.Add(tray);
     }
 
-    void AddLootCards()
+    static void AddButton(List<RectTransform> into, Component button)
+    {
+        if (button != null && button.transform is RectTransform rect) into.Add(rect);
+    }
+
+    // 말풍선이 떠 있어도 다음을 누르지 않고 바로 할 수 있는 행동 자리. 이 자리의 클릭만 막 아래로 지나간다(PassesClick).
+    // 설명 단계도 이어서 할 행동(한 번 더 굴리기·다시 굴리기·끝내기 등)을 바로 할 수 있다. 오프닝·마지막 인사·닫는 중에는 없다.
+    void CollectPassTargets(bool visible)
+    {
+        passTargets.Clear();
+        if (!visible || dm == null) return;
+        Button journeyRoll = dm.mapPanel != null ? dm.mapPanel.journeyRollButton : null;
+        Button roll = dm.ui != null ? dm.ui.rollButton : null;
+        Button finish = dm.ui != null ? dm.ui.finishButton : null;
+        switch (step)
+        {
+            case Step.Intro:
+            case Step.MapRoll:
+                AddButton(passTargets, journeyRoll);
+                break;
+            case Step.MapResult:
+                if (lastJourney.outcome == JourneyOutcome.Move) AddBattleNodes(passTargets);
+                else AddButton(passTargets, journeyRoll); // 해골·하트·코인 면: 한 번 더 굴린다
+                break;
+            case Step.GoToBattle:
+                AddBattleNodes(passTargets);
+                break;
+            case Step.Roll:
+                AddButton(passTargets, roll);
+                break;
+            case Step.Keep:
+                AddUnkeptDice(passTargets);
+                break;
+            case Step.Reroll:
+            case Step.Score:
+            case Step.Finish:
+                AddButton(passTargets, roll);
+                AddButton(passTargets, finish);
+                AddDice(passTargets, true);
+                break;
+            case Step.Loot:
+                AddLootCards(passTargets);
+                break;
+        }
+    }
+
+    bool PassesClick(Vector2 screenPoint)
+    {
+        for (int i = 0; i < passTargets.Count; i++)
+        {
+            RectTransform t = passTargets[i];
+            if (t == null || !t.gameObject.activeInHierarchy) continue;
+            Canvas canvas = t.GetComponentInParent<Canvas>();
+            Camera camera = canvas != null && canvas.rootCanvas.renderMode != RenderMode.ScreenSpaceOverlay ? canvas.rootCanvas.worldCamera : null;
+            if (RectTransformUtility.RectangleContainsScreenPoint(t, screenPoint, camera)) return true;
+        }
+        return false;
+    }
+
+    void AddLootCards(List<RectTransform> into)
     {
         LootSelectionPanel panel = dm.lootSelectionPanel;
         if (panel == null || panel.choiceSlots == null) return;
@@ -419,7 +556,7 @@ public class TutorialOverlay : MonoBehaviour
         {
             if (slot == null || !slot.gameObject.activeInHierarchy) continue;
             RectTransform card = slot.cardBody != null ? slot.cardBody : slot.transform as RectTransform;
-            if (card != null) targets.Add(card);
+            if (card != null) into.Add(card);
         }
     }
 
@@ -602,10 +739,19 @@ public class TutorialOverlay : MonoBehaviour
         if (step < Step.Roll) Show(Step.Roll);
     }
 
-    // 굴리기를 누르면 말풍선을 내리고, 주사위가 다 멈추면 킵 안내를 띄운다(Update).
+    // 굴리기를 누르면 말풍선을 내리고, 주사위가 다 멈추면 다음 안내를 띄운다(Update).
+    // 처음 굴리기는 킵 안내로, 다시 굴리기 설명 중에 굴리면 족보 설명으로, 족보·끝내기 설명 중이면 그 설명을 다시 올린다.
     void OnRollClicked()
     {
-        if (step != Step.Roll || waitingRollSettle) return;
+        if (waitingRollSettle) return;
+        switch (step)
+        {
+            case Step.Roll: settleStep = Step.Keep; break;
+            case Step.Reroll: settleStep = Step.Score; break;
+            case Step.Score:
+            case Step.Finish: settleStep = step; break;
+            default: return;
+        }
         waitingRollSettle = true;
         rollClickedAt = Time.unscaledTime;
     }
