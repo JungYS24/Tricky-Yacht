@@ -249,6 +249,68 @@ public static partial class DebuffFeedback
         return label;
     }
 
+    // ---------- 이미 있는 창을 이 대사창 모양으로 꾸미기(튜토리얼 말풍선) ----------
+    // 창(box)의 맨 뒤에 같은 대사창 그림·그림자를 깔고, 이름표에 speaker를 넣고, 글자색을 맞춘다.
+    // 보스 연출과 달리 화면을 어둡게 하거나 입력을 막지 않고, ▼와 한 글자씩 나오기도 없다.
+    // 창은 그림 원래 크기(1088×248)가 되고, 맨 위 PanelBoxTop(38px)은 이름표만 튀어나온 투명한 부분이다.
+    // 글자·버튼 자리는 부르는 쪽이 정한다. 그림이 없으면 아무것도 바꾸지 않고 false를 돌려준다(원래 창 그대로).
+    public static bool DressAsBossDialogue(RectTransform box, TextMeshProUGUI line, string speaker)
+    {
+        Sprite art = BossDialogPanelArt();
+        if (box == null || art == null) return false;
+
+        box.sizeDelta = new Vector2(art.rect.width, PanelHeight);
+        Image own = box.GetComponent<Image>();
+        if (own != null) own.enabled = false;
+
+        // 본체 아래 그림자(튀어나온 이름표 부분은 빼고)
+        Image shadow = CreateImage("Shadow", null, Vector2.zero, box);
+        shadow.color = new Color(0f, 0f, 0f, 0.45f);
+        Stretch(shadow.rectTransform);
+        shadow.rectTransform.offsetMin = new Vector2(6f, -8f);
+        shadow.rectTransform.offsetMax = new Vector2(-2f, -PanelBoxTop - 8f);
+
+        Image frame = CreateImage("Frame", art, Vector2.zero, box);
+        frame.type = Image.Type.Tiled;
+        frame.fillCenter = true;
+        frame.preserveAspect = false;
+        frame.pixelsPerUnitMultiplier = 1f;
+        Stretch(frame.rectTransform);
+
+        // 그림자 → 판 순서로 맨 뒤에 둔다(창에 원래 있던 글자·버튼은 그 위에 그대로 남는다)
+        frame.rectTransform.SetAsFirstSibling();
+        shadow.rectTransform.SetAsFirstSibling();
+
+        // 이름: 그림의 이름표 안에 맞춘다(길면 글자가 작아진다)
+        TMP_FontAsset font = line != null ? line.font : NumberFont();
+        if (!string.IsNullOrEmpty(speaker))
+        {
+            var nameGo = new GameObject("Name", typeof(RectTransform), typeof(TextMeshProUGUI));
+            var nameRect = (RectTransform)nameGo.transform;
+            nameRect.SetParent(box, false);
+            nameRect.anchorMin = nameRect.anchorMax = new Vector2(0f, 1f);
+            nameRect.pivot = new Vector2(0f, 1f);
+            nameRect.anchoredPosition = new Vector2(PanelNameArea.x, -PanelNameArea.y);
+            nameRect.sizeDelta = new Vector2(PanelNameArea.width, PanelNameArea.height);
+            var name = nameGo.GetComponent<TextMeshProUGUI>();
+            if (font != null) name.font = font;
+            name.enableAutoSizing = true;
+            name.fontSizeMax = PanelNameMax;
+            name.fontSizeMin = PanelNameMin;
+            name.fontSize = PanelNameMax;
+            name.color = BdNameColor;
+            name.alignment = TextAlignmentOptions.Center;
+            name.textWrappingMode = TextWrappingModes.NoWrap;
+            name.raycastTarget = false;
+            name.text = speaker;
+            Material outline = BossDialogOutline(name.font);
+            if (outline != null) name.fontSharedMaterial = outline;
+        }
+
+        if (line != null) line.color = BdTextColor;
+        return true;
+    }
+
     static string SpeakerName(DiceManager dm)
     {
         Enemy boss = dm != null ? dm.enemy : null;
@@ -281,6 +343,9 @@ public static partial class DebuffFeedback
         bossDialogFrame = WoodFrameFallback();
         return bossDialogFrame;
     }
+
+    // 덱·도감 버튼과 같은 나무 버튼 테두리(튜토리얼 대사창의 다음 버튼 바탕). 못 찾으면 같은 색으로 만든 그림.
+    public static Sprite WoodButtonFrame() => BossDialogFrame();
 
     static Sprite BossDialogTab()
     {
