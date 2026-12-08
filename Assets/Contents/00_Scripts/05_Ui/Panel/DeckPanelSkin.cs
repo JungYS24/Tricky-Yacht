@@ -37,6 +37,10 @@ internal sealed class DeckPanelSkin
     private readonly Scrollbar scrollbar;
     private readonly TMP_Text countText;
     private int previousCount = -1;
+    private RectTransform passTarget; // 어둠이 클릭을 통과시키는 자리(덱 버튼)
+
+    private const float BesideGap = 16f;   // 덱 버튼과 패널 사이
+    private const float ScreenMargin = 12f; // 패널이 화면 가장자리에서 떨어지는 거리
 
     public static DeckPanelSkin Build(GameObject root, Transform slotParent, Button closeButton, Button sortButton)
     {
@@ -55,18 +59,21 @@ internal sealed class DeckPanelSkin
         Stretch(dim.rectTransform);
         dim.color = new Color32(5, 11, 13, 158);
         dim.transform.SetAsFirstSibling();
+        ClickPassFilter dimFilter = dim.GetComponent<ClickPassFilter>();
+        if (dimFilter == null) dimFilter = dim.gameObject.AddComponent<ClickPassFilter>();
         Transform oldBlocker = root.transform.Find("RaycastBlocker");
         if (oldBlocker != null)
             oldBlocker.gameObject.SetActive(false);
 
-        return new DeckPanelSkin(frameImage, grid, layout, title, closeButton, sortButton);
+        return new DeckPanelSkin(frameImage, grid, layout, title, closeButton, sortButton, dimFilter);
     }
 
     private DeckPanelSkin(Image frameImage, RectTransform grid, GridLayoutGroup layout, TMP_Text title,
-        Button closeButton, Button sortButton)
+        Button closeButton, Button sortButton, ClickPassFilter dimFilter)
     {
         this.frame = frameImage.rectTransform;
         this.grid = grid;
+        dimFilter.Passes = PassesClick;
         frame.anchorMin = frame.anchorMax = frame.pivot = new Vector2(0.5f, 0.5f);
         frame.anchoredPosition = new Vector2(112f, -6f);
         frame.sizeDelta = new Vector2(PanelWidth, frame.sizeDelta.y);
@@ -140,6 +147,48 @@ internal sealed class DeckPanelSkin
         countText.text = count.ToString();
         LayoutRebuilder.ForceRebuildLayoutImmediate(grid);
         ScrollToStart();
+    }
+
+    // 패널을 덱 버튼 바로 오른쪽에 붙인다(아래 끝을 버튼 아래 끝에 맞추고, 화면 밖으로 나가면 안으로 밀어 넣는다).
+    // 어둠은 덱 버튼 자리만 클릭을 통과시켜, 열린 채로 덱 버튼을 다시 누르면 닫히게 한다.
+    public void PlaceBeside(RectTransform button)
+    {
+        passTarget = button;
+        if (button == null || frame.parent is not RectTransform parent)
+            return;
+
+        Vector3[] corners = new Vector3[4];
+        button.GetWorldCorners(corners);
+        Camera buttonCamera = CanvasCamera(button);
+        Camera parentCamera = CanvasCamera(parent);
+        Vector2 min = new Vector2(float.MaxValue, float.MaxValue);
+        Vector2 max = new Vector2(float.MinValue, float.MinValue);
+        for (int i = 0; i < 4; i++)
+        {
+            Vector2 screen = RectTransformUtility.WorldToScreenPoint(buttonCamera, corners[i]);
+            if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(parent, screen, parentCamera, out Vector2 local))
+                return;
+            min = Vector2.Min(min, local);
+            max = Vector2.Max(max, local);
+        }
+
+        Rect area = parent.rect;
+        Vector2 size = frame.rect.size;
+        float centerX = max.x + BesideGap + size.x * 0.5f;
+        float centerY = min.y + size.y * 0.5f;
+        centerX = Mathf.Min(centerX, area.xMax - ScreenMargin - size.x * 0.5f);
+        centerY = Mathf.Clamp(centerY, area.yMin + ScreenMargin + size.y * 0.5f, area.yMax - ScreenMargin - size.y * 0.5f);
+        frame.anchoredPosition = new Vector2(centerX, centerY) - area.center;
+    }
+
+    private bool PassesClick(Vector2 screenPoint) =>
+        passTarget != null && passTarget.gameObject.activeInHierarchy &&
+        RectTransformUtility.RectangleContainsScreenPoint(passTarget, screenPoint, CanvasCamera(passTarget));
+
+    private static Camera CanvasCamera(Transform target)
+    {
+        Canvas canvas = target.GetComponentInParent<Canvas>();
+        return canvas != null && canvas.rootCanvas.renderMode != RenderMode.ScreenSpaceOverlay ? canvas.rootCanvas.worldCamera : null;
     }
 
     public void ScrollToStart()

@@ -306,7 +306,7 @@ public class TutorialOverlay : MonoBehaviour
     void CreateDim()
     {
         clickBlocker = CreateOverlayImage("Tutorial Click Blocker", Color.clear);
-        clickBlocker.gameObject.AddComponent<TutorialClickFilter>().Passes = PassesClick;
+        clickBlocker.gameObject.AddComponent<ClickPassFilter>().Passes = PassesClick;
         RectTransform blockerRect = clickBlocker.rectTransform;
         blockerRect.anchorMin = Vector2.zero;
         blockerRect.anchorMax = Vector2.one;
