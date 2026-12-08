@@ -71,8 +71,8 @@ public static class MonsterSpawnRules
             DiceManager.Instance.isNextEnemyHPBoosted = false; // 적용했으니 스위치를 다시 끔
         }
 
-        // 튜토리얼 모드에서는 한 턴에 잡힐 정도로 체력을 낮춥니다.
-        if (TutorialMode.Active) finalMaxHP = Mathf.Min(finalMaxHP, TutorialMode.MonsterHp);
+        // 튜토리얼 모드 첫 전투 몬스터는 체력을 TutorialMode.MonsterHp로 고정합니다.
+        if (TutorialMode.Active) finalMaxHP = TutorialMode.MonsterHp;
     }
 
     // 지도의 엘리트 노드는 엘리트 등급만, 일반 전투는 일반 등급만 뽑는다.

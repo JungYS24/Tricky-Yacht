@@ -3,25 +3,34 @@ using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.UI;
 
+// 노드 설명창 항목. 상점 세 종류(냐온·로넌·오펠)는 "상점" 한 줄로 묶는다(ShopNyaon 칸을 상점 줄로 쓰고 나머지 둘은 숨긴다).
 public static class MapLegend
 {
     public static readonly string[] Names =
     {
-        "Enemy", "Elite", "Boss", "Encounter", "ShopNyaon", "ShopRonan", "ShopOpel", "Portal", "Rest"
+        "Enemy", "Elite", "Boss", "Encounter", "ShopNyaon", "Portal", "Rest"
     };
 
     public static readonly string[] Labels =
     {
-        "적", "엘리트", "보스", "조우자", "냐온", "로넌", "오펠", "차원문", "휴식"
+        "적", "엘리트", "보스", "조우자", "상점", "차원문", "휴식"
     };
 
     public static readonly MapNodeType[] Types =
     {
         MapNodeType.Enemy, MapNodeType.Elite, MapNodeType.Boss, MapNodeType.Encounter,
-        MapNodeType.ShopNyaon, MapNodeType.ShopRonan, MapNodeType.ShopOpel, MapNodeType.Portal, MapNodeType.Rest
+        MapNodeType.ShopNyaon, MapNodeType.Portal, MapNodeType.Rest
     };
 
-    public static readonly string[] Retired = { "Shop", "Opel" };
+    public static readonly string[] Retired = { "Shop", "Opel", "ShopRonan", "ShopOpel" };
+
+    // 설명창에 쓸 이름. 상점은 종류와 상관없이 "상점"으로 보인다.
+    public static string LabelFor(MapTableData table, MapNodeType type)
+    {
+        if (type == MapNodeType.ShopNyaon || type == MapNodeType.ShopRonan || type == MapNodeType.ShopOpel)
+            return LocalizationManager.GetUi("UI_MAP_LEGEND_SHOP", "상점");
+        return table.GetNodeName(type);
+    }
 }
 
 // 씬에 없는 지도 UI만 채웁니다. 이미 하이어라키에 있으면 그 오브젝트를 그대로 씁니다.

@@ -141,6 +141,7 @@ UI,UI_SHIELD_BLOCKED,막음 {0},Blocked {0},防御 {0},格挡 {0},보호막이 �
 UI,UI_OPEL_TITLE,오펠,Opel,オペル,奥佩尔,오펠 위성 선택 패널 제목
 UI,UI_STAGECLEAR_NEXT,다음 스테이지,Next Stage,次のステージ,下一关,스테이지 클리어 패널 버튼
 UI,UI_STAGECLEAR_SHOP,상점,Shop,店,商店,스테이지 클리어 패널 버튼
+UI,UI_MAP_LEGEND_SHOP,상점,Shop,ショップ,商店,지도 노드 설명창: 냐온·로넌·오펠 상점을 한 줄로 묶은 이름
 UI,UI_GO_MAIN,메인으로,Main Menu,メインメニューへ,返回主菜单,게임 오버·클리어 패널 버튼
 UI,UI_CREDITS_BODY,"<size=40>TRICKY YACHT</size>
 Studio 10&6

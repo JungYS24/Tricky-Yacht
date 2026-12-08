@@ -5,8 +5,8 @@ using UnityEngine;
 // Guided 는 처음 새 게임을 시작했을 때 한 번만 붙는 안내다. 오버레이만 띄우고 저장·몬스터 등 판 규칙은 그대로 둔다.
 public static class TutorialMode
 {
-    // 튜토리얼 첫 전투 몬스터 체력. 한 턴에 잡힐 정도로 낮춘다.
-    public const int MonsterHp = 5;
+    // 튜토리얼 첫 전투 몬스터 체력(고정). 첫 공격을 버텨 페퍼민트 안내까지 이어지도록 59로 둔다.
+    public const int MonsterHp = 59;
 
     const string SeenKey = "TrickYacht_TutorialSeen";
     const string SaveKey = "TrickYacht_Save";
