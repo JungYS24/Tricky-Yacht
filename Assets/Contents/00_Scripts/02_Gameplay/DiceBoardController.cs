@@ -332,6 +332,50 @@ public sealed class DiceBoardController
         return true;
     }
 
+    // 가니쉬 정화 대상: 보드에 놓인(활성) 디버프 주사위. 킵 여부는 따지지 않는다.
+    public bool HasDebuffDice
+    {
+        get
+        {
+            foreach (var die in ActiveDice)
+                if (IsPurifiable(die)) return true;
+            return false;
+        }
+    }
+
+    static bool IsPurifiable(Dice die) => die != null && die.gameObject.activeInHierarchy && die.myData != null && die.myData.IsDebuff;
+
+    // 정화할 디버프 주사위를 무작위로 최대 count개 고른다.
+    public List<Dice> PickDebuffDice(int count)
+    {
+        var candidates = new List<Dice>();
+        foreach (var die in ActiveDice)
+            if (IsPurifiable(die)) candidates.Add(die);
+        for (int i = candidates.Count - 1; i > 0; i--)
+        {
+            int j = UnityEngine.Random.Range(0, i + 1);
+            (candidates[i], candidates[j]) = (candidates[j], candidates[i]);
+        }
+        if (candidates.Count > count) candidates.RemoveRange(count, candidates.Count - count);
+        return candidates;
+    }
+
+    // 가니쉬 정화 연출이 닿는 순간: 같은 자리의 주사위를 replacement로 바꾸고 새 눈으로 굴린다. 킵돼 있던 자리면 킵 상태를 유지한다.
+    // 그사이 보드에서 빠졌거나 다른 주사위로 바뀌었으면 false.
+    public bool PurifyDebuffDice(Dice die, DiceData1 expected, DiceData1 replacement)
+    {
+        if (die == null || replacement == null || !ActiveDice.Contains(die) || die.myData != expected) return false;
+        bool wasKept = die.isKept;
+        die.isKept = false; // Dice.SetData·PlayRollEffect는 킵된 주사위를 건너뛰므로 잠시 풀었다가 되돌린다.
+        int finalFace = UnityEngine.Random.Range(0, 6);
+        int finalValue = replacement.faceValues[finalFace];
+        die.SetData(replacement, finalValue, finalFace);
+        die.PlayRollEffect(finalValue, finalFace);
+        die.isKept = wasKept;
+        die.RefreshHoverJuice();
+        return true;
+    }
+
     public void SyncKeepSlots(out int keptCount, out bool hasDiceToRoll)
     {
         keptCount = 0;

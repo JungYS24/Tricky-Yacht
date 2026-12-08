@@ -277,6 +277,7 @@ UI,UI_DICE_TIP_BASIC,기본,Basic,基本,基础,주사위 설명창 분류(기�
 UI,UI_DICE_TIP_SPECIAL,특수,Special,特殊,特殊,주사위 설명창 분류(특수 주사위)
 UI,UI_DICE_TIP_DEBUFF,디버프,Debuff,デバフ,减益,주사위 설명창 분류(디버프 주사위)
 UI,UI_DICE_TIP_JOURNEY,여정,Journey,旅,旅途,주사위 설명창 분류(여정 주사위)
+UI,UI_DICE_TIP_FIGHT_ONLY,이번 전투 한정 주사위,This battle only,この戦闘限定のサイコロ,本场战斗限定骰子,주사위 설명창: 가니쉬가 준 이번 전투 한정 주사위
 UI,UI_DICE_TIP_FACES,눈 {0},Pips {0},出目 {0},点数 {0},주사위 설명창 눈 범위({0}=1~6 / 1·3·5 등)
 UI,UI_DICE_TIP_CHIP_CURSE,저주,Curse,呪い,诅咒,주사위 설명창 칩(악마주사위 저주)
 UI,UI_DICE_TIP_CHIP_COATING,코팅,Coating,コーティング,涂层,주사위 설명창 칩(코팅)

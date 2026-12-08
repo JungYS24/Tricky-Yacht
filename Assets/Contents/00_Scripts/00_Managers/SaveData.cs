@@ -14,6 +14,7 @@ public class SavedDiceData
     public bool isCurrentCombatDebuff;
     public int[] faceEffects;       // 면별 효과(SpecialDieEffect의 int 값). 없으면 null
     public bool isJourneyDice;      // 덱에 항상 유지되는 여정 주사위 여부
+    public bool isFightOnlyGift;    // 가니쉬가 준 이번 전투 한정 주사위. 예전 저장에는 없어서 false
     public bool isCoated;
     public int type;
     public float multiplier;

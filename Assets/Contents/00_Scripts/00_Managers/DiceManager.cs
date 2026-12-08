@@ -177,6 +177,9 @@ public class DiceManager : MonoBehaviour
     public bool IsDiceInputLocked => isStartingCombat || isRolling || isCalculating || currentPlayerHP <= 0 || enemy == null || enemy.IsDead || isStageClearing;
     public bool HasRollingDice => board != null && board.HasRollingDice;
     public bool CanReplaceUnkeptDiceFromDeck => board != null && board.CanReplaceUnkeptFromDeck;
+    public bool HasDebuffDiceInHand => board != null && board.HasDebuffDice; // 가니쉬 사용 가능 판정
+    // 사용 중인 즉시 스낵의 칸(가니쉬 정화 빛줄기 출발점). SnackUseController가 Commit 동안만 채운다.
+    [NonSerialized] public Transform pendingSnackOrigin;
     private bool isRestoringSave;
     private bool isResolvingTurn;
     public bool IsSaveStateStable => !isStartingCombat && !isRolling && !isRestoringSave && !isResolvingTurn && (!isCalculating || isStageClearing) && (board == null || !board.HasRollingDice);
@@ -395,6 +398,7 @@ public class DiceManager : MonoBehaviour
 
         RemoveCombatDebuffs(temporaryOnly: true);
         Debuffs.RemoveFightOnlyDebuffs();
+        Debuffs.RemoveFightOnlyGifts();
         currentCombatDebuffs.Clear();
         DevilDiceBoss.ClearCurses(deckManager.masterDeck);
 
@@ -616,6 +620,69 @@ public class DiceManager : MonoBehaviour
         StartCoroutine(HandleDiceChangedDelayed());
         StartCoroutine(FlushDrawTriggersAfter(0.5f)); // 새로 뽑힌 주사위가 다 굴러간 뒤
         return true;
+    }
+
+    // [가니쉬] 손(보드)의 디버프 주사위를 최대 count개 정화한다. 디버프는 덱에서 영구히 빼고, 그 자리는 이번 전투 한정 일반 주사위로 바꾼다.
+    // 장난의 저주로 그 턴만 바뀐 주사위는 원래 주사위로 되돌린다. 덱 정리는 즉시, 보드 주사위 교체는 연출이 닿는 순간(swap) 한다.
+    // 연출 동안 굴리기·끝내기를 막는다(포춘쿠키 TryReplaceUnkeptDiceFromDeck와 같은 흐름).
+    public bool TryPurifyDebuffDice(int count, Transform origin)
+    {
+        if (board == null || count <= 0 || IsDiceInputLocked) return false;
+        List<Dice> targets = board.PickDebuffDice(count);
+        if (targets.Count == 0) return false;
+
+        isRolling = true;
+        ui?.SetRollButtonInteractable(false);
+        ui?.SetFinishButtonInteractable(false);
+
+        for (int i = 0; i < targets.Count; i++)
+        {
+            Dice die = targets[i];
+            DiceData1 debuff = die.myData;
+            bool devilSwap = DevilDiceBoss.IsSwapped(debuff);
+            DiceData1 replacement;
+            if (devilSwap) replacement = DevilDiceBoss.OriginalOf(debuff);
+            else
+            {
+                Debuffs.ForgetDebuff(debuff);
+                replacement = CreateGarnishGiftDice();
+                deckManager.masterDeck.Add(replacement);
+            }
+
+            DebuffFeedback.PlayGarnishPurify(origin, die, i * DebuffFeedback.PurifyStagger, () =>
+            {
+                if (board != null && board.PurifyDebuffDice(die, debuff, replacement) && devilSwap) DevilDiceBoss.ForgetSwap(debuff);
+                DebuffTrackerHud.Instance?.Refresh();
+            });
+        }
+
+        StartCoroutine(FinishGarnishPurify(DebuffFeedback.GarnishPurifyDuration(targets.Count)));
+        return true;
+    }
+
+    private IEnumerator FinishGarnishPurify(float duration)
+    {
+        yield return new WaitForSecondsRealtime(duration);
+        yield return HandleDiceChangedDelayed(); // 새 주사위 굴림 연출이 끝난 뒤 입력을 푼다
+    }
+
+    // 가니쉬가 줄 이번 전투 한정 주사위: 보상과 같은 일반 주사위 풀(디버프·여정 주사위 제외)에서 무작위 1개.
+    private DiceData1 CreateGarnishGiftDice()
+    {
+        var pool = new List<DiceItemSO>();
+        void Add(DiceItemSO item)
+        {
+            if (item != null && item.debuffType == DebuffDiceType.None && !item.isJourneyDice && !pool.Contains(item)) pool.Add(item);
+        }
+        RewardAssetCatalog catalog = lootSelectionPanel != null ? lootSelectionPanel.rewardCatalog : null;
+        if (catalog != null)
+            foreach (var entry in catalog.dice) if (entry != null) Add(entry.dice);
+        if (pool.Count == 0 && lootSelectionPanel != null && lootSelectionPanel.dicePool != null)
+            foreach (var item in lootSelectionPanel.dicePool) Add(item);
+
+        DiceData1 gift = pool.Count > 0 ? pool[UnityEngine.Random.Range(0, pool.Count)].CreateDiceData() : new DiceData1();
+        gift.isFightOnlyGift = true;
+        return gift;
     }
 
     public void OnRollButtonClick()
@@ -957,12 +1024,13 @@ public class DiceManager : MonoBehaviour
         // 타락한 악마주사위(2페이즈)의 붉은 배경을 걷는다(테스트로 첫 전투에서 잡고 지도로 돌아가는 경우 포함).
         DebuffFeedback.SetDevilBackground(false);
 
-        // 이번 전투 한정 디버프(도둑·족쇄)를 제거하고, 왼쪽 위 디버프 표시에서 연기처럼 사라지는 모습을 보여 준다.
+        // 이번 전투 한정 디버프(도둑·족쇄)와 가니쉬가 준 이번 전투 한정 주사위를 제거하고, 왼쪽 위 디버프 표시에서 연기처럼 사라지는 모습을 보여 준다.
         var vanishing = new List<DiceData1>();
         foreach (var die in deckManager.masterDeck)
-            if (die != null && (die.IsTemporaryDebuff || Debuffs.IsFightOnly(die))) vanishing.Add(die);
+            if (die != null && (die.IsTemporaryDebuff || Debuffs.IsFightOnly(die) || die.isFightOnlyGift)) vanishing.Add(die);
         RemoveCombatDebuffs(temporaryOnly: true);
         Debuffs.RemoveFightOnlyDebuffs();
+        Debuffs.RemoveFightOnlyGifts();
         currentCombatDebuffs.Clear();
         DevilDiceBoss.ClearCurses(deckManager.masterDeck);
         if (showVanish && vanishing.Count > 0)

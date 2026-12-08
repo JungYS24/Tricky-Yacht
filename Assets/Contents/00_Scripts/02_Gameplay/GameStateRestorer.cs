@@ -99,6 +99,7 @@ public static class GameStateRestorer
                     ? (DebuffDiceType)dData.debuffType : DebuffDiceType.None;
                 if (newDice.IsDebuff) dm.ApplyDebuffAppearance(newDice);
                 if (newDice.IsDebuff && dData.isCurrentCombatDebuff) dm.currentCombatDebuffs.Add(newDice);
+                newDice.isFightOnlyGift = dData.isFightOnlyGift;
                 if (dData.isJourneyDice)
                 {
                     newDice.isJourneyDice = true;

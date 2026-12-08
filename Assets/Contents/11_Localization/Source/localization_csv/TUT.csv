@@ -29,7 +29,7 @@ TUT,Tut_26,좋아! 바로 코팅주사위가 나왔군 주사위를 강화해주
 TUT,Tut_27,주사위가 괜찮게 나왔군 바로 끝내기를 눌러볼까?,Not a bad roll. Shall we hit Finish right away?,なかなかいい目が出たな。すぐ「終了」を押してみるか?,骰子出得不错嘛，直接按「结束」看看？,
 TUT,Tut_28,이런! 적이 공격을 했어! hp가 0이 되기전에 먼저 해치워야돼!,Uh oh! The enemy attacked! You need to finish it before your HP hits 0!,おっと!敵が攻撃してきたぞ!HPが0になる前に先にやっつけろ!,糟了！敌人攻击了！要在HP变成0之前先解决它！,
 TUT,Tut_29,하트 주사위가 나왔군! 주사위 값만큼 hp를 회복할 수 있지!,A Heart Dice showed up! You can recover HP equal to its value!,ハートダイスが出たな!サイコロの数値分だけHPを回復できるぞ!,出现了爱心骰子！可以按骰子点数回复HP！,
-TUT,Tut_30,가니쉬로 확률을 올리고 페퍼민트를 먹은 채 몬스터를 처치하면... 몬스터를 박제해서 피규어로 만들 수 있지! 한번 사용해봐라.,"Boost the odds with Garnish, eat a Peppermint, then defeat a monster... and you can turn it into a stuffed Figure! Try it out.",ガーニッシュで確率を上げ、ペパーミントを食べた状態でモンスターを倒せば…モンスターを剥製にしてフィギュアにできるぞ!一度試してみろ。,用装饰品提高概率，吃下薄荷糖后击败怪物…就能把怪物制成标本变成手办！试试看吧。,
+TUT,Tut_30,페퍼민트를 먹은 채 몬스터를 처치하면… 박제해서 피규어로 만들 수 있지! 가니쉬는 손에 들어온 디버프 주사위를 정화해 준다. 아껴 둬라.,Defeat a monster with a Peppermint in you... and you can stuff it into a Figure! Garnish purifies a debuff die in your hand. Save it for when you need it.,ペパーミントを食べた状態でモンスターを倒せば…剥製にしてフィギュアにできるぞ!ガーニッシュは手元のデバフサイコロを浄化してくれる。大事に取っておけ。,吃下薄荷糖后击败怪物…就能把它制成标本变成手办！装饰品能净化你手中的减益骰子，留着关键时刻用吧。,
 TUT,Tut_31,"자,이제 자유롭게 몬스터를 처치해봐라!","Alright, now go defeat monsters freely!",さあ、今度は自由にモンスターを倒してみろ!,好了，现在自由地去击败怪物吧！,
 TUT,Tut_32,페퍼민트를 사용하면 적 몬스터를 피규어로 바꿔 버릴 수 있지,Using Peppermint lets you turn an enemy monster into a Figure.,ペパーミントを使えば敵モンスターをフィギュアに変えられるぞ,使用薄荷糖可以把敌方怪物变成手办,
 TUT,Tut_33,보스를 잡으면 새로운 바이옴으로 갈 수 있지! 이제 직접 게임을 플레이 해볼까?,Defeat the boss and you can move to a new biome! Ready to play on your own now?,ボスを倒せば新しいバイオームに行けるぞ!さあ、自分でゲームをプレイしてみるか?,打倒Boss就能前往新的生态区域！现在开始自己玩游戏吧？,
