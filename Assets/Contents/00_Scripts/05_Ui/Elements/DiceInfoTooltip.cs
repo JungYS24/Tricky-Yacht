@@ -33,6 +33,7 @@ public class DiceInfoTooltip : MonoBehaviour
     static readonly Color BodyColor = new Color32(206, 186, 160, 255);
     static readonly Color SubColor = new Color32(160, 140, 118, 255);
     static readonly Color HarmfulColor = new Color32(236, 128, 116, 255); // 디버프 주사위 효과 줄
+    static readonly Color FightOnlyColor = new Color32(156, 214, 140, 255); // 가니쉬가 준 이번 전투 한정 주사위 줄
     const string NameHex = "#F0DEC4";
     const string NumberHex = "#EE9848";
     static readonly Color CurseChip = new Color32(150, 36, 58, 255);
@@ -179,6 +180,13 @@ public class DiceInfoTooltip : MonoBehaviour
         else
         {
             y += 4f;
+        }
+
+        // 가니쉬가 준 이번 전투 한정 주사위
+        if (data.isFightOnlyGift)
+        {
+            TextMeshProUGUI line = NewText(content, Ui("UI_DICE_TIP_FIGHT_ONLY", "이번 전투 한정 주사위"), BodySize, FightOnlyColor, Pad, y, inner, TextAlignmentOptions.TopLeft, true);
+            y += Height(line) + 8f;
         }
 
         bool anyRow = false;

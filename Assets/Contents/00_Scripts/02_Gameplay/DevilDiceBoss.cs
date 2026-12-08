@@ -111,6 +111,12 @@ public static class DevilDiceBoss
 
     public static bool IsSwapped(DiceData1 die) => die != null && swappedDice.ContainsKey(die);
 
+    // 가니쉬 정화로 원래 주사위로 되돌린 뒤 바뀐 기록을 지운다.
+    public static void ForgetSwap(DiceData1 die)
+    {
+        if (die != null) swappedDice.Remove(die);
+    }
+
     // 장난의 저주 대상: 보드에 놓인 주사위 중 디버프·여정 주사위가 아닌 하나와, 바꿀 종류(저주·가시 무작위)를 고른다. 없으면 null.
     public static Dice PickCurseTarget(IReadOnlyList<Dice> activeDice, out DebuffDiceType type)
     {

@@ -99,6 +99,28 @@ public class CombatDebuffController
     // 이번 전투에만 넣은 영구형 디버프인지(스테이지 클리어 때 사라지는 연출 대상 고르기용)
     internal bool IsFightOnly(DiceData1 die) => fightOnlyDebuffs.Contains(die);
 
+    // 가니쉬가 준 이번 전투 한정 주사위(isFightOnlyGift)를 보드·덱·더미에서 뺀다. 전투 승리 정리와 다음 전투 시작 정리에서 부른다.
+    internal void RemoveFightOnlyGifts()
+    {
+        System.Predicate<DiceData1> match = die => die != null && die.isFightOnlyGift;
+        board?.RemoveDiceMatching(match);
+        deckManager.masterDeck.RemoveAll(match);
+        deckManager.drawPile.RemoveAll(match);
+        deckManager.discardPile.RemoveAll(match);
+    }
+
+    // 가니쉬로 정화한 디버프 주사위를 덱·더미·이번 전투 목록에서 영구히 뺀다(도둑·족쇄처럼 원래 전투 한정인 것도 그냥 뺀다).
+    // 보드 위 주사위는 정화 연출이 닿는 순간 새 주사위로 바꾸므로 여기서는 건드리지 않는다.
+    internal void ForgetDebuff(DiceData1 die)
+    {
+        if (die == null) return;
+        deckManager.masterDeck.Remove(die);
+        deckManager.drawPile.Remove(die);
+        deckManager.discardPile.Remove(die);
+        currentCombatDebuffs.Remove(die);
+        fightOnlyDebuffs.Remove(die);
+    }
+
     internal DiceItemSO FindDebuffSource(DebuffDiceType type)
     {
         var database = GameSaveManager.Instance != null ? GameSaveManager.Instance.masterItemDatabase : null;

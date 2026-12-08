@@ -54,10 +54,12 @@ public class SnackItemSO : BaseItemDataSO
                 }
 
             case SnackType.Garnish:
-                // [가니쉬] 피규어 포획 확률 증가
-                diceManager.snackBonusFigureDropRate +=
-                    0.15f * snackMultiplier;
-                break;
+                {
+                    // [가니쉬] 손(보드)의 디버프 주사위를 정화해 이번 전투 한정 무작위 주사위로 바꾼다. 스낵 배율만큼 개수 증가
+                    int count = Mathf.Max(1, Mathf.FloorToInt(1f * snackMultiplier));
+                    diceManager.TryPurifyDebuffDice(count, diceManager.pendingSnackOrigin);
+                    break;
+                }
 
             case SnackType.Peppermint:
                 // [페퍼민트] 포획 활성화만 수행. 스낵 배율 적용 제외

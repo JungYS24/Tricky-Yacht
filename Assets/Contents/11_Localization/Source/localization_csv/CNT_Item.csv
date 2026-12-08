@@ -359,7 +359,7 @@ CNT_Item,CNT_SNACK_PANCAKE_DESC,최종 점수 30점 추가,Adds 30 points to the
 CNT_Item,CNT_SNACK_LIME_JUICE_NAME,라임 주스,Lime Juice,ライムジュース,青柠汁,
 CNT_Item,CNT_SNACK_LIME_JUICE_DESC,리롤 기회 1회 추가,Gain 1 extra reroll,リロール回数を1回追加,增加1次重投机会,
 CNT_Item,CNT_SNACK_GARNISH_NAME,가니쉬,Garnish,ガーニッシュ,装饰品,
-CNT_Item,CNT_SNACK_GARNISH_DESC,몬스터 박제 확률 증가,Increases the chance to turn a monster into a stuffed Figure,モンスターを剥製にする確率が上昇,提高将怪物制成标本的概率,
+CNT_Item,CNT_SNACK_GARNISH_DESC,손에 든 디버프 주사위 1개를 무작위 주사위로 바꿉니다. 바뀐 주사위는 전투가 끝나면 사라집니다.,Replaces 1 debuff die in your hand with a random die. The new die disappears after the battle.,手元のデバフサイコロ1個をランダムなサイコロに変えます。変わったサイコロは戦闘終了時に消えます。,将手中的1个减益骰子替换为随机骰子。替换后的骰子会在战斗结束后消失。,
 CNT_Item,CNT_SNACK_PEPPERMINT_NAME,페퍼민트,Peppermint,ペパーミント,薄荷糖,
 CNT_Item,CNT_SNACK_PEPPERMINT_DESC,몬스터 박제 시도,Attempt to turn the current monster into a stuffed Figure,現在のモンスターを剥製にすることを試みる,尝试将当前怪物制成标本,
 CNT_Item,CNT_SNACK_FORTUNE_COOKIE_NAME,포춘쿠키,Fortune Cookie,フォーチュンクッキー,幸运饼干,

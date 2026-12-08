@@ -68,6 +68,8 @@ public class DiceData1
     public bool isJourneyDice = false;
     // 악마주사위 1페이즈가 이번 전투 동안 건 저주. 저주 주사위로 계산하고, 전투가 끝나면 푼다(저장하지 않음).
     [System.NonSerialized] public bool devilCursed;
+    // 가니쉬가 디버프 주사위를 정화하고 준 이번 전투 한정 주사위. 전투가 끝나면 덱에서 빠진다(이어하기 대비 저장함).
+    public bool isFightOnlyGift;
 
     public Sprite customDiceShell;
     public Sprite[] customFaceSprites;

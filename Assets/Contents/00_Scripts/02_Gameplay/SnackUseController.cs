@@ -37,7 +37,7 @@ public sealed class SnackUseEntry
     public Tween animation;
     public bool IsCurrent => slot != null && slot.PendingSnack == this && slot.currentItem == item;
     public bool IsScoreSnack => item.snackType == SnackType.Pancake || item.snackType == SnackType.Cherry;
-    public bool IsImmediateSnack => item != null && (item.snackType == SnackType.LimeJuice || item.snackType == SnackType.FortuneCookie);
+    public bool IsImmediateSnack => item != null && (item.snackType == SnackType.LimeJuice || item.snackType == SnackType.FortuneCookie || item.snackType == SnackType.Garnish);
 }
 
 // InventoryManager가 소유하는 일반 C# 객체. 사용 확정/자리 예약/소모 방지/정산 시점을 관리합니다.
@@ -75,6 +75,16 @@ public sealed class SnackUseController
         {
             if (dm.IsDiceInputLocked || dm.HasRollingDice || !dm.CanReplaceUnkeptDiceFromDeck) return false;
         }
+        if (snack.snackType == SnackType.Garnish)
+        {
+            // 가니쉬는 손에 디버프 주사위가 있을 때만 쓴다. 없으면 소모하지 않고 이유만 알려 준다.
+            if (dm.IsDiceInputLocked || dm.HasRollingDice) return false;
+            if (!dm.HasDebuffDiceInHand)
+            {
+                ToastPopupController.Instance?.ShowToast(LocalizationManager.GetSys("SYS_GARNISH_NO_DEBUFF", "정화할 디버프 주사위가 없습니다."));
+                return false;
+            }
+        }
 
         for (int i = entries.Count - 1; i >= 0; i--)
         {
@@ -92,10 +102,12 @@ public sealed class SnackUseController
         slot.MarkSnackUsed(entry, inventory.snackUsedTint);
         if (snack.snackType == SnackType.Peppermint) CaptureResolver.RefreshDisplay(dm); // 포획 확률 칸 0% → 페퍼민트 확률
 
-        // 라임 주스와 포춘쿠키는 즉시 연출. 보존되면 아이콘만 숨기고 끝내기까지 칸과 입력을 잠급니다.
+        // 라임 주스·포춘쿠키·가니쉬는 즉시 연출. 보존되면 아이콘만 숨기고 끝내기까지 칸과 입력을 잠급니다.
         if (entry.IsImmediateSnack)
         {
-            Commit(entry);
+            dm.pendingSnackOrigin = entry.slot.transform; // 가니쉬 정화 빛줄기 출발점
+            try { Commit(entry); }
+            finally { dm.pendingSnackOrigin = null; }
             BeginDisappear(entry);
         }
         inventory.HideSellPopup();
@@ -318,7 +330,7 @@ public sealed class SnackUseController
         }
         entries.Sort((a, b) => a.order.CompareTo(b.order));
         inventory.PromoteLegacySnack();
-        // 즉시 연출 중 저장한 라임/포춘쿠키는 효과를 재지급하지 않고 사라지는 연출만 이어갑니다.
+        // 즉시 연출 중 저장한 라임/포춘쿠키/가니쉬는 효과를 재지급하지 않고 사라지는 연출만 이어갑니다.
         foreach (var entry in entries)
         {
             if (entry.IsImmediateSnack && !entry.visualFinished && !entry.settled) BeginDisappear(entry);

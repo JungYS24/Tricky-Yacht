@@ -229,6 +229,7 @@ public class GameSaveManager : MonoBehaviour
             sdd.faceValues = targetToSave.faceValues != null ? (int[])targetToSave.faceValues.Clone() : null;
             sdd.specialEffect = (int)targetToSave.specialEffect;
             sdd.isJourneyDice = targetToSave.isJourneyDice;
+            sdd.isFightOnlyGift = targetToSave.isFightOnlyGift;
             if (targetToSave.faceEffects != null && targetToSave.faceEffects.Length > 0)
             {
                 sdd.faceEffects = new int[targetToSave.faceEffects.Length];
