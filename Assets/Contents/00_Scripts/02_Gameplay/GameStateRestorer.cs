@@ -161,7 +161,7 @@ public static class GameStateRestorer
                 // 아이디로 못 찾으면 이름으로 한 번 더 찾는다(아이디가 비어 있던 피규어는 이름으로 저장된다).
                 if (item == null) item = GameSaveManager.Instance.FindItemByName(fID) as FigureItemSO;
                 if (item != null) InventoryManager.Instance.RestoreItem(item);
-                else Debug.LogError($"[피규어 복원 실패] 저장된 아이디: '{fID}'를 찾을 수 없습니다.");
+                else Debug.LogWarning($"[피규어 복원 건너뜀] 저장된 아이디: '{fID}'를 찾을 수 없습니다(삭제된 피규어일 수 있음).");
             }
         }
 
@@ -220,10 +220,10 @@ public static class GameStateRestorer
         // 싸우던 몬스터 복구. 지도에서 맵으로 돌아오는 세이브는 전투를 다시 열지 않습니다.
         if (!skipCombatBootstrap && !string.IsNullOrEmpty(data.savedMonsterName))
         {
-            MonsterDataSO savedMonster = GetMonsterDataByName(dm, data.savedMonsterName);
+            MonsterDataSO savedMonster = GetMonsterDataById(dm, data.savedMonsterId) ?? GetMonsterDataByName(dm, data.savedMonsterName);
             if (savedMonster != null)
             {
-                dm.enemy.RestoreMonster(savedMonster, data.savedMonsterHP, data.savedMonsterMaxHP, data.savedMonsterAttack, data.savedMonsterIndex, data.savedMonsterCurrentTurn, data.savedMonsterMaxTurn, data.savedDevilAwakened, data.savedMonsterBaseAttack);
+                dm.enemy.RestoreMonster(savedMonster, data.savedMonsterHP, data.savedMonsterMaxHP, data.savedMonsterAttack, data.savedMonsterIndex, data.savedMonsterCurrentTurn, data.savedMonsterMaxTurn, data.savedDevilAwakened, data.savedMonsterBaseAttack, data.savedDropFigureId);
             }
             else dm.enemy.Initialize(dm.currentStage, dm.currentBiome); // 에러 방지용 안전장치
 
@@ -286,9 +286,39 @@ public static class GameStateRestorer
         }
     }
 
+    // 저장된 몬스터 ID(monsterID)로 바이옴 리스트에서 데이터를 찾는다.
+    private static MonsterDataSO GetMonsterDataById(DiceManager dm, string monsterId)
+    {
+        if (string.IsNullOrEmpty(monsterId)) return null;
+        foreach (var biome in dm.biomeList)
+        {
+            if (biome.bossMonster != null && biome.bossMonster.monsterID == monsterId)
+                return biome.bossMonster;
+            foreach (var monster in biome.biomeMonsters)
+            {
+                if (monster != null && monster.monsterID == monsterId) return monster;
+            }
+        }
+        return null;
+    }
+
+    // 예전 세이브는 표시 이름만 저장했다. 이름을 바꾼 몬스터는 옛 이름으로도 찾는다.
+    private static readonly Dictionary<string, string> LegacyMonsterNames = new Dictionary<string, string>
+    {
+        { "문 퍼포머", "MoonPerformer" },
+        { "가오리", "Frigate" },
+        { "천둥마", "Thunder Hoof" },
+        { "독침 석상", "Dart_Totem" },
+    };
+
     // 저장된 몬스터 이름으로 바이옴 리스트를 뒤져서 진짜 데이터를 찾아주는 탐지기 함수
     private static MonsterDataSO GetMonsterDataByName(DiceManager dm, string mName)
     {
+        if (!string.IsNullOrEmpty(mName) && LegacyMonsterNames.TryGetValue(mName, out string legacyId))
+        {
+            MonsterDataSO legacy = GetMonsterDataById(dm, legacyId);
+            if (legacy != null) return legacy;
+        }
         foreach (var biome in dm.biomeList)
         {
             if (biome.bossMonster != null && biome.bossMonster.monsterName == mName)

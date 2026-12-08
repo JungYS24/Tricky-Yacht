@@ -144,6 +144,8 @@ public class SaveData
     public int savedMonsterMaxTurn;
     public bool savedDevilAwakened;    // 최종보스가 각성해 2페이즈(타락한 악마주사위)인 상태
     public int savedMonsterBaseAttack; // 악마의 눈이 공격력을 바꾸기 전 기준 공격력
+    public string savedMonsterId;      // 몬스터 SO 의 monsterID (표시 이름이 바뀌어도 복원되게)
+    public string savedDropFigureId;   // 이 전투에서 뽑혀 있던 드롭 피규어 ID (이어하기 때 다시 뽑지 않게)
     public bool firstNormalAttackDone;
 
     public List<SavedFigureKillCount> figureKillCounts =new List<SavedFigureKillCount>();

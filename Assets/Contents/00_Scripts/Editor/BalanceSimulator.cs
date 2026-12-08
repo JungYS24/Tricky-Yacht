@@ -453,8 +453,13 @@ public static partial class BalanceSimulator
             run.hp = Math.Min(run.maxHp, run.hp + Mathf.FloorToInt(run.maxHp * (w.cfg.biomeClearHealPercent / 100f)));
         }
         run.gold += Mathf.FloorToInt(gold * w.cfg.GoldMultiplierFor(grade) * w.cfg.TierGold(tier));
-        if (m.dropFigureData != null && !run.figures.Contains(m.dropFigureData.name) && run.rng.NextDouble() < w.cfg.DropRateFor(grade))
-            run.figures.Add(m.dropFigureData.name);
+        // 게임과 같은 규칙: 기본+추가 드롭 중 가지지 않은 것 하나를 균등하게 고른다.
+        var dropCandidates = new List<FigureItemSO>();
+        if (m.dropFigureData != null) dropCandidates.Add(m.dropFigureData);
+        if (m.extraDropFigures != null) dropCandidates.AddRange(m.extraDropFigures);
+        dropCandidates.RemoveAll(f => f == null || run.figures.Contains(f.name));
+        if (dropCandidates.Count > 0 && run.rng.NextDouble() < w.cfg.DropRateFor(grade))
+            run.figures.Add(dropCandidates[run.rng.Next(dropCandidates.Count)].name);
     }
 
     // 봇 상점: 진열된 칸 중 하나는 세일한다. 피규어를 살 수 있는 가장 비싼 것부터 사고,

@@ -151,7 +151,7 @@
   },
   {
     "monsterId": "Thunder Hoof",
-    "monsterName": "천둥마",
+    "monsterName": "천둥의 순록",
     "biomeType": "Meadow",
     "monsterType": "Elite",
     "maxHp": 108,
@@ -162,7 +162,7 @@
     "monsterAnimator": "AC_Thunder Hoof",
     "figureDropRate": 0.35,
     "dropFigureId": "Fig_Hoof",
-    "description": "번개의 힘이 깃든 편자를 지닌 강력한 야생마입니다."
+    "description": "황금 뿔에 번개의 힘을 품고 초원을 질주하는 순록입니다."
   },
   {
     "monsterId": "SS_Acolyte",
@@ -481,7 +481,7 @@
   },
   {
     "monsterId": "Dart_Totem",
-    "monsterName": "독침 석상",
+    "monsterName": "지켜보는 토템",
     "biomeType": "Ruins",
     "monsterType": "Normal",
     "maxHp": 50,
@@ -657,22 +657,10 @@
     "monsterAnimator": "AC_Hell_Hound",
     "figureDropRate": 0.12,
     "dropFigureId": "Fig_Hellhound_Fang",
+    "extraDropFigureIds": [
+      "Fig_Flame_Collar"
+    ],
     "description": "불타는 송곳니로 사냥감의 목덜미를 찢는 지옥의 사냥개입니다."
-  },
-  {
-    "monsterId": "Ignis_Wolf",
-    "monsterName": "이그니스 울프",
-    "biomeType": "Volcano",
-    "monsterType": "Elite",
-    "maxHp": 99,
-    "baseAtk": 10,
-    "evasionRate": 0.25,
-    "dropGold": 60,
-    "monsterSprite": "Ignis_Wolf",
-    "monsterAnimator": "AC_Ignis_Wolf",
-    "figureDropRate": 0.35,
-    "dropFigureId": "Fig_Flame_Collar",
-    "description": "푸른 화염 털가죽을 두르고 무리를 이끄는 화산의 영리한 늑대입니다."
   },
   {
     "monsterId": "Lava_Golem",
@@ -901,7 +889,7 @@
   },
   {
     "monsterId": "Frigate",
-    "monsterName": "가오리",
+    "monsterName": "유령선",
     "biomeType": "Ocean",
     "monsterType": "Elite",
     "maxHp": 96,
@@ -912,7 +900,7 @@
     "monsterAnimator": "AC_Frigate",
     "figureDropRate": 0.35,
     "dropFigureId": "Fig_Frigate_Dice",
-    "description": "해수면을 가르며 날카로운 날개 깃으로 위협을 가하는 대양의 가오리입니다."
+    "description": "푸른 망령불을 밝힌 채 파도 위를 떠도는 저주받은 해적선입니다."
   },
   {
     "monsterId": "Shark King",
@@ -1171,7 +1159,7 @@
   },
   {
     "monsterId": "MoonPerformer",
-    "monsterName": "문 퍼포머",
+    "monsterName": "기예꾼",
     "biomeType": "Circus",
     "monsterType": "Normal",
     "maxHp": 45,
@@ -1182,7 +1170,7 @@
     "monsterAnimator": "AC_MoonPerformer",
     "figureDropRate": 0.12,
     "dropFigureId": "Fig_Moon_Moustache",
-    "description": "콧수염을 기른 초승달 펜던트를 흔들며 기괴한 무대를 펼치는 광대입니다."
+    "description": "초승달 무늬 부채를 펼치며 공 위에서 기괴한 곡예를 펼치는 광대입니다."
   },
   {
     "monsterId": "RingMaster",
@@ -1241,7 +1229,7 @@
     "monsterSprite": "DevilDice",
     "monsterAnimator": "AC_DevilDice",
     "figureDropRate": 1.0,
-    "dropFigureId": "Fig_Sarcophagus",
+    "dropFigureId": "",
     "description": "비차원의 세계선에서 운명의 주사위를 조종하는 최종 신격입니다."
   },
   {

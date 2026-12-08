@@ -408,13 +408,26 @@ public class FigureDetailPanel : MonoBehaviour
         }
     }
 
+    // 기본 드롭과 추가 드롭(extraDropFigures) 모두 이 몬스터를 출처로 집계한다.
     private static void AddDrop(MonsterDataSO monster, string biomeName, bool boss)
     {
-        if (monster == null || monster.dropFigureData == null) return;
-        if (!dropsByFigure.TryGetValue(monster.dropFigureData, out List<MonsterDrop> list))
+        if (monster == null) return;
+        AddDrop(monster, monster.dropFigureData, biomeName, boss);
+        if (monster.extraDropFigures == null) return;
+        foreach (FigureItemSO extra in monster.extraDropFigures)
+        {
+            if (extra != null && extra != monster.dropFigureData)
+                AddDrop(monster, extra, biomeName, boss);
+        }
+    }
+
+    private static void AddDrop(MonsterDataSO monster, FigureItemSO figure, string biomeName, bool boss)
+    {
+        if (figure == null) return;
+        if (!dropsByFigure.TryGetValue(figure, out List<MonsterDrop> list))
         {
             list = new List<MonsterDrop>();
-            dropsByFigure[monster.dropFigureData] = list;
+            dropsByFigure[figure] = list;
         }
 
         MonsterDrop drop = list.FirstOrDefault(item => item.monster == monster);

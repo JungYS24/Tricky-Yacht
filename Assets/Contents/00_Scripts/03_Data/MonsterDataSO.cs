@@ -51,6 +51,9 @@ public class MonsterDataSO : ScriptableObject
 
     public FigureItemSO dropFigureData;
 
+    // dropFigureData 와 함께 균등 확률로 뽑히는 추가 드롭 후보 (JSON extraDropFigureIds)
+    public FigureItemSO[] extraDropFigures = new FigureItemSO[0];
+
     // 보스 능력 변수 추가
     [Header("Boss Ability (보스 전용 능력)")]
     public BossAbilityType bossAbility = BossAbilityType.None;

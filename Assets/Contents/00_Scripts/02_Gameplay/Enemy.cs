@@ -205,7 +205,7 @@ public class Enemy : MonoBehaviour
             SetupBossPresentation(nextMonsterData);
             if (footShadow != null) footShadow.Refit(nextMonsterData.monsterSprite);
 
-            dropFigureData = nextMonsterData.dropFigureData;
+            dropFigureData = PickDropFigure(nextMonsterData);
             baseDropRate = nextMonsterData.dropRate;
             DropGold = nextMonsterData.dropGold;
 
@@ -675,7 +675,8 @@ public class Enemy : MonoBehaviour
     }
 
     // devilAwakened: 최종보스 2페이즈(타락)에서 저장했는지. baseAttack: 악마의 눈이 바꾸기 전 공격력(0이면 attack 사용).
-    public void RestoreMonster(MonsterDataSO monsterData, int hp, int maxHp, int attack, int index, int currentTurn, int maxTurn, bool devilAwakened = false, int baseAttack = 0)
+    // savedDropFigureId: 저장 당시 뽑혀 있던 드롭 피규어 ID. 비어 있거나 후보가 아니면 다시 뽑는다.
+    public void RestoreMonster(MonsterDataSO monsterData, int hp, int maxHp, int attack, int index, int currentTurn, int maxTurn, bool devilAwakened = false, int baseAttack = 0, string savedDropFigureId = null)
     {
         StopAttackPresentation();
         ResetDeathPresentation();
@@ -697,7 +698,7 @@ public class Enemy : MonoBehaviour
         SetupBossPresentation(monsterData);
         if (footShadow != null) footShadow.Refit(monsterData.monsterSprite);
 
-        dropFigureData = monsterData.dropFigureData;
+        dropFigureData = FindDropCandidate(monsterData, savedDropFigureId) ?? PickDropFigure(monsterData);
         baseDropRate = monsterData.dropRate;
         DropGold = monsterData.dropGold;
         Grade = MonsterSpawnRules.ResolveGrade(monsterData);
@@ -1012,4 +1013,47 @@ public class Enemy : MonoBehaviour
         UpdateTurnUI(); // 턴 초기화될 때 UI 업데이트
     }
 
+    // 기본 드롭(dropFigureData)과 추가 드롭(extraDropFigures) 중 하나를 균등 확률로 고른다.
+    // 이미 가진 피규어는 후보에서 빼고, 후보가 비면 기본 드롭을 쓴다.
+    public static FigureItemSO PickDropFigure(MonsterDataSO data)
+    {
+        if (data == null) return null;
+        var owned = InventoryManager.Instance != null ? InventoryManager.Instance.ownedFigures : null;
+        return PickDropFigure(data, owned, UnityEngine.Random.Range);
+    }
+
+    // rangeExclusive(min, max): [min, max) 정수 난수. 테스트에서 시드 난수를 넣을 수 있게 분리했다.
+    public static FigureItemSO PickDropFigure(MonsterDataSO data, ICollection<FigureItemSO> owned, System.Func<int, int, int> rangeExclusive)
+    {
+        if (data == null) return null;
+        if (data.extraDropFigures == null || data.extraDropFigures.Length == 0) return data.dropFigureData;
+
+        var candidates = new List<FigureItemSO>();
+        AddDropCandidate(candidates, data.dropFigureData, owned);
+        foreach (FigureItemSO extra in data.extraDropFigures)
+            AddDropCandidate(candidates, extra, owned);
+
+        if (candidates.Count == 0) return data.dropFigureData;
+        return candidates[rangeExclusive(0, candidates.Count)];
+    }
+
+    static void AddDropCandidate(List<FigureItemSO> candidates, FigureItemSO figure, ICollection<FigureItemSO> owned)
+    {
+        if (figure == null || candidates.Contains(figure)) return;
+        if (owned != null && owned.Contains(figure)) return;
+        candidates.Add(figure);
+    }
+
+    // 저장된 드롭 피규어 ID가 이 몬스터의 드롭 후보일 때만 그 피규어를 돌려준다.
+    static FigureItemSO FindDropCandidate(MonsterDataSO data, string figureId)
+    {
+        if (data == null || string.IsNullOrEmpty(figureId)) return null;
+        if (data.dropFigureData != null && data.dropFigureData.Item_ID == figureId) return data.dropFigureData;
+        if (data.extraDropFigures != null)
+        {
+            foreach (FigureItemSO extra in data.extraDropFigures)
+                if (extra != null && extra.Item_ID == figureId) return extra;
+        }
+        return null;
+    }
 }
