@@ -42,7 +42,8 @@ public static class MonsterSpawnRules
     }
 
     // 몬스터 데이터의 기본 체력·공격력에 바이옴 성장, 눈먼 점술가 패널티, 튜토리얼 체력 상한을 적용한다.
-    public static void ScaleStats(DiceManager dice, int currentStage, ref int finalMaxHP, ref int finalAttack)
+    // devilDice 면 체력에 바이옴 단계 배율 대신 BalanceConfig.devilDiceTierHp 를 곱한다.
+    public static void ScaleStats(DiceManager dice, int currentStage, ref int finalMaxHP, ref int finalAttack, bool devilDice = false)
     {
         // 바이옴 단계 + 바이옴 안 전투 수로 성장 (BalanceConfig.useLegacyGrowth 면 예전 스테이지 공식)
         // 튜토리얼 모드는 예전 공식을 그대로 쓴다.
@@ -57,7 +58,9 @@ public static class MonsterSpawnRules
         }
         else
         {
-            finalMaxHP = cfg.ScaleHp(finalMaxHP, biomeTier, nodeInBiome, currentStage);
+            finalMaxHP = devilDice
+                ? cfg.ScaleHpWithTier(finalMaxHP, cfg.devilDiceTierHp, nodeInBiome)
+                : cfg.ScaleHp(finalMaxHP, biomeTier, nodeInBiome, currentStage);
             finalAttack = cfg.ScaleAtk(finalAttack, biomeTier, nodeInBiome, currentStage);
         }
 

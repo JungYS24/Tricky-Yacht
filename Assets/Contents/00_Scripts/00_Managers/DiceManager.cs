@@ -277,6 +277,7 @@ public class DiceManager : MonoBehaviour
             currentBiome = biomeList.Find(b => b.biomeType == startBiome);
             if (currentBiome == null) currentBiome = biomeList.Find(b => b.biomeType == BiomeType.Forest);
             GrantStartingFigure();
+            GrantStartingSnacks();
             saveStateReady = true;
             MapFlow.BeginNewMapRun();
         }
@@ -1017,6 +1018,35 @@ public class DiceManager : MonoBehaviour
         if (figure != null) InventoryManager.Instance?.AddItem(figure);
     }
 
+    // 새 판 시작 간식: 페퍼민트·스테이크(BalanceConfig.startPeppermint·startSteak). 같은 간식은 한 칸에 겹친다.
+    // 튜토리얼 모드는 정해진 흐름을 바꾸지 않도록 주지 않는다.
+    private void GrantStartingSnacks()
+    {
+        if (TutorialMode.Active || InventoryManager.Instance == null) return;
+        BalanceConfig cfg = BalanceConfig.Current;
+        GrantStartingSnack(SnackType.Peppermint, cfg.startPeppermint);
+        GrantStartingSnack(SnackType.Steak, cfg.startSteak);
+    }
+
+    private void GrantStartingSnack(SnackType type, int count)
+    {
+        if (count <= 0) return;
+        SnackItemSO snack = null;
+        if (shopManager != null && shopManager.allItemsPool != null)
+        {
+            foreach (BaseItemDataSO item in shopManager.allItemsPool)
+            {
+                if (item is SnackItemSO s && s.snackType == type) { snack = s; break; }
+            }
+        }
+        if (snack == null)
+        {
+            Debug.LogWarning($"[StartSnack] 상점 아이템 목록에 {type} 간식이 없어 시작 간식을 주지 못했습니다.");
+            return;
+        }
+        for (int i = 0; i < count; i++) InventoryManager.Instance.AddItem(snack);
+    }
+
     // 몬스터 처치 1초 뒤 ProcessStageClear가 Invoke로 부른다(이름으로 불리므로 이름을 바꾸지 않는다).
     // 조우자는 지도의 조우 칸에서만 나오므로 여기서는 전리품 선택만 띄운다.
     public void ShowClownEvent()
@@ -1221,6 +1251,7 @@ public class DiceManager : MonoBehaviour
         enemy.ResetMonsterIndex();
         stageProgression.InitFirstBiome(biomeList);
         GrantStartingFigure();
+        GrantStartingSnacks();
         // 새 지도로 다시 시작
         MapFlow.BeginNewMapRun();
     }
