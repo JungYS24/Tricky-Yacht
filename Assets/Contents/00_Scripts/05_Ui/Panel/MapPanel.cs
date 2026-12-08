@@ -391,6 +391,33 @@ public class MapPanel : MonoBehaviour
         image.color = new Color(1f, 1f, 1f, alpha);
     }
 
+    // 튜토리얼 강조용(읽기만 한다): 지금 고를 수 있는 칸 중 지도 화면 안에 보이는 칸 버튼을 into에 더한다.
+    // combatOnly면 전투 칸(MapTableData.IsCombatNode)만 더한다.
+    public void CollectSelectableNodeRects(List<RectTransform> into, bool combatOnly)
+    {
+        if (into == null || builtMap == null || !isActiveAndEnabled) return;
+        RectTransform viewport = scrollRect == null ? null
+            : scrollRect.viewport != null ? scrollRect.viewport : scrollRect.transform as RectTransform;
+        foreach (int id in selectableNodes)
+        {
+            if (!nodeViews.TryGetValue(id, out MapNodeView view) || view == null || !view.gameObject.activeInHierarchy) continue;
+            if (combatOnly)
+            {
+                MapNode node = FindNode(builtMap, id);
+                if (node == null || !MapTableData.IsCombatNode(node.type)) continue;
+            }
+            RectTransform rect = view.transform as RectTransform;
+            if (rect == null) continue;
+            // 스크롤로 화면 밖에 나간 칸은 빼고 모은다(강조 테두리가 지도 밖에 떠 보이지 않게)
+            if (viewport != null)
+            {
+                Vector3 center = viewport.InverseTransformPoint(rect.TransformPoint(rect.rect.center));
+                if (!viewport.rect.Contains(center)) continue;
+            }
+            into.Add(rect);
+        }
+    }
+
     static MapNode FindNode(MapData map, int id)
     {
         for (int i = 0; i < map.nodes.Count; i++)

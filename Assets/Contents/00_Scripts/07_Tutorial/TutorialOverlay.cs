@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -6,6 +7,8 @@ using UnityEngine.UI;
 // 튜토리얼 모드에서만 MainScene_Map에 런타임으로 생성하는 안내 오버레이(임시·최소 구현).
 // 딤이나 입력 차단 없이 말풍선과 강조 테두리만 보여 준다. 행동 단계는 해당 행동이 일어나면 넘어가고,
 // 순서를 틀려도 막히지 않도록 뒤 단계의 행동이 먼저 일어나면 그 단계로 건너뛴다.
+// 행동 단계(여정 굴리기·전투 칸 이동·굴리기·킵·끝내기·전리품)는 다음을 누르면 말풍선이 내려가고,
+// 눌러야 할 곳의 강조 테두리가 또렷하게 깜빡인다. 행동을 하면(결과가 끝난 뒤) 다음 말풍선이 다시 올라온다.
 public class TutorialOverlay : MonoBehaviour
 {
     enum Step { Intro, MapRoll, MapResult, GoToBattle, Roll, Keep, Reroll, Score, Finish, Loot, Outro }
@@ -23,6 +26,23 @@ public class TutorialOverlay : MonoBehaviour
     const float HighlightPad = 12f;
     const float TurnEndCheckDelay = 0.6f;
 
+    // 말풍선을 보스 등장 대사창 모양으로 바꿀 때 쓰는 값(대사창 그림 1088×248 기준).
+    const string SpeakerNameKey = "CNT_MON_DEVILDICE_NAME";
+    const string SpeakerNameFallback = "데블 다이스";
+    const float PanelTextLeft = 60f, PanelTextTop = 88f, PanelTextBottom = 40f; // 판 안쪽(위는 이름표 아래)
+    const float PanelNextRight = 72f, PanelNextBottom = 40f;                     // 다음 버튼: 오른쪽 아래 모서리 장식 안쪽
+    const float PanelNextGap = 16f;                                              // 글자와 다음 버튼 사이
+
+    // 말풍선 숨기기·강조 깜빡임
+    const float RollSettleMin = 0.3f;     // 굴리기를 누르고 이만큼 지나야 주사위가 멈췄는지 본다
+    const float RollSettleMax = 3f;       // 멈춤 신호가 안 와도 이 시간이 지나면 킵 안내를 띄운다
+    const float BoxFadeTime = 0.2f;       // 말풍선이 나타나고 사라지는 시간(보스 대사창과 같다)
+    const float BoxSlide = 24f;           // 사라질 때 화면 가장자리 쪽으로 밀려나는 거리
+    const float CalmBlinkSpeed = 3f;      // 말풍선이 떠 있을 때: 예전과 같은 은은한 깜빡임
+    const float StrongBlinkSpeed = 6.5f;  // 말풍선을 내렸을 때: 약 1초에 한 번
+    const float StrongAlphaMin = 0.15f;   // 말풍선을 내렸을 때: 거의 사라졌다가 다시 나타난다
+    const float StrongScale = 0.06f;      // 말풍선을 내렸을 때: 테두리가 1.0~1.06배로 커졌다 작아진다
+
     DiceManager dm;
     Step step;
     JourneyRollResult lastJourney;
@@ -30,6 +50,16 @@ public class TutorialOverlay : MonoBehaviour
     bool waitingTurnEnd;
     float finishClickedAt;
     bool bound;
+
+    bool boxHidden;            // 행동 단계에서 다음을 눌러 말풍선을 내린 상태
+    bool waitingRollSettle;    // 굴리기를 눌렀고 주사위가 멈추기를 기다리는 중
+    float rollClickedAt;
+    float boxShown = 1f;       // 말풍선이 보이는 정도(0 = 숨음, 1 = 보임)
+    bool boxAtTop;
+    CanvasGroup bubbleGroup;
+    readonly List<RectTransform> targets = new List<RectTransform>();
+    readonly List<Rect> targetAreas = new List<Rect>();
+    readonly List<Image> frames = new List<Image>(); // 강조 테두리들. 0번은 프리팹의 highlight, 대상이 여럿이면 복제해 쓴다
 
     public static void Spawn(DiceManager diceManager)
     {
@@ -51,6 +81,10 @@ public class TutorialOverlay : MonoBehaviour
         skipButton.onClick.AddListener(EndTutorial);
         nextLabel.text = Ui("UI_TUTORIAL_NEXT", "다음");
         skipLabel.text = Ui("UI_TUTORIAL_SKIP", "건너뛰기");
+        DressBubble();
+        bubbleGroup = bubble.GetComponent<CanvasGroup>();
+        if (bubbleGroup == null) bubbleGroup = bubble.gameObject.AddComponent<CanvasGroup>();
+        frames.Add(highlight);
         if (dm.ui != null)
         {
             if (dm.ui.rollButton != null) dm.ui.rollButton.onClick.AddListener(OnRollClicked);
@@ -62,6 +96,36 @@ public class TutorialOverlay : MonoBehaviour
         Dice.OnDiceStateChanged += OnDiceChanged;
         bound = true;
         Show(Step.Intro);
+    }
+
+    // 말풍선을 보스 등장 대사창과 같은 모양(나무 테두리·검자주 판·데블 다이스 이름표)으로 바꾼다.
+    // 화면 어둡게 하기·입력 막기·한 글자씩 나오기는 넣지 않는다. 대사창 그림이 없으면 원래 말풍선을 그대로 쓴다.
+    void DressBubble()
+    {
+        if (!LocalizationManager.TryGetLocalized(LocalizationManager.MonsterTable, SpeakerNameKey, out string speaker))
+            speaker = SpeakerNameFallback;
+        if (!DebuffFeedback.DressAsBossDialogue(bubble, bubbleText, speaker)) return;
+
+        var next = (RectTransform)nextButton.transform;
+        next.anchoredPosition = new Vector2(-PanelNextRight, PanelNextBottom);
+
+        // 다음 버튼 바탕: 어두운 팝업 홈 그림 대신 덱·도감 버튼과 같은 나무 버튼(대사창 나무 테두리와 어울리고 더 밝다)
+        Image nextImage = nextButton.targetGraphic as Image;
+        Sprite wood = DebuffFeedback.WoodButtonFrame();
+        if (nextImage != null && wood != null)
+        {
+            nextImage.sprite = wood;
+            nextImage.type = Image.Type.Sliced;
+            nextImage.fillCenter = true;
+            nextImage.pixelsPerUnitMultiplier = 1f;
+        }
+
+        // 글자는 판 안쪽에 두고, 오른쪽은 다음 버튼 자리를 비운다(다음 버튼이 없는 단계도 같은 자리)
+        RectTransform text = bubbleText.rectTransform;
+        text.anchorMin = Vector2.zero;
+        text.anchorMax = Vector2.one;
+        text.offsetMin = new Vector2(PanelTextLeft, PanelTextBottom);
+        text.offsetMax = new Vector2(-(PanelNextRight + next.rect.width + PanelNextGap), -PanelTextTop);
     }
 
     void OnDestroy()
@@ -94,19 +158,107 @@ public class TutorialOverlay : MonoBehaviour
             && !dm.isCalculating && !dm.isStageClearing && dm.enemy != null && !dm.enemy.IsDead)
         {
             Show(Step.Roll);
+            return;
+        }
+
+        // 굴리기 뒤 주사위가 다 멈추면 킵 안내를 띄운다(신호가 안 와도 RollSettleMax가 지나면 띄운다).
+        if (waitingRollSettle)
+        {
+            float waited = Time.unscaledTime - rollClickedAt;
+            bool settled = !dm.IsDiceInputLocked && dm.IsSaveStateStable;
+            if (waited > RollSettleMax || (waited > RollSettleMin && settled))
+                Show(Step.Keep);
         }
     }
 
     void LateUpdate()
     {
+        bool visible = BoxVisible;
+        FadeBubble(visible);
+        CollectTargets();
         PlaceHighlight();
-        PlaceBubble();
+        PlaceBubble(visible);
+    }
+
+    // 말풍선은 행동 단계에서 다음을 눌러 내렸을 때와, 행동을 하고 결과를 기다리는 동안 숨는다.
+    bool BoxVisible => !boxHidden && !waitingRollSettle && !waitingTurnEnd;
+
+    static bool IsActionStep(Step s) =>
+        s == Step.MapRoll || s == Step.GoToBattle || s == Step.Roll || s == Step.Keep || s == Step.Finish || s == Step.Loot;
+
+    void FadeBubble(bool visible)
+    {
+        boxShown = Mathf.MoveTowards(boxShown, visible ? 1f : 0f, Time.unscaledDeltaTime / BoxFadeTime);
+        if (bubbleGroup == null) return;
+        bubbleGroup.alpha = boxShown;
+        bubbleGroup.interactable = visible;
+        bubbleGroup.blocksRaycasts = visible;
+    }
+
+    // 이번 프레임에 깜빡일 곳. 말풍선이 떠 있으면 예전처럼 단계의 대상 하나,
+    // 말풍선을 내렸으면 실제로 눌러야 할 곳(전투 칸들·아래 주사위들·보상 카드들)을 모두 모은다. 결과를 기다리는 동안은 없다.
+    void CollectTargets()
+    {
+        targets.Clear();
+        if (dm == null || waitingRollSettle || waitingTurnEnd) return;
+        if (!boxHidden)
+        {
+            if (target != null) targets.Add(target);
+            return;
+        }
+
+        switch (step)
+        {
+            case Step.GoToBattle:
+                if (dm.mapPanel != null)
+                {
+                    dm.mapPanel.CollectSelectableNodeRects(targets, true);
+                    if (targets.Count == 0) dm.mapPanel.CollectSelectableNodeRects(targets, false); // 갈 수 있는 전투 칸이 없으면 고를 수 있는 칸 전부
+                }
+                break;
+            case Step.Keep:
+                AddUnkeptDice();
+                break;
+            case Step.Loot:
+                AddLootCards();
+                break;
+            default:
+                if (target != null) targets.Add(target);
+                break;
+        }
+    }
+
+    void AddUnkeptDice()
+    {
+        var dice = dm.activeDiceList;
+        if (dice != null)
+        {
+            foreach (Dice die in dice)
+            {
+                if (die != null && !die.isKept && die.transform is RectTransform rect) targets.Add(rect);
+            }
+        }
+        if (targets.Count == 0 && dm.rollSlotParent is RectTransform tray) targets.Add(tray);
+    }
+
+    void AddLootCards()
+    {
+        LootSelectionPanel panel = dm.lootSelectionPanel;
+        if (panel == null || panel.choiceSlots == null) return;
+        foreach (LootChoiceSlot slot in panel.choiceSlots)
+        {
+            if (slot == null || !slot.gameObject.activeInHierarchy) continue;
+            RectTransform card = slot.cardBody != null ? slot.cardBody : slot.transform as RectTransform;
+            if (card != null) targets.Add(card);
+        }
     }
 
     void Show(Step next)
     {
         step = next;
         waitingTurnEnd = false;
+        waitingRollSettle = false;
+        boxHidden = false;
         bool hasNext = false;
         target = null;
         string text;
@@ -161,7 +313,8 @@ public class TutorialOverlay : MonoBehaviour
         }
 
         bubbleText.text = text;
-        nextButton.gameObject.SetActive(hasNext);
+        // 행동 단계의 다음 버튼은 말풍선을 내린다(OnNext)
+        nextButton.gameObject.SetActive(hasNext || IsActionStep(next));
     }
 
     string JourneyResultText(JourneyRollResult result)
@@ -188,6 +341,15 @@ public class TutorialOverlay : MonoBehaviour
             case Step.Reroll: Show(Step.Score); break;
             case Step.Score: Show(Step.Finish); break;
             case Step.Outro: EndTutorial(); break;
+            // 행동 단계: 말풍선만 내리고, 행동을 기다린다(눌러야 할 곳은 또렷하게 깜빡인다)
+            case Step.MapRoll:
+            case Step.GoToBattle:
+            case Step.Roll:
+            case Step.Keep:
+            case Step.Finish:
+            case Step.Loot:
+                boxHidden = true;
+                break;
         }
     }
 
@@ -203,9 +365,12 @@ public class TutorialOverlay : MonoBehaviour
         if (step < Step.Roll) Show(Step.Roll);
     }
 
+    // 굴리기를 누르면 말풍선을 내리고, 주사위가 다 멈추면 킵 안내를 띄운다(Update).
     void OnRollClicked()
     {
-        if (step == Step.Roll) Show(Step.Keep);
+        if (step != Step.Roll || waitingRollSettle) return;
+        waitingRollSettle = true;
+        rollClickedAt = Time.unscaledTime;
     }
 
     void OnDiceChanged()
@@ -251,31 +416,75 @@ public class TutorialOverlay : MonoBehaviour
         SceneManager.LoadScene("Lobby");
     }
 
-    // 강조 테두리를 대상 크기에 맞춰 덮고 알파를 천천히 깜빡인다.
+    // 강조 테두리를 대상마다 하나씩 크기에 맞춰 덮고 깜빡인다.
+    // 말풍선이 떠 있으면 예전처럼 은은하게, 내렸으면 거의 사라졌다 나타날 만큼 또렷하게 + 살짝 커졌다 작아진다.
     void PlaceHighlight()
     {
-        Rect area = default;
-        bool visible = target != null && target.gameObject.activeInHierarchy && TryLocalRect(target, out area);
-        if (highlight.gameObject.activeSelf != visible) highlight.gameObject.SetActive(visible);
-        if (!visible) return;
+        targetAreas.Clear();
+        float alpha, scale;
+        if (boxHidden)
+        {
+            float wave = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * StrongBlinkSpeed);
+            alpha = Mathf.Lerp(StrongAlphaMin, 1f, wave);
+            scale = 1f + StrongScale * wave;
+        }
+        else
+        {
+            alpha = 0.55f + 0.45f * Mathf.Sin(Time.unscaledTime * CalmBlinkSpeed);
+            scale = 1f;
+        }
 
-        RectTransform frame = highlight.rectTransform;
-        frame.anchoredPosition = area.center;
-        frame.sizeDelta = area.size + Vector2.one * HighlightPad * 2f;
-        Color color = highlight.color;
-        color.a = 0.55f + 0.45f * Mathf.Sin(Time.unscaledTime * 3f);
-        highlight.color = color;
+        int used = 0;
+        for (int i = 0; i < targets.Count; i++)
+        {
+            RectTransform t = targets[i];
+            if (t == null || !t.gameObject.activeInHierarchy || !TryLocalRect(t, out Rect area)) continue;
+            Image frame = FrameAt(used++);
+            if (!frame.gameObject.activeSelf) frame.gameObject.SetActive(true);
+            RectTransform rect = frame.rectTransform;
+            rect.anchoredPosition = area.center;
+            rect.sizeDelta = area.size + Vector2.one * HighlightPad * 2f;
+            rect.localScale = new Vector3(scale, scale, 1f);
+            Color color = frame.color;
+            color.a = alpha;
+            frame.color = color;
+            targetAreas.Add(area);
+        }
+        for (int i = used; i < frames.Count; i++)
+        {
+            if (frames[i] != null && frames[i].gameObject.activeSelf) frames[i].gameObject.SetActive(false);
+        }
+    }
+
+    // i번째 강조 테두리. 모자라면 프리팹의 highlight를 복제해 바로 뒤에 둔다.
+    Image FrameAt(int i)
+    {
+        while (frames.Count <= i)
+        {
+            Image copy = Instantiate(highlight, highlight.transform.parent);
+            copy.name = highlight.name + " " + frames.Count;
+            copy.transform.SetSiblingIndex(frames[frames.Count - 1].transform.GetSiblingIndex() + 1);
+            frames.Add(copy);
+        }
+        return frames[i];
     }
 
     // 말풍선은 화면 아래 가운데. 강조 대상과 겹치면 위로 옮긴다.
-    void PlaceBubble()
+    // 위·아래 자리는 말풍선이 보일 때만 다시 정하고(사라지는 도중에 자리가 튀지 않게), 사라질 때는 가까운 화면 가장자리 쪽으로 밀려난다.
+    void PlaceBubble(bool visible)
     {
         Rect screen = root.rect;
         Vector2 size = bubble.rect.size;
         var bottom = new Rect(-size.x * 0.5f, screen.yMin + BubbleMargin, size.x, size.y);
-        bool overlaps = highlight.gameObject.activeSelf && TryLocalRect(target, out Rect area) && area.Overlaps(bottom);
-        float y = overlaps ? screen.yMax - BubbleMargin - size.y * 0.5f : bottom.center.y;
-        bubble.anchoredPosition = new Vector2(0f, y);
+        if (visible)
+        {
+            bool overlaps = false;
+            for (int i = 0; i < targetAreas.Count && !overlaps; i++) overlaps = targetAreas[i].Overlaps(bottom);
+            boxAtTop = overlaps;
+        }
+        float y = boxAtTop ? screen.yMax - BubbleMargin - size.y * 0.5f : bottom.center.y;
+        float slide = (1f - boxShown) * BoxSlide;
+        bubble.anchoredPosition = new Vector2(0f, boxAtTop ? y + slide : y - slide);
     }
 
     // 다른 캔버스의 RectTransform을 이 오버레이 루트 기준 사각형으로 바꾼다.
