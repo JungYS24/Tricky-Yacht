@@ -2,6 +2,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using System.Collections;
 using UnityEngine.UI;
+using TMPro;
 
 public class LobbyManager : MonoBehaviour
 {
@@ -13,6 +14,8 @@ public class LobbyManager : MonoBehaviour
 
     [Header("이어하기 버튼")]
     public Button continueButton; // 이어하기 버튼 연결용
+    TMP_Text continueLabel;       // 버튼 그림에 글자가 없어 자식 TMP로 '이어하기'를 띄운다
+    Color continueLabelColor;
 
     //public void OnStartButtonClick()
     //{
@@ -33,7 +36,17 @@ public class LobbyManager : MonoBehaviour
     {
         if (continueButton != null)
         {
-            continueButton.interactable = PlayerPrefs.HasKey("TrickYacht_Save");
+            bool hasSave = PlayerPrefs.HasKey("TrickYacht_Save");
+            continueButton.interactable = hasSave;
+
+            // 버튼 색 전환(ColorTint)은 버튼 그림에만 걸리므로, 글자도 같은 비활성 색으로 흐리게 맞춘다.
+            if (continueLabel == null)
+            {
+                continueLabel = continueButton.GetComponentInChildren<TMP_Text>(true);
+                if (continueLabel != null) continueLabelColor = continueLabel.color;
+            }
+            if (continueLabel != null)
+                continueLabel.color = hasSave ? continueLabelColor : continueLabelColor * continueButton.colors.disabledColor;
         }
     }
 
