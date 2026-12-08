@@ -6,12 +6,13 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 
-// 조우자 종류를 구분하기 위한 Enum (데블 다이스 제외)
+// 조우자 종류를 구분하기 위한 Enum. 세이브에 int로 들어가므로 새 값은 맨 뒤에만 추가한다.
+// DevilDice: 일반 풀과 따로 확률(BalanceConfig.devilDiceEncounterChance)로 나오는 조우자. 보스전 데블 다이스와 같은 그림을 쓴다.
 public enum EncounterType
 {
     Clown, AbyssDealer, BlindFortuneTeller, Poacher,
     SacrificedGirl, Alchemist, WishWanderer, ForgottenExplorer,
-    MadHatter, RustyCaptain
+    MadHatter, RustyCaptain, DevilDice
 }
 
 // 인스펙터에서 조우자 데이터를 쉽게 세팅하기 위한 클래스
@@ -47,6 +48,28 @@ public class EncounterEventPanel : MonoBehaviour
     [Header("조우자 데이터베이스")]
     public List<EncounterData> encounterDatabase = new List<EncounterData>();
     private EncounterData currentEncounter;
+
+    [Header("테스트")]
+    [Tooltip("켜면 조우 칸마다 데블 다이스가 나온다(바이옴 기록·확률 무시)")]
+    public bool testForceDevilDice;
+    [Tooltip("데블 다이스 거래 종류 고정. -1 이면 무작위 (0 영혼의 판돈 / 1 악마의 야바위 / 2 사기 주사위 거래)")]
+    public int testDevilDiceVariant = -1;
+
+    const int DevilDiceVariantCount = 3;
+    const int DevilDiceCommonLines = 3; // 데블 다이스 공통 등장 대사 줄 수(그 뒤에 변형 대사가 이어진다)
+    // 보스 그림 한 칸(352x256)을 다른 조우자(256x256 → 512x512)와 같은 2배로 보여 준다.
+    static readonly Vector2 DevilDiceImageSize = new Vector2(704f, 512f);
+
+    int currentVariant;  // 데블 다이스 거래 종류
+    bool resultPhase;    // 데블 다이스: 선택 뒤 결과 대사 한 줄을 보여 주는 중
+
+    // 보스 애니메이션(SpriteRenderer용)을 조우 화면(UI Image)에 그대로 보여 주기 위한 거울
+    Image encounterImage;
+    SpriteRenderer spriteMirror;
+    bool mirrorSprite;
+    Vector2 encounterImageBaseSize;
+    bool encounterImageBaseSaved;
+    bool encounterImageBasePreserve;
 
     [Header("전체 화면 및 대화 UI")]
     public GameObject fullScreenBackground;
@@ -96,6 +119,10 @@ public class EncounterEventPanel : MonoBehaviour
         if (choiceAText != null) choiceATextColor = choiceAText.color;
         if (choiceBText != null) choiceBTextColor = choiceBText.color;
 
+        // 선택지는 조우자별 효과음(EncounterSfx)을 내므로 일반 버튼 클릭음과 겹치지 않게 끈다.
+        MuteButtonClick(choiceAButton);
+        MuteButtonClick(choiceBButton);
+
         ApplyDialogSkin();
         ApplyEncounterTextScale();
 
@@ -114,36 +141,102 @@ public class EncounterEventPanel : MonoBehaviour
     {
         gameObject.SetActive(true);
         dialogueIndex = 0;
+        resultPhase = false;
 
-        // 현재 바이옴에 등장 가능한 조우자들만 필터링
-        List<EncounterData> possibleEncounters = encounterDatabase
-            .Where(e => e.appearBiomes.Contains(currentBiome))
-            .ToList();
-
-        if (possibleEncounters.Count > 0)
-        {
-            // 조건에 맞는 조우자 중 랜덤 1명 선택
-            currentEncounter = possibleEncounters[Random.Range(0, possibleEncounters.Count)];
-        }
-        else
+        currentEncounter = PickEncounter(currentBiome, out currentVariant);
+        if (currentEncounter == null)
         {
             Debug.LogWarning("현재 바이옴에 등장 가능한 조우자가 없습니다!");
             EndEvent();
             return;
         }
 
-        // 선택된 조우자의 외형으로 UI 교체
-        if (encounterSpriteRenderer != null && currentEncounter.encounterSprite != null)
+        ApplyEncounterLook(currentEncounter);
+        EncounterSfx.Play(currentEncounter.type, EncounterSfxMoment.Appear, currentVariant);
+
+        if (fullScreenBackground != null) fullScreenBackground.SetActive(true);
+        if (dialogueRoot != null) dialogueRoot.SetActive(true);
+        if (choiceRoot != null) choiceRoot.SetActive(false);
+
+        // 뽑은 조우자(선택 전)를 바로 저장해, 이어하기로 다시 뽑아 좋은 조우자를 고르는 일을 막는다.
+        if (!TutorialMode.Active && GameSaveManager.Instance != null && diceManager != null)
+            GameSaveManager.Instance.SaveGame(diceManager, InventoryManager.Instance, diceManager.shopManager);
+
+        UpdateDialogue();
+    }
+
+    // 이번 바이옴에서 아직 만나지 않은 조우자를 뽑는다(EncounterHistory). 선택 전 조우자가 저장돼 있으면 그 조우자를 다시 띄운다.
+    EncounterData PickEncounter(BiomeType biome, out int variant)
+    {
+        variant = 0;
+        List<EncounterData> inBiome = encounterDatabase
+            .Where(e => e != null && e.appearBiomes != null && e.appearBiomes.Contains(biome))
+            .ToList();
+        EncounterData devil = inBiome.Find(e => e.type == EncounterType.DevilDice);
+        List<EncounterData> normal = inBiome.Where(e => e.type != EncounterType.DevilDice).ToList();
+
+        // 튜토리얼은 기록을 쓰지 않고 예전처럼 일반 조우자 중 무작위(데블 다이스 없음).
+        if (TutorialMode.Active || diceManager == null)
+            return normal.Count > 0 ? normal[Random.Range(0, normal.Count)] : null;
+
+        EncounterHistory history = diceManager.encounterHistory ??= new EncounterHistory();
+        history.EnsureBiome(diceManager.stageProgression.biomeIndex);
+
+        if (testForceDevilDice && devil != null)
         {
-            encounterSpriteRenderer.sprite = currentEncounter.encounterSprite;
+            variant = RollDevilVariant();
+            history.MarkSeen((int)EncounterType.DevilDice);
+            history.SetPending((int)EncounterType.DevilDice, variant);
+            return devil;
         }
+
+        if (history.HasPending)
+        {
+            EncounterData resumed = inBiome.Find(e => (int)e.type == history.pendingType);
+            if (resumed != null)
+            {
+                variant = Mathf.Clamp(history.pendingVariant, 0, DevilDiceVariantCount - 1);
+                return resumed;
+            }
+            history.ClearPending();
+        }
+
+        int picked = history.Pick(
+            normal.Select(e => (int)e.type).ToList(),
+            (int)EncounterType.DevilDice,
+            devil != null,
+            BalanceConfig.Current.devilDiceEncounterChance,
+            () => Random.value,
+            n => Random.Range(0, n));
+        if (picked < 0) return null;
+
+        EncounterData data = inBiome.Find(e => (int)e.type == picked);
+        if (data != null && data.type == EncounterType.DevilDice) variant = RollDevilVariant();
+        history.SetPending(picked, variant);
+        return data;
+    }
+
+    int RollDevilVariant()
+    {
+        if (testDevilDiceVariant >= 0) return Mathf.Clamp(testDevilDiceVariant, 0, DevilDiceVariantCount - 1);
+        return Random.Range(0, DevilDiceVariantCount);
+    }
+
+    // 선택된 조우자의 외형으로 UI 교체
+    void ApplyEncounterLook(EncounterData data)
+    {
+        if (encounterSpriteRenderer != null && data.encounterSprite != null)
+            encounterSpriteRenderer.sprite = data.encounterSprite;
+
+        bool devil = data.type == EncounterType.DevilDice;
+        ApplyDevilDiceImage(devil, data.encounterSprite);
 
         if (encounterAnimator != null)
         {
-            if (currentEncounter.animatorController != null)
+            if (data.animatorController != null)
             {
                 // 전용 애니메이션이 있다면 컨트롤러를 갈아끼우고 재생
-                encounterAnimator.runtimeAnimatorController = currentEncounter.animatorController;
+                encounterAnimator.runtimeAnimatorController = data.animatorController;
                 encounterAnimator.enabled = true;
                 encounterAnimator.speed = 1f;
             }
@@ -153,12 +246,58 @@ public class EncounterEventPanel : MonoBehaviour
                 encounterAnimator.enabled = false;
             }
         }
+    }
 
-        if (fullScreenBackground != null) fullScreenBackground.SetActive(true);
-        if (dialogueRoot != null) dialogueRoot.SetActive(true);
-        if (choiceRoot != null) choiceRoot.SetActive(false);
+    // 데블 다이스는 보스전 기본 페이즈 애니메이션(AC_DevilDice_P1)을 그대로 쓴다. 그 애니메이션은 SpriteRenderer 그림을 바꾸므로
+    // 조우 그림 오브젝트에 보이지 않는 SpriteRenderer를 붙여 받아 두고, 매 프레임 UI Image에 옮겨 그린다(에셋 복제 없음).
+    // 그림 한 칸이 가로로 길어서 데블 다이스일 때만 Image 크기를 바꾸고, 다른 조우자는 원래 크기로 되돌린다.
+    void ApplyDevilDiceImage(bool devil, Sprite firstSprite)
+    {
+        if (encounterAnimator == null) return;
+        if (encounterImage == null) encounterImage = encounterAnimator.GetComponent<Image>();
+        if (encounterImage == null) return;
 
-        UpdateDialogue();
+        RectTransform rect = encounterImage.rectTransform;
+        if (!encounterImageBaseSaved)
+        {
+            encounterImageBaseSize = rect.sizeDelta;
+            encounterImageBasePreserve = encounterImage.preserveAspect;
+            encounterImageBaseSaved = true;
+        }
+
+        mirrorSprite = devil;
+        if (devil)
+        {
+            if (spriteMirror == null)
+            {
+                spriteMirror = encounterAnimator.GetComponent<SpriteRenderer>();
+                if (spriteMirror == null) spriteMirror = encounterAnimator.gameObject.AddComponent<SpriteRenderer>();
+            }
+            spriteMirror.enabled = false; // 그림만 받고 직접 그리지는 않는다
+            spriteMirror.sprite = firstSprite;
+            if (firstSprite != null) encounterImage.sprite = firstSprite;
+            rect.sizeDelta = DevilDiceImageSize;
+            encounterImage.preserveAspect = true;
+        }
+        else
+        {
+            rect.sizeDelta = encounterImageBaseSize;
+            encounterImage.preserveAspect = encounterImageBasePreserve;
+        }
+    }
+
+    void LateUpdate()
+    {
+        if (!mirrorSprite || spriteMirror == null || encounterImage == null) return;
+        Sprite sprite = spriteMirror.sprite;
+        if (sprite != null && encounterImage.sprite != sprite) encounterImage.sprite = sprite;
+    }
+
+    static void MuteButtonClick(Button button)
+    {
+        if (button == null) return;
+        ButtonSoundPlayer player = button.GetComponent<ButtonSoundPlayer>();
+        if (player != null) player.clickSound = null;
     }
 
     private void UpdateDialogue()
@@ -185,7 +324,7 @@ public class EncounterEventPanel : MonoBehaviour
 
     string GetDialogueLine(int index)
     {
-        string locLine = GetEncounterDialogue(currentEncounter.type, index);
+        string locLine = GetEncounterDialogue(currentEncounter.type, index, currentVariant);
         if (!string.IsNullOrEmpty(locLine))
             return locLine;
 
@@ -226,6 +365,15 @@ public class EncounterEventPanel : MonoBehaviour
         if (typingRoutine != null)
         {
             FinishTyping();
+            return;
+        }
+
+        // 데블 다이스 결과 대사를 다 봤으면 닫는다.
+        if (resultPhase)
+        {
+            resultPhase = false;
+            StopTyping();
+            EndEvent();
             return;
         }
 
@@ -298,8 +446,12 @@ public class EncounterEventPanel : MonoBehaviour
         if (encounterAnimator != null && encounterAnimator.enabled)
             encounterAnimator.speed = 0f; // 대화가 끝나고 선택지가 나오면 애니메이션 정지
 
-        string locA = GetEncounterChoice(currentEncounter.type, true);
-        string locB = GetEncounterChoice(currentEncounter.type, false);
+        string locA = GetEncounterChoice(currentEncounter.type, true, currentVariant);
+        string locB = GetEncounterChoice(currentEncounter.type, false, currentVariant);
+        // 데블 다이스 사기 주사위 B: 골드가 모자라면 "그냥 떠나기"로 보여 준다.
+        if (currentEncounter.type == EncounterType.DevilDice && currentVariant == 2
+            && diceManager.shopManager.currentGold < EncounterChoiceEffects.DevilCrookedSlotCost)
+            locB = GetEncounterText(GetEncounterKeyPrefix(EncounterType.DevilDice) + "_V2_CHOICE_B_POOR") ?? locB;
         if (choiceAText != null) choiceAText.text = !string.IsNullOrEmpty(locA) ? locA : currentEncounter.choiceAText;
         if (choiceBText != null) choiceBText.text = !string.IsNullOrEmpty(locB) ? locB : currentEncounter.choiceBText;
 
@@ -411,30 +563,41 @@ public class EncounterEventPanel : MonoBehaviour
             case EncounterType.ForgottenExplorer: return "ENC_FORGOTTEN_EXPLORER";
             case EncounterType.MadHatter: return "ENC_MAD_HATTER";
             case EncounterType.RustyCaptain: return "ENC_RUSTY_CAPTAIN";
+            // 보스전 대사(ENC_DEVIL_DICE_INTRO_*)와 키가 겹치지 않게 _ENC 를 붙인다.
+            case EncounterType.DevilDice: return "ENC_DEVIL_DICE_ENC";
             default: return null;
         }
     }
 
-    private static string GetEncounterDialogue(EncounterType type, int index)
+    // 데블 다이스는 공통 등장 대사(_DLG_01~03) 뒤에 거래 종류별 대사(_V{n}_DLG_01~)가 이어진다. 다른 조우자는 variant를 쓰지 않는다.
+    private static string GetEncounterDialogue(EncounterType type, int index, int variant)
     {
         string prefix = GetEncounterKeyPrefix(type);
         if (string.IsNullOrEmpty(prefix))
             return null;
 
-        string key = prefix + "_DLG_" + (index + 1).ToString("D2");
-        LocalizationManager.TryGetLocalized(LocalizationManager.EncounterTable, key, out string value);
-        return value;
+        string key;
+        if (type == EncounterType.DevilDice && index >= DevilDiceCommonLines)
+            key = prefix + "_V" + variant + "_DLG_" + (index - DevilDiceCommonLines + 1).ToString("D2");
+        else
+            key = prefix + "_DLG_" + (index + 1).ToString("D2");
+        return GetEncounterText(key);
     }
 
-    private static string GetEncounterChoice(EncounterType type, bool choiceA)
+    private static string GetEncounterChoice(EncounterType type, bool choiceA, int variant)
     {
         string prefix = GetEncounterKeyPrefix(type);
         if (string.IsNullOrEmpty(prefix))
             return null;
 
-        string key = prefix + (choiceA ? "_CHOICE_A" : "_CHOICE_B");
+        if (type == EncounterType.DevilDice) prefix += "_V" + variant;
+        return GetEncounterText(prefix + (choiceA ? "_CHOICE_A" : "_CHOICE_B"));
+    }
+
+    private static string GetEncounterText(string key)
+    {
         LocalizationManager.TryGetLocalized(LocalizationManager.EncounterTable, key, out string value);
-        return value;
+        return string.IsNullOrEmpty(value) ? null : value;
     }
 
     private bool CheckChoiceACondition(EncounterType type)
@@ -444,8 +607,75 @@ public class EncounterEventPanel : MonoBehaviour
             case EncounterType.Clown: return diceManager.masterDeck.Count >= 4;
             // 여정 주사위는 희생할 수 없으므로 지울 수 있는 주사위가 2개 이상 있어야 한다.
             case EncounterType.SacrificedGirl: return diceManager.deckManager.RemovableCount() >= 2;
+            // 데블 다이스 야바위 A는 150골드가 있어야 건다.
+            case EncounterType.DevilDice:
+                return currentVariant != 1 || diceManager.shopManager.currentGold >= EncounterChoiceEffects.DevilShellGameCost;
             default: return true;
         }
+    }
+
+    // 선택지를 고르면 이어하기용 "선택 전 조우자" 기록을 지운다.
+    void BeginChoice()
+    {
+        if (diceManager != null && diceManager.encounterHistory != null)
+            diceManager.encounterHistory.ClearPending();
+        EncounterSfx.Play(currentEncounter.type, EncounterSfxMoment.ChoiceClick, currentVariant);
+    }
+
+    // 데블 다이스: 거래 효과를 적용하고 결과 대사 한 줄을 보여 준 뒤(다음 누르면) 닫는다.
+    void ResolveDevilDice(bool choiceA)
+    {
+        bool success = true;
+        string suffix;
+        switch (currentVariant)
+        {
+            case 0:
+                if (choiceA) EncounterChoiceEffects.DevilSoulStakeA(diceManager);
+                else EncounterChoiceEffects.DevilSoulStakeB(diceManager);
+                suffix = choiceA ? "_RESULT_A" : "_RESULT_B";
+                break;
+            case 1:
+                if (choiceA)
+                {
+                    success = EncounterChoiceEffects.DevilShellGameA(diceManager);
+                    suffix = success ? "_RESULT_A_WIN" : "_RESULT_A_LOSE";
+                }
+                else
+                {
+                    EncounterChoiceEffects.DevilShellGameB(diceManager);
+                    suffix = "_RESULT_B";
+                }
+                break;
+            default:
+                if (choiceA)
+                {
+                    EncounterChoiceEffects.DevilCrookedTradeA(diceManager);
+                    suffix = "_RESULT_A";
+                }
+                else
+                {
+                    success = EncounterChoiceEffects.DevilCrookedTradeB(diceManager);
+                    suffix = success ? "_RESULT_B" : "_RESULT_B_POOR";
+                }
+                break;
+        }
+
+        EncounterSfx.Play(EncounterType.DevilDice, choiceA ? EncounterSfxMoment.ResultA : EncounterSfxMoment.ResultB, currentVariant, success);
+        UpdateUIAfterChoice();
+
+        string line = GetEncounterText(GetEncounterKeyPrefix(EncounterType.DevilDice) + "_V" + currentVariant + suffix);
+        if (string.IsNullOrEmpty(line))
+        {
+            EndEvent();
+            return;
+        }
+
+        if (choiceRoot != null) choiceRoot.SetActive(false);
+        if (dialogueRoot != null) dialogueRoot.SetActive(true);
+        if (encounterAnimator != null && encounterAnimator.enabled) encounterAnimator.speed = 1f;
+        resultPhase = true;
+        hasNextLine = true; // ▼ 를 보여 "누르면 닫힘"을 알린다
+        StartTyping(line);
     }
 
     // 선택지 A: 효과는 EncounterChoiceEffects가 적용하고, 연출이 필요한 조우자(어릿광대·제물 소녀)는 여기서 연출을 띄운다.
@@ -453,6 +683,13 @@ public class EncounterEventPanel : MonoBehaviour
     {
         if (choiceAButton != null) choiceAButton.gameObject.SetActive(false);
         if (choiceBButton != null) choiceBButton.gameObject.SetActive(false);
+        BeginChoice();
+
+        if (currentEncounter.type == EncounterType.DevilDice)
+        {
+            ResolveDevilDice(true);
+            return;
+        }
 
         bool waitCoroutine = false; // 코루틴 대기를 위한 플래그
 
@@ -510,6 +747,8 @@ public class EncounterEventPanel : MonoBehaviour
                 break;
         }
 
+        EncounterSfx.Play(currentEncounter.type, EncounterSfxMoment.ResultA, currentVariant);
+
         // 코루틴으로 대기해야 하는 조우자(어릿광대)가 아닐 때만 즉시 UI 갱신 및 이벤트 종료
         if (!waitCoroutine)
         {
@@ -521,6 +760,16 @@ public class EncounterEventPanel : MonoBehaviour
     // 선택지 B: 효과는 EncounterChoiceEffects가 적용한다. 연출이 필요한 B는 없다.
     private void OnChoiceBSelected()
     {
+        BeginChoice();
+
+        if (currentEncounter.type == EncounterType.DevilDice)
+        {
+            if (choiceAButton != null) choiceAButton.gameObject.SetActive(false);
+            if (choiceBButton != null) choiceBButton.gameObject.SetActive(false);
+            ResolveDevilDice(false);
+            return;
+        }
+
         switch (currentEncounter.type)
         {
             case EncounterType.AbyssDealer:
@@ -546,6 +795,7 @@ public class EncounterEventPanel : MonoBehaviour
                 break;
         }
 
+        EncounterSfx.Play(currentEncounter.type, EncounterSfxMoment.ResultB, currentVariant);
         UpdateUIAfterChoice();
         EndEvent();
     }

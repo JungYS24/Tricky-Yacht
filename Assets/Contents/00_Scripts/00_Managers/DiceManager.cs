@@ -108,6 +108,11 @@ public class DiceManager : MonoBehaviour
     [HideInInspector] public int rewardLegendaryPity = 0; // 전리품 레전드 천장: 보스 화면을 뺀, 레전드가 안 나온 연속 화면 수
     [HideInInspector] public int perfumerWeaknessTurns = 0; // 조향사 시련 턴 수
     [HideInInspector] public bool isNextShopFree = false; //녹슨 닻의 선장 무료 상점
+    [HideInInspector] public int permanentRerollDelta = 0; // 전투 최대 리롤 영구 증감(심연의 딜러 B +1, 데블 다이스 사기 주사위 A -1)
+    [HideInInspector] public int nextCombatRerollPenalty = 0; // 데블 다이스 야바위 B: 다음 전투 한 번만 최대 리롤 감소
+    [HideInInspector] public int nextShopFreeSlots = 0; // 데블 다이스 사기 주사위 B: 다음 상점 진열품 몇 개를 0원으로(상점을 닫으면 끔)
+    // 바이옴 안 조우자 중복 방지 기록(세이브됨)
+    [System.NonSerialized] public EncounterHistory encounterHistory = new EncounterHistory();
 
 
     [HideInInspector] public bool isStageClearing = false; // 중복 클리어 방지용 스위치
@@ -401,7 +406,9 @@ public class DiceManager : MonoBehaviour
         }
 
         currentRerolls = 0;
-        maxRerolls = defaultMaxRerolls;
+        // 조우자 효과: 영구 리롤 증감 + 다음 전투 한 번만 리롤 감소(적용 후 끔)
+        maxRerolls = Mathf.Max(0, defaultMaxRerolls + permanentRerollDelta - nextCombatRerollPenalty);
+        nextCombatRerollPenalty = 0;
         isPeppermintActive = false;
         pendingPeppermintSuccess = false;
         snackBonusFigureDropRate = 0f;

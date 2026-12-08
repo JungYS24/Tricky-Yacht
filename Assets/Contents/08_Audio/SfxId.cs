@@ -32,5 +32,7 @@ public enum SfxId
     Hit_Spirit,
     Boss_Devour,
     Boss_CurseBrand,
-    Boss_Shatter
+    Boss_Shatter,
+    Wood_Impact, // 기존 Cue_Heavy_wood_impact (조우 등장음)
+    Snack_Use    // 기존 Cue_Coin_UseSnack (조우 스낵 보상음)
 }

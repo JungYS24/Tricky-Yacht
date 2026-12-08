@@ -36,7 +36,8 @@ public static class EncounterChoiceEffects
 
     public static void AbyssDealerB(DiceManager dice)
     {
-        dice.maxRerolls++;
+        // 조우는 전투 밖에서 일어나고 전투 시작 때 최대 리롤을 다시 정하므로, 영구 증감값에 더해야 다음 전투부터 남는다.
+        dice.permanentRerollDelta++;
     }
 
     // ===== 눈먼 점술가 =====
@@ -171,39 +172,7 @@ public static class EncounterChoiceEffects
             if (DeckManager.IsProtected(d)) continue;
 
             // 2. 주사위 눈금 종류 랜덤 (로우, 하이, 홀수, 짝수, 고정, 기본)
-            int diceStyle = Random.Range(0, 6);
-            switch (diceStyle)
-            {
-                case 0: // 기본 주사위
-                    d.faceValues = new int[] { 1, 2, 3, 4, 5, 6 };
-                    d.specialEffect = SpecialDieEffect.None;
-                    break;
-                case 1: // 로우 주사위
-                    d.faceValues = new int[] { 1, 1, 2, 2, 3, 3 };
-                    d.specialEffect = SpecialDieEffect.None;
-                    break;
-                case 2: // 하이 주사위
-                    d.faceValues = new int[] { 4, 4, 5, 5, 6, 6 };
-                    d.specialEffect = SpecialDieEffect.None;
-                    break;
-                case 3: // 짝수 주사위
-                    d.faceValues = new int[] { 2, 2, 4, 4, 6, 6 };
-                    d.specialEffect = SpecialDieEffect.Even;
-                    break;
-                case 4: // 홀수 주사위
-                    d.faceValues = new int[] { 1, 1, 3, 3, 5, 5 };
-                    d.specialEffect = SpecialDieEffect.Odd;
-                    break;
-                case 5: // 고정 주사위
-                    int fixedNum = Random.Range(1, 7);
-                    d.faceValues = new int[] { fixedNum, fixedNum, fixedNum, fixedNum, fixedNum, fixedNum };
-                    d.specialEffect = SpecialDieEffect.None;
-                    break;
-            }
-
-            // 기존에 씌워져있던 스킨(가짜주사위 등)이 있으면 숫자가 안 보일 수 있으므로 초기화
-            d.customDiceShell = null;
-            d.customFaceSprites = null;
+            RandomizeFaces(d);
         }
 
         // 필드 파티클 강제 새로고침
@@ -304,6 +273,179 @@ public static class EncounterChoiceEffects
                 if (randomSnack != null) InventoryManager.Instance.AddItem(randomSnack);
             }
         }
+    }
+
+    // ===== 데블 다이스 (변형 3가지 × A/B) =====
+    const float DevilSoulMaxHpLoss = 0.15f;     // V0 A: 최대 체력 영구 감소율
+    const int DevilSoulPrismCoats = 2;          // V0 A: 프리즘 코팅 주사위 수
+    const int DevilSoulFallbackDarkCoats = 2;   // V0 A: 에픽+ 피규어가 없을 때 대신 다크 코팅
+    const float DevilSoulHpCost = 0.10f;        // V0 B: 현재 체력 지불율
+    public const int DevilShellGameCost = 150;  // V1 A: 지불 골드
+    const int DevilShellWinTickets = 2;         // V1 A 당첨: 족보 티켓 수
+    const int DevilShellLoseDice = 3;           // V1 A 꽝: 눈금을 바꿀 주사위 수
+    const int DevilCrookedGold = 400;           // V2 A: 지급 골드
+    public const int DevilCrookedSlotCost = 100; // V2 B: 지불 골드
+    const int DevilCrookedFreeSlots = 2;        // V2 B: 다음 상점 무료 진열품 수
+
+    static readonly Color PrismCoatColor = Color.white;
+    static readonly Color DarkCoatColor = new Color32(43, 42, 26, 255);
+
+    // V0 A 영혼의 판돈: 최대 체력 15% 영구 감소 → 미보유 에픽 이상 피규어 1개 + 주사위 2개 프리즘 코팅.
+    // 미보유 에픽+ 피규어가 없으면 다크 코팅 2개를 더 준다. 피규어를 줬으면 true.
+    public static bool DevilSoulStakeA(DiceManager dice)
+    {
+        dice.playerMaxHP = Mathf.Max(1, dice.playerMaxHP - Mathf.FloorToInt(dice.playerMaxHP * DevilSoulMaxHpLoss));
+        if (dice.currentPlayerHP > dice.playerMaxHP)
+            dice.currentPlayerHP = dice.playerMaxHP;
+
+        bool gotFigure = false;
+        if (dice.shopManager != null && dice.shopManager.allItemsPool != null && InventoryManager.Instance != null)
+        {
+            List<FigureItemSO> epicPlus = dice.shopManager.allItemsPool
+                .OfType<FigureItemSO>()
+                .Where(f => f != null && f.grade >= ItemGrade.Epic && !InventoryManager.Instance.ownedFigures.Contains(f))
+                .ToList();
+            if (epicPlus.Count > 0)
+                gotFigure = InventoryManager.Instance.AddItem(epicPlus[Random.Range(0, epicPlus.Count)]);
+        }
+
+        CoatRandomDice(dice, DevilSoulPrismCoats, DiceType.Prism, PrismCoatColor);
+        if (!gotFigure)
+            CoatRandomDice(dice, DevilSoulFallbackDarkCoats, DiceType.Dark, DarkCoatColor);
+        return gotFigure;
+    }
+
+    // V0 B: 현재 체력 10% 지불 → 주사위 1개 다크 코팅
+    public static void DevilSoulStakeB(DiceManager dice)
+    {
+        dice.currentPlayerHP = Mathf.Max(1, dice.currentPlayerHP - Mathf.FloorToInt(dice.currentPlayerHP * DevilSoulHpCost));
+        CoatRandomDice(dice, 1, DiceType.Dark, DarkCoatColor);
+    }
+
+    // V1 A 악마의 야바위: 150골드 지불 → 50% 족보 티켓 2장 / 50% 주사위 3개 눈금 무작위 재구성. 당첨이면 true.
+    public static bool DevilShellGameA(DiceManager dice)
+    {
+        dice.shopManager.currentGold -= DevilShellGameCost;
+        bool win = Random.value < 0.5f;
+        if (win)
+        {
+            for (int i = 0; i < DevilShellWinTickets; i++) GiveRandomTicket(dice);
+        }
+        else
+        {
+            List<DiceData1> targets = dice.masterDeck
+                .Where(d => d != null && !DeckManager.IsProtected(d) && !d.IsDebuff)
+                .OrderBy(_ => Random.value)
+                .Take(DevilShellLoseDice)
+                .ToList();
+            foreach (DiceData1 d in targets) RandomizeFaces(d);
+        }
+        return win;
+    }
+
+    // V1 B: 족보 티켓 1장, 다음 전투 최대 리롤 -1(한 번)
+    public static void DevilShellGameB(DiceManager dice)
+    {
+        GiveRandomTicket(dice);
+        dice.nextCombatRerollPenalty++;
+    }
+
+    // V2 A 사기 주사위 거래: 최대 리롤 영구 -1 → 400골드 + 포춘쿠키 1 + 페퍼민트 1
+    public static void DevilCrookedTradeA(DiceManager dice)
+    {
+        dice.permanentRerollDelta--;
+        dice.shopManager.currentGold += DevilCrookedGold;
+        GiveSnack(dice, SnackType.FortuneCookie);
+        GiveSnack(dice, SnackType.Peppermint);
+    }
+
+    // V2 B: 100골드 지불 → 다음 상점 진열품 2개 0원. 골드가 모자라면 아무 일 없음. 거래했으면 true.
+    public static bool DevilCrookedTradeB(DiceManager dice)
+    {
+        if (dice.shopManager.currentGold < DevilCrookedSlotCost) return false;
+        dice.shopManager.currentGold -= DevilCrookedSlotCost;
+        dice.nextShopFreeSlots += DevilCrookedFreeSlots;
+        return true;
+    }
+
+    // 덱에서 코팅 안 된 주사위를 먼저 골라 코팅한다(디버프 주사위 제외). 모자라면 이미 코팅된 주사위도 덮어쓴다.
+    static void CoatRandomDice(DiceManager dice, int count, DiceType type, Color color)
+    {
+        List<DiceData1> pool = dice.masterDeck
+            .Where(d => d != null && !d.IsDebuff)
+            .OrderBy(d => d.isCoated ? 1 : 0)
+            .ThenBy(_ => Random.value)
+            .Take(count)
+            .ToList();
+        foreach (DiceData1 d in pool)
+        {
+            d.isCoated = true;
+            d.type = type;
+            d.diceColor = color;
+        }
+    }
+
+    static void GiveRandomTicket(DiceManager dice)
+    {
+        List<TicketItemSO> pool = dice.shopManager != null && dice.shopManager.allTicketsPool != null
+            ? dice.shopManager.allTicketsPool.Where(t => t != null).ToList()
+            : new List<TicketItemSO>();
+        if (pool.Count == 0)
+        {
+            Debug.LogWarning("[Encounter] 족보 티켓 풀이 비어 있어 티켓을 주지 못했습니다.");
+            return;
+        }
+        TicketItemSO ticket = pool[Random.Range(0, pool.Count)];
+        ticket.ApplyItemEffect(dice);
+        InventoryManager.Instance?.AddItem(ticket);
+    }
+
+    // 스낵 1개. 스낵 칸이 가득 차면 안내만 띄운다(탐험가 B와 같다).
+    static void GiveSnack(DiceManager dice, SnackType type)
+    {
+        SnackItemSO snack = FindSnack(dice, type);
+        if (snack == null)
+            Debug.LogWarning("[Encounter] " + type + " 스낵을 찾지 못해 지급하지 못했습니다.");
+        else if (!InventoryManager.Instance.AddItem(snack))
+            ToastPopupController.Instance?.ShowToast(LocalizationManager.GetSys("SYS_INVENTORY_FULL", "인벤토리가 가득 찼습니다."));
+    }
+
+    // 눈금 종류를 무작위로 바꾼다(기본·로우·하이·짝수·홀수·고정). 연금술사 A와 데블 다이스 야바위 꽝이 쓴다.
+    static void RandomizeFaces(DiceData1 d)
+    {
+        int diceStyle = Random.Range(0, 6);
+        switch (diceStyle)
+        {
+            case 0: // 기본 주사위
+                d.faceValues = new int[] { 1, 2, 3, 4, 5, 6 };
+                d.specialEffect = SpecialDieEffect.None;
+                break;
+            case 1: // 로우 주사위
+                d.faceValues = new int[] { 1, 1, 2, 2, 3, 3 };
+                d.specialEffect = SpecialDieEffect.None;
+                break;
+            case 2: // 하이 주사위
+                d.faceValues = new int[] { 4, 4, 5, 5, 6, 6 };
+                d.specialEffect = SpecialDieEffect.None;
+                break;
+            case 3: // 짝수 주사위
+                d.faceValues = new int[] { 2, 2, 4, 4, 6, 6 };
+                d.specialEffect = SpecialDieEffect.Even;
+                break;
+            case 4: // 홀수 주사위
+                d.faceValues = new int[] { 1, 1, 3, 3, 5, 5 };
+                d.specialEffect = SpecialDieEffect.Odd;
+                break;
+            case 5: // 고정 주사위
+                int fixedNum = Random.Range(1, 7);
+                d.faceValues = new int[] { fixedNum, fixedNum, fixedNum, fixedNum, fixedNum, fixedNum };
+                d.specialEffect = SpecialDieEffect.None;
+                break;
+        }
+
+        // 기존에 씌워져있던 스킨(가짜주사위 등)이 있으면 숫자가 안 보일 수 있으므로 초기화
+        d.customDiceShell = null;
+        d.customFaceSprites = null;
     }
 
     // 상점 품목에서 스낵을 찾고, 없으면 Resources/Snacks에서 찾는다.

@@ -120,6 +120,15 @@ public class SaveData
     public int wandererRestoreHP;        // 숙원의 방랑자: 그 전투에서 이기면 되돌릴 체력(0이면 없음)
     public int extraShopSlots;           // 밀렵꾼 상점 칸 봉인(음수)
     public int rewardLegendaryPity;      // 전리품 레전드 천장 카운터. 예전 저장에는 없어서 0으로 읽힌다.
+    public int permanentRerollDelta;     // 전투 최대 리롤 영구 증감(심연의 딜러 B, 데블 다이스)
+    public int nextCombatRerollPenalty;  // 데블 다이스: 다음 전투 한 번만 최대 리롤 감소
+    public int nextShopFreeSlots;        // 데블 다이스: 다음 상점 진열품 무료 개수
+
+    // 바이옴 안 조우자 중복 방지. 예전 저장에는 없어서 -1/빈 목록으로 읽히고, 그러면 기록 없이 시작한다.
+    public int encounterHistoryBiomeIndex = -1;
+    public List<int> encounterSeenTypes = new List<int>();
+    public int pendingEncounterType = -1;    // 조우 칸에 들어갔지만 아직 선택 전인 조우자
+    public int pendingEncounterVariant = -1; // 그 조우자의 변형(데블 다이스 거래 종류)
     public int savedBiomeType; // 바이옴 저장
 
     //싸우던 몬스터 상태 저장

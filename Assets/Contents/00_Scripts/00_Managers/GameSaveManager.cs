@@ -137,6 +137,9 @@ public class GameSaveManager : MonoBehaviour
         data.wandererRestoreHP = dice.wandererRestoreHP;
         data.extraShopSlots = dice.extraShopSlots;
         data.rewardLegendaryPity = dice.rewardLegendaryPity;
+        data.permanentRerollDelta = dice.permanentRerollDelta;
+        data.nextCombatRerollPenalty = dice.nextCombatRerollPenalty;
+        data.nextShopFreeSlots = dice.nextShopFreeSlots;
         if (dice.currentBiome != null)
         {
             data.savedBiomeType = (int)dice.currentBiome.biomeType;
@@ -159,6 +162,15 @@ public class GameSaveManager : MonoBehaviour
             ? new List<int>(dice.stageProgression.passedNodeIds)
             : new List<int>();
         data.pendingJourneyMove = dice.stageProgression.pendingJourneyMove;
+
+        EncounterHistory history = dice.encounterHistory;
+        if (history != null)
+        {
+            data.encounterHistoryBiomeIndex = history.biomeIndex;
+            data.encounterSeenTypes = new List<int>(history.seenTypes);
+            data.pendingEncounterType = history.pendingType;
+            data.pendingEncounterVariant = history.pendingVariant;
+        }
     }
 
     // 체력, 골드, 보호막, 누적 보너스

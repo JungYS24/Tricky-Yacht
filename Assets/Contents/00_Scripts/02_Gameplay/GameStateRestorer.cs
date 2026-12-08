@@ -202,6 +202,9 @@ public static class GameStateRestorer
         dm.wandererRestoreHP = Mathf.Max(0, data.wandererRestoreHP);
         dm.extraShopSlots = data.extraShopSlots;
         dm.rewardLegendaryPity = Mathf.Max(0, data.rewardLegendaryPity);
+        dm.permanentRerollDelta = data.permanentRerollDelta;
+        dm.nextCombatRerollPenalty = Mathf.Max(0, data.nextCombatRerollPenalty);
+        dm.nextShopFreeSlots = Mathf.Max(0, data.nextShopFreeSlots);
         if (dm.biomeList.Count > 0)
         {
             dm.currentBiome = dm.biomeList.Find(b => (int)b.biomeType == data.savedBiomeType);

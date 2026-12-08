@@ -27,6 +27,7 @@ public class ShopSlot : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
 
     public bool isPurchased = false;
     public bool isLuckyCatFree = false; //복고양이 발동 여부
+    public bool isEncounterFree = false; // 데블 다이스 사기 주사위 B 무료 진열품
 
     [Header("상점 가격 배율")]
     [SerializeField] private float shopPriceMultiplier = 1f;
@@ -202,6 +203,7 @@ public class ShopSlot : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
 
         //가격 및 버튼 설정
         isLuckyCatFree = false; // 슬롯 세팅 시 무료 스위치 초기화
+        isEncounterFree = false;
         RefreshPriceDisplay();
 
         buyButton.interactable = true;
@@ -252,7 +254,7 @@ public class ShopSlot : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
 
         //할인된 최종 가격을 계산해서 ShopManager에게 결제를 요청
         int actualPrice = GetFinalPrice();
-        bool usedDiscount = !manager.diceManager.isNextShopFree && !isLuckyCatFree && actualPrice < Mathf.FloorToInt(ListedUnitPrice() * shopPriceMultiplier * saleMultiplier);
+        bool usedDiscount = !manager.diceManager.isNextShopFree && !isLuckyCatFree && !isEncounterFree && actualPrice < Mathf.FloorToInt(ListedUnitPrice() * shopPriceMultiplier * saleMultiplier);
         if (manager.PurchaseItem(currentData, actualPrice))
         {
             if (usedDiscount && currentData is CoatingItemSO) FigureEffectManager.Instance?.NotifyPassiveApplied(FigureEffectType.DiscountCoating);
@@ -367,7 +369,7 @@ public class ShopSlot : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
     {
         // 이벤트 무료화(선장) 또는 복고양이 무료화 당첨 시 무조건 0원
         if (currentData == null) return 0;
-        if ((manager != null && manager.diceManager != null && manager.diceManager.isNextShopFree) || isLuckyCatFree) return 0;
+        if ((manager != null && manager.diceManager != null && manager.diceManager.isNextShopFree) || isLuckyCatFree || isEncounterFree) return 0;
 
         // 원본 SO 가격은 유지, 배율 적용 후 소수점 버림, 이어서 기존 피규어 할인을 적용
         int price = Mathf.Max(0, Mathf.FloorToInt(ListedUnitPrice() * shopPriceMultiplier * saleMultiplier));
@@ -393,6 +395,13 @@ public class ShopSlot : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
     {
         if (listedPrice >= 0) return listedPrice;
         return currentData != null ? currentData.price : 0;
+    }
+
+    // 데블 다이스 사기 주사위 B: 이 진열품을 0원으로
+    public void ApplyEncounterFree()
+    {
+        isEncounterFree = true;
+        RefreshPriceDisplay();
     }
 
     // 복고양이 당첨 시 호출되는 함수

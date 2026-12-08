@@ -224,6 +224,7 @@ public class MapFlowController
             currentBiome = dice.biomeList.Find(b => b.biomeType == BiomeType.Forest);
         BiomeType biome = currentBiome != null ? currentBiome.biomeType : BiomeType.Forest;
         stageProgression.BeginBiome(table, biome);
+        dice.encounterHistory.Reset(stageProgression.biomeIndex); // 새 런: 조우 기록 비움
         EnsureMapUi();
         ShowMapScreen();
         SaveMapProgress();
@@ -262,7 +263,20 @@ public class MapFlowController
             stageProgression.currentNodeCleared = false;
             stageProgression.ClearMapTrail();
         }
+        RestoreEncounterHistory(data);
         EnsureMapUi();
+    }
+
+    // 조우 기록은 저장한 바이옴과 지금 바이옴이 같을 때만 되살린다(예전 세이브·불일치면 빈 기록).
+    void RestoreEncounterHistory(SaveData data)
+    {
+        EncounterHistory history = dice.encounterHistory ??= new EncounterHistory();
+        history.Reset(stageProgression.biomeIndex);
+        if (data.encounterHistoryBiomeIndex != stageProgression.biomeIndex) return;
+        if (data.encounterSeenTypes != null) history.seenTypes.AddRange(data.encounterSeenTypes);
+        // 아직 선택하지 않은 조우자는 그 조우 칸을 다시 열 때만 의미가 있다.
+        if (!stageProgression.currentNodeCleared && stageProgression.currentNodeId >= 0)
+            history.SetPending(data.pendingEncounterType, data.pendingEncounterVariant);
     }
 
     void OpenBiomeTransition()
@@ -270,6 +284,7 @@ public class MapFlowController
         pendingBiomeTransition = false;
         stageProgression.currentNodeCleared = true;
         stageProgression.biomeIndex++;
+        dice.encounterHistory.Reset(stageProgression.biomeIndex); // 바이옴이 바뀌면 조우 기록 비움
         dice.isStageClearing = false;
         dice.isCalculating = false;
         HideMapOverlays();

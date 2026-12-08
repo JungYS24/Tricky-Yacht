@@ -230,6 +230,11 @@ public class ShopManager : MonoBehaviour
 
     public void RefreshShop(bool isReroll)
     {
+        // 데블 다이스 무료 진열품: 처음 열 때는 남은 무료 개수, 리롤 때는 아직 사지 않은 무료 칸 수만큼 다시 0원으로 만든다.
+        int encounterFree = isReroll
+            ? shopSlots.Count(s => s != null && s.isEncounterFree && !s.isPurchased)
+            : (diceManager != null ? diceManager.nextShopFreeSlots : 0);
+
         // 중복 획득 방지용 리스트 구성
         List<BaseItemDataSO> validPool = new List<BaseItemDataSO>();
         foreach (var item in allItemsPool)
@@ -309,6 +314,18 @@ public class ShopManager : MonoBehaviour
         }
 
         ForceBombDiceForTest();
+        MakeEncounterFreeItems(encounterFree);
+    }
+
+    // 진열품 중 count개를 무작위로 0원 처리(데블 다이스 사기 주사위 B)
+    void MakeEncounterFreeItems(int count)
+    {
+        if (count <= 0) return;
+        var validSlots = shopSlots
+            .Where(s => s != null && s.gameObject.activeSelf && !s.isLocked && !s.isPurchased && s.currentData != null && !s.isEncounterFree)
+            .OrderBy(_ => Random.value)
+            .Take(count);
+        foreach (ShopSlot slot in validSlots) slot.ApplyEncounterFree();
     }
 
     // 테스트용(testAlwaysShowBombDice): 사지 않은 진열품 중에 폭탄 주사위가 없으면 마지막 진열 칸을 폭탄 주사위로 바꾼다.
@@ -403,6 +420,7 @@ public class ShopManager : MonoBehaviour
         {
             //무료 스위치 끄기
             diceManager.isNextShopFree = false;
+            diceManager.nextShopFreeSlots = 0; // 데블 다이스: 이번 상점 한정 무료 진열품
             diceManager.OnShopClosedDuringMap();
         }
     }

@@ -79,6 +79,10 @@ public static class BuildNewSfxLibrary
         Bind(library, mixer, SfxId.Boss_CurseBrand, "Cue_Boss_CurseBrand", new Vector2(0.65f, 0.75f), new Vector2(0.97f, 1.03f), "Boss_CurseBrand");
         Bind(library, mixer, SfxId.Boss_Shatter,    "Cue_Boss_Shatter",    new Vector2(0.85f, 0.95f), new Vector2(1.0f, 1.0f),   "Boss_Shatter");
 
+        // 조우자 효과음(EncounterSfx): 예전 Cue를 그대로 묶는다
+        BindExistingCue(library, SfxId.Wood_Impact, "Assets/Contents/08_Audio/SFX/Impact/Cue_Heavy_wood_impact.asset");
+        BindExistingCue(library, SfxId.Snack_Use,   "Assets/Contents/08_Audio/SFX/Item/Cue_Coin_UseSnack.asset");
+
         EditorUtility.SetDirty(library);
         AssetDatabase.SaveAssets();
         AssetDatabase.Refresh();

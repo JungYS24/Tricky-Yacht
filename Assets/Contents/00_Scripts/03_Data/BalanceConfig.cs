@@ -17,6 +17,10 @@ public class BalanceConfig : ScriptableObject
     [Tooltip("바이옴 보스를 잡았을 때 최대 체력의 몇 %를 회복할지")]
     [Range(0, 100)] public int biomeClearHealPercent = 100;
 
+    [Header("조우")]
+    [Tooltip("조우 칸에 들어갈 때마다 데블 다이스가 나올 확률(한 바이옴에서 최대 한 번)")]
+    [Range(0f, 1f)] public float devilDiceEncounterChance = 0.10f;
+
     [Header("데모")]
     [Tooltip("이 수만큼 바이옴 보스를 잡으면 데모 클리어로 끝난다. 0 이면 제한 없음(정식판)")]
     public int demoBiomeLimit = 0;
