@@ -18,7 +18,8 @@ using UnityEngine.UI;
 // 첫 인사(Intro)와 마지막 인사(Outro)에서는 화면 가운데에 데블 다이스가 IDLE 애니메이션으로 서서히 나타났다가 서서히 사라진다.
 public class TutorialOverlay : MonoBehaviour
 {
-    enum Step { Intro, MapRoll, MapResult, GoToBattle, Roll, Keep, Reroll, Score, Finish, Loot, Outro }
+    // Peppermint·Capture: 첫 공격 뒤 몬스터가 살아 있으면 한 번만, 페퍼민트를 눌러 보게 하고 박제·피규어를 알려 준다.
+    enum Step { Intro, MapRoll, MapResult, GoToBattle, Roll, Keep, Reroll, Score, Finish, Peppermint, Capture, Loot, Outro }
 
     public RectTransform root;
     public RectTransform bubble;
@@ -79,6 +80,7 @@ public class TutorialOverlay : MonoBehaviour
     bool boxHidden;            // 행동 단계에서 다음을 눌러 말풍선을 내린 상태
     bool waitingRollSettle;    // 굴리기를 눌렀고 주사위가 멈추기를 기다리는 중
     Step settleStep;           // 주사위가 멈추면 띄울 단계
+    bool peppermintTaught;     // 페퍼민트 안내는 한 판에 한 번만
     float rollClickedAt;
     float boxShown;            // 말풍선이 보이는 정도(0 = 숨음, 1 = 보임). 오프닝 동안 숨어 있다가 올라온다
     bool boxAtTop;
@@ -217,7 +219,15 @@ public class TutorialOverlay : MonoBehaviour
             && !dm.isCalculating && !dm.isStageClearing && dm.enemy != null && !dm.enemy.IsDead
             && dm.currentPlayerHP > 0)
         {
-            Show(Step.Roll);
+            // 첫 공격을 버텼으면 굴리기 전에 페퍼민트부터 안내한다(박제할 수 있는 몬스터일 때만)
+            Show(TryStartPeppermint() ? Step.Peppermint : Step.Roll);
+            return;
+        }
+
+        // 페퍼민트를 눌렀으면(사용 예약) 박제·피규어 설명으로 넘어간다
+        if (step == Step.Peppermint && PeppermintUsed())
+        {
+            Show(Step.Capture);
             return;
         }
 
@@ -424,7 +434,7 @@ public class TutorialOverlay : MonoBehaviour
     bool BoxVisible => !closing && !opening && !boxHidden && !waitingRollSettle && !waitingTurnEnd;
 
     static bool IsActionStep(Step s) =>
-        s == Step.MapRoll || s == Step.GoToBattle || s == Step.Roll || s == Step.Keep || s == Step.Finish || s == Step.Loot;
+        s == Step.MapRoll || s == Step.GoToBattle || s == Step.Roll || s == Step.Keep || s == Step.Finish || s == Step.Peppermint || s == Step.Loot;
 
     void FadeBubble(bool visible)
     {
@@ -529,10 +539,45 @@ public class TutorialOverlay : MonoBehaviour
                 AddButton(passTargets, finish);
                 AddDice(passTargets, true);
                 break;
+            case Step.Peppermint:
+                if (target != null) passTargets.Add(target);
+                break;
+            case Step.Capture:
+                AddButton(passTargets, roll);
+                break;
             case Step.Loot:
                 AddLootCards(passTargets);
                 break;
         }
+    }
+
+    // 첫 공격 뒤 페퍼민트 안내를 띄울지 정한다. 박제할 피규어가 없는 몬스터이거나 이미 페퍼민트를 썼으면 건너뛴다.
+    // 손에 페퍼민트가 없으면(로비 튜토리얼은 시작 간식이 없다) 한 개를 준다.
+    bool TryStartPeppermint()
+    {
+        if (peppermintTaught) return false;
+        peppermintTaught = true;
+        if (InventoryManager.Instance == null || !CaptureResolver.CanCapture(dm.enemy) || PeppermintUsed()) return false;
+        if (FindPeppermintSlot() == null) dm.GrantStartingSnack(SnackType.Peppermint, 1);
+        return FindPeppermintSlot() != null;
+    }
+
+    bool PeppermintUsed() =>
+        dm.isPeppermintActive || (InventoryManager.Instance != null && InventoryManager.Instance.SnackUses.HasPendingPeppermint);
+
+    static InventorySlot FindPeppermintSlot()
+    {
+        InventoryManager inventory = InventoryManager.Instance;
+        if (inventory == null || inventory.snackSlots == null) return null;
+        int count = Mathf.Min(inventory.SnackCapacity, inventory.snackSlots.Length);
+        for (int i = 0; i < count; i++)
+        {
+            InventorySlot slot = inventory.snackSlots[i];
+            if (slot != null && !slot.isEmpty && slot.PendingSnack == null
+                && slot.currentItem is SnackItemSO snack && snack.snackType == SnackType.Peppermint)
+                return slot;
+        }
+        return null;
     }
 
     bool PassesClick(Vector2 screenPoint)
@@ -609,6 +654,17 @@ public class TutorialOverlay : MonoBehaviour
             case Step.Finish:
                 text = Ui("UI_TUTORIAL_STEP_08", "끝내기를 누르면 킵한 주사위로 공격합니다.");
                 target = dm.ui != null && dm.ui.finishButton != null ? (RectTransform)dm.ui.finishButton.transform : null;
+                break;
+            case Step.Peppermint:
+                text = Ui("UI_TUTORIAL_STEP_08_PEPPERMINT", "제법 버티네? 그럼 재밌는 걸 하나 알려 주지. 아래 간식 칸의 '페퍼민트'를 눌러 봐.");
+                InventorySlot slot = FindPeppermintSlot();
+                target = slot != null ? slot.transform as RectTransform : null;
+                break;
+            case Step.Capture:
+                text = Ui("UI_TUTORIAL_STEP_08_CAPTURE", "좋아. 페퍼민트를 먹은 채로 이번 판에 몬스터를 쓰러뜨리면, 녀석을 박제해서 '피규어'로 가질 수 있어. 피규어는 너를 계속 도와줄 거야. 자, 마저 굴려서 끝장내.");
+                // 포획 확률 칸(Drop_Rate_Panel): 페퍼민트를 누르면 0% → 100%로 바뀐다
+                target = dm.ui != null && dm.ui.dropRateText != null ? dm.ui.dropRateText.rectTransform : null;
+                hasNext = true;
                 break;
             case Step.Loot:
                 text = Ui("UI_TUTORIAL_STEP_09", "승리! 보상 하나를 고르세요.");
@@ -714,6 +770,7 @@ public class TutorialOverlay : MonoBehaviour
             case Step.MapResult: Show(lastJourney.outcome == JourneyOutcome.Move ? Step.GoToBattle : Step.MapRoll); break;
             case Step.Reroll: Show(Step.Score); break;
             case Step.Score: Show(Step.Finish); break;
+            case Step.Capture: Show(Step.Roll); break;
             case Step.Outro: StartCoroutine(CloseRoutine()); break;
             // 행동 단계: 말풍선만 내리고, 행동을 기다린다(눌러야 할 곳은 또렷하게 깜빡인다)
             case Step.MapRoll:
@@ -721,6 +778,7 @@ public class TutorialOverlay : MonoBehaviour
             case Step.Roll:
             case Step.Keep:
             case Step.Finish:
+            case Step.Peppermint:
             case Step.Loot:
                 boxHidden = true;
                 break;
@@ -746,7 +804,10 @@ public class TutorialOverlay : MonoBehaviour
         if (waitingRollSettle) return;
         switch (step)
         {
-            case Step.Roll: settleStep = Step.Keep; break;
+            case Step.Roll:
+            case Step.Peppermint: // 페퍼민트를 건너뛰고 굴려도 안내는 이어진다
+            case Step.Capture:
+                settleStep = Step.Keep; break;
             case Step.Reroll: settleStep = Step.Score; break;
             case Step.Score:
             case Step.Finish: settleStep = step; break;
@@ -763,7 +824,7 @@ public class TutorialOverlay : MonoBehaviour
 
     void OnFinishClicked()
     {
-        if (step < Step.Roll || step > Step.Finish) return;
+        if (step < Step.Roll || step > Step.Capture) return;
         Show(Step.Finish);
         waitingTurnEnd = true;
         finishClickedAt = Time.unscaledTime;

@@ -128,6 +128,8 @@ UI,UI_TUTORIAL_STEP_05,마음에 드는 눈이 보여? 그 주사위를 눌러�
 UI,UI_TUTORIAL_STEP_06,"킵한 주사위는 그대로 두고, 나머지만 다시 굴러가. 단, 굴릴 수 있는 횟수는 정해져 있어. 아껴 써.",Only unkept dice are rerolled. Rolls are limited.,キープしていないサイコロだけを振り直します。回数には制限があります。,只会重投未保留的骰子。次数有限。,튜토리얼 6 다시 굴리기
 UI,UI_TUTORIAL_STEP_07,"족보를 맞추면 칩과 배수가 정해져. 칩 × 배수, 그게 네가 주는 피해량이야. 크으, 간단하지?",Your hand sets your Chips and multiplier. Chips × multiplier is your damage.,役によってチップと倍率が決まり、チップ×倍率がダメージになります。,牌型决定筹码与倍率，筹码×倍率即为伤害。,튜토리얼 7 점수판
 UI,UI_TUTORIAL_STEP_08,준비됐으면 '끝내기'. 킵한 주사위로 상대를 후려치는 거야. 한 방에 안 쓰러지면…… 또 굴리면 되고.,Press Finish to attack with your kept dice.,「終了」を押すと、キープしたサイコロで攻撃します。,按下「结束」即可用保留的骰子发动攻击。,튜토리얼 8 끝내기
+UI,UI_TUTORIAL_STEP_08_PEPPERMINT,"제법 버티네? 그럼 재밌는 걸 하나 알려 주지. 아래 간식 칸의 '페퍼민트'를 눌러 봐.",Still standing? Then let me show you a trick. Click the Peppermint in your snack slots.,なかなかしぶといね。じゃあ面白いことを教えてあげる。下のおやつ枠の「ペパーミント」を押してみて。,还挺能撑嘛？那就教你个好玩的。点一下下方零食栏里的「薄荷糖」。,튜토리얼 8-1 첫 공격 뒤 페퍼민트 사용
+UI,UI_TUTORIAL_STEP_08_CAPTURE,"좋아. 페퍼민트를 먹은 채로 이번 판에 몬스터를 쓰러뜨리면, 녀석을 박제해서 '피규어'로 가질 수 있어. 피규어는 너를 계속 도와줄 거야. 자, 마저 굴려서 끝장내.","Nice. Defeat the monster this fight with the Peppermint active, and you'll stuff it into a Figure. Figures keep helping you for the whole run. Now roll and finish it off.",いいね。ペパーミントを食べたままこの戦闘でモンスターを倒せば、そいつを剥製にして「フィギュア」として手に入れられる。フィギュアはずっと君を助けてくれるよ。さあ、振ってとどめを刺して。,很好。吃下薄荷糖后在这场战斗中击倒怪物，就能把它制成标本，变成「手办」收入囊中。手办会一直帮助你。来，继续投骰，把它解决掉。,튜토리얼 8-2 페퍼민트 박제·피규어 설명
 UI,UI_TUTORIAL_STEP_09,"오, 이겼잖아? 전리품이야. 딱 하나만 골라 봐.",Victory! Choose one reward.,勝利!報酬を1つ選んでください。,胜利！请选择一项奖励。,튜토리얼 9 전리품
 UI,UI_TUTORIAL_STEP_10,"기본은 여기까지. 이제부터가 진짜 판이야. 이 세계 끝에서 기다릴게. 그때까지 맛있게 잘 익어 있으라고, 크크.",That's all for the basics. See you in the real game!,基本操作は以上です。本番でお会いしましょう!,基础操作就介绍到这里。实战中见！,튜토리얼 10 마무리
 UI,UI_TUTORIAL_NEXT,다음,Next,次へ,下一步,튜토리얼 다음 버튼

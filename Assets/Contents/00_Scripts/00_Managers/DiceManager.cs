@@ -1096,7 +1096,8 @@ public class DiceManager : MonoBehaviour
         GrantStartingSnack(SnackType.Steak, cfg.startSteak);
     }
 
-    private void GrantStartingSnack(SnackType type, int count)
+    // 튜토리얼(TutorialOverlay)이 페퍼민트 안내 때 한 개를 줄 때도 쓴다.
+    public void GrantStartingSnack(SnackType type, int count)
     {
         if (count <= 0) return;
         SnackItemSO snack = null;
