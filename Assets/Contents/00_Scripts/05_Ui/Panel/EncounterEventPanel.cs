@@ -462,7 +462,18 @@ public class EncounterEventPanel : MonoBehaviour
         if (choiceAButton != null) choiceAButton.gameObject.SetActive(true);
         if (choiceBButton != null) choiceBButton.gameObject.SetActive(true);
 
+        // 노란 호버 테두리: 다음 조우에서 켜진 채로 나오지 않게 끄고 시작한다(A가 회색이면 켜지지도 않는다).
+        SetChoiceHover(choiceAButton, false);
+        SetChoiceHover(choiceBButton, false);
+
         if (choiceRoot != null) choiceRoot.SetActive(true);
+    }
+
+    static void SetChoiceHover(Button button, bool on)
+    {
+        if (button == null) return;
+        UiHoverHighlight hover = button.GetComponent<UiHoverHighlight>();
+        if (hover != null) hover.Set(on);
     }
 
     void EnsureSkinSprites()
