@@ -137,6 +137,114 @@ public class EncounterEventPanel : MonoBehaviour
         StopTyping();
     }
 
+    // ───── 티저(TeaserScene) 전용 미리보기 ─────
+    // 선택지 효과·세이브·조우 기록 없이 외형과 대사 1줄(선택하면 선택지 문구까지)만 보여 준다. 버튼은 눌리지 않게 막는다.
+    bool previewing;
+    Color previewImageColor = Color.white, previewRendererColor = Color.white;
+    Image previewBacklight;
+
+    // backlight: 실루엣 뒤에 깔 밝은 후광(어두운 배경에서 윤곽이 묻히지 않게). null 이면 후광 없음.
+    public void PreviewEncounter(EncounterType type, int variant = 0, bool silhouette = false, bool showChoices = false, Sprite backlight = null)
+    {
+        EncounterData data = encounterDatabase.Find(e => e != null && e.type == type);
+        if (data == null)
+        {
+            Debug.LogWarning($"[Teaser] 조우자 데이터 없음: {type}");
+            return;
+        }
+
+        gameObject.SetActive(true);
+        StopTyping();
+        currentEncounter = data;
+        currentVariant = Mathf.Clamp(variant, 0, DevilDiceVariantCount - 1);
+        dialogueIndex = 0;
+        resultPhase = false;
+
+        ApplyEncounterLook(data);
+        if (encounterImage == null && encounterAnimator != null) encounterImage = encounterAnimator.GetComponent<Image>();
+        if (!previewing)
+        {
+            if (encounterImage != null) previewImageColor = encounterImage.color;
+            if (encounterSpriteRenderer != null) previewRendererColor = encounterSpriteRenderer.color;
+        }
+        previewing = true;
+        if (encounterImage != null) encounterImage.color = silhouette ? Color.black : previewImageColor;
+        if (encounterSpriteRenderer != null) encounterSpriteRenderer.color = silhouette ? Color.black : previewRendererColor;
+        SetPreviewBacklight(silhouette ? backlight : null);
+        SetPreviewButtonsInteractable(false);
+
+        EncounterSfx.Play(type, EncounterSfxMoment.Appear, currentVariant);
+        if (fullScreenBackground != null) fullScreenBackground.SetActive(true);
+
+        // 실루엣은 정체를 숨기므로 대사·선택지를 띄우지 않는다.
+        bool talk = !silhouette;
+        if (dialogueRoot != null) dialogueRoot.SetActive(talk);
+        if (talk && dialogueText != null)
+        {
+            string line = GetDialogueLine(0);
+            hasNextLine = false;
+            if (!string.IsNullOrEmpty(line)) StartTyping(line);
+        }
+
+        if (choiceRoot != null) choiceRoot.SetActive(talk && showChoices);
+        if (talk && showChoices)
+        {
+            string locA = GetEncounterChoice(type, true, currentVariant);
+            string locB = GetEncounterChoice(type, false, currentVariant);
+            if (choiceAText != null) choiceAText.text = !string.IsNullOrEmpty(locA) ? locA : data.choiceAText;
+            if (choiceBText != null) choiceBText.text = !string.IsNullOrEmpty(locB) ? locB : data.choiceBText;
+        }
+    }
+
+    public void HidePreview()
+    {
+        StopTyping();
+        if (previewing)
+        {
+            if (encounterImage != null) encounterImage.color = previewImageColor;
+            if (encounterSpriteRenderer != null) encounterSpriteRenderer.color = previewRendererColor;
+            SetPreviewButtonsInteractable(true);
+            SetPreviewBacklight(null);
+            previewing = false;
+        }
+        if (fullScreenBackground != null) fullScreenBackground.SetActive(false);
+        if (dialogueRoot != null) dialogueRoot.SetActive(false);
+        if (choiceRoot != null) choiceRoot.SetActive(false);
+        gameObject.SetActive(false);
+    }
+
+    void SetPreviewBacklight(Sprite sprite)
+    {
+        if (sprite == null || encounterImage == null)
+        {
+            if (previewBacklight != null) previewBacklight.gameObject.SetActive(false);
+            return;
+        }
+        if (previewBacklight == null)
+        {
+            var go = new GameObject("TeaserBacklight", typeof(RectTransform), typeof(Image));
+            previewBacklight = go.GetComponent<Image>();
+            previewBacklight.raycastTarget = false;
+        }
+        RectTransform target = encounterImage.rectTransform;
+        RectTransform rt = previewBacklight.rectTransform;
+        rt.SetParent(target.parent, false);
+        rt.SetSiblingIndex(target.GetSiblingIndex()); // 조우자 그림 바로 뒤
+        rt.anchorMin = target.anchorMin; rt.anchorMax = target.anchorMax; rt.pivot = target.pivot;
+        rt.anchoredPosition = target.anchoredPosition;
+        rt.sizeDelta = target.sizeDelta * 1.9f;
+        previewBacklight.sprite = sprite;
+        previewBacklight.color = new Color(1f, 0.93f, 0.8f, 1f);
+        previewBacklight.gameObject.SetActive(true);
+    }
+
+    void SetPreviewButtonsInteractable(bool on)
+    {
+        if (nextDialogueButton != null) nextDialogueButton.interactable = on;
+        if (choiceAButton != null) choiceAButton.interactable = on;
+        if (choiceBButton != null) choiceBButton.interactable = on;
+    }
+
     public void StartEvent(BiomeType currentBiome)
     {
         gameObject.SetActive(true);

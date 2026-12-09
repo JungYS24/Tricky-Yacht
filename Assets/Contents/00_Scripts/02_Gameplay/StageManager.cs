@@ -37,7 +37,8 @@ public class StageManager
             {
                 biomeBackgroundImage.sprite = currentBiome.backgroundImage;
             }
-            if (BGMManager.Instance != null && currentBiome.biomeBGM != null)
+            // 티저 씬은 티저 BGM 한 곡으로 덮으므로 바이옴 BGM 으로 바꾸지 않는다.
+            if (!TeaserMode.Active && BGMManager.Instance != null && currentBiome.biomeBGM != null)
             {
                 BGMManager.Instance.ChangeBGM(currentBiome.biomeBGM);
             }

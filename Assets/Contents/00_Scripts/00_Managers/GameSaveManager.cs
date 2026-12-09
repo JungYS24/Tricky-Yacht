@@ -67,6 +67,7 @@ public class GameSaveManager : MonoBehaviour
 
     private void LateUpdate()
     {
+        if (TeaserMode.Active) return;
         var dice = DiceManager.Instance;
         if (savePending && dice != null && dice.IsSaveStateStable && InventoryManager.Instance != null)
             SaveGame(dice, InventoryManager.Instance, dice.shopManager);
@@ -76,6 +77,8 @@ public class GameSaveManager : MonoBehaviour
     {
         // 튜토리얼 중에는 기존 이어하기 세이브를 덮어쓰지 않는다.
         if (TutorialMode.Active) return;
+        // 티저 녹화 씬에서는 세이브를 건드리지 않는다.
+        if (TeaserMode.Active) return;
         if (devRunEnded) return;
         if (dice == null || inv == null || dice.currentPlayerHP <= 0) return;
         // 초기화/복원이 끝나기 전이나 복원이 실패한 상태로 정상 세이브를 덮어쓰지 않는다.
@@ -305,6 +308,7 @@ public class GameSaveManager : MonoBehaviour
         savePending = false;
         // 튜토리얼 중 패배해도 기존 이어하기 세이브는 지우지 않는다.
         if (TutorialMode.Active) return;
+        if (TeaserMode.Active) return;
 #if ENABLE_DEV_KEY
         // 개발자 런이 끝나면(승리·패배) 모드를 풀고 개발자 세이브를 지운 뒤 기존 이어하기 세이브를 복원한다.
         if (DevKeyState.IsActive)

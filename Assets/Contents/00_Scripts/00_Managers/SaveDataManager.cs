@@ -4,6 +4,7 @@ public class SaveDataManager : MonoBehaviour
 {
     public void ResetAllSaveData()
     {
+        if (TeaserMode.Active) return;
         PlayerPrefs.DeleteAll();
         PlayerPrefs.Save();
 

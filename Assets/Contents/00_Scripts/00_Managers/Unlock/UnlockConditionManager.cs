@@ -83,6 +83,8 @@ public class UnlockConditionManager : MonoBehaviour
             return;
         }
 
+        // 티저 녹화 씬에서는 해금 기록을 남기지 않는다.
+        if (TeaserMode.Active) return;
         unlockedFlag |= flag;
         PlayerPrefs.SetInt(UNLOCKED_KEY, (int)unlockedFlag);
     }
@@ -160,6 +162,13 @@ public class UnlockConditionManager : MonoBehaviour
     }
 
     private const string PROGRESS_KEY_PREFIX = "unlock_progress_";
+
+    // 티저 씬이 시작 전에 백업했다가 끝날 때 되돌리는 해금 관련 PlayerPrefs 키
+    internal static System.Collections.Generic.IEnumerable<string> PersistentKeys()
+    {
+        yield return UNLOCKED_KEY;
+        foreach (var rule in figureBRules) yield return rule.ProgressKey;
+    }
     private const int BombChainThreshold = 4;
 
     private static int figureBTargetOverrideStatic;
@@ -227,6 +236,7 @@ public class UnlockConditionManager : MonoBehaviour
     private static void AddFigureBProgress(FigureBStat stat, int amount)
     {
         if (amount <= 0) return;
+        if (TeaserMode.Active) return;
         FigureBRule rule = ActiveRule(stat);
         if (rule == null) return;
 

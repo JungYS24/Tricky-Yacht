@@ -111,6 +111,14 @@ public class ShopManager : MonoBehaviour
         IsShopOpen = false;
     }
 
+    // 티저(TeaserScene) 전용: 다음 노드로 넘어가는 흐름 없이 상점 화면만 닫는다.
+    public void HideForTeaser()
+    {
+        IsShopOpen = false;
+        mapMerchantActive = false;
+        if (shopUI != null) shopUI.SetActive(false);
+    }
+
     private void Start()
     {
         if (diceManager?.ui != null) diceManager.ui.UpdateGoldUI(currentGold);

@@ -262,6 +262,8 @@ public class DiceManager : MonoBehaviour
 
     void Start()
     {
+        // 티저 녹화 씬: 게임 흐름(새 런·이어하기)을 타지 않고 TeaserDirector 가 화면을 직접 꾸민다.
+        if (TeaserMode.Active) return;
         // 세이브 파일이 있고, 로비에서 이어하기(1)를 눌렀다면 세이브를 불러옴
         if (PlayerPrefs.GetInt("LoadGame", 0) == 1 && PlayerPrefs.HasKey("TrickYacht_Save") && GameSaveManager.Instance != null)
         {
@@ -1187,6 +1189,7 @@ public class DiceManager : MonoBehaviour
 
     void HandleDiceChanged()
     {
+        if (TeaserMode.Active) return; // 티저 씬의 연출용 주사위는 보드·버튼 상태와 무관하다
 
         board.SyncKeepSlots(out int keptCount, out bool hasDiceToRoll);
         UpdateMainUI("");
@@ -1339,6 +1342,7 @@ public class DiceManager : MonoBehaviour
 
     public IEnumerator ShowGameOverPanelDelayed()
     {
+        if (TeaserMode.Active) yield break;
         RemoveCombatDebuffs(temporaryOnly: true);
         currentCombatDebuffs.Clear();
         yield return new WaitForSeconds(1.2f); // "게임 오버"

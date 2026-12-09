@@ -41,6 +41,7 @@ public static class TutorialMode
 
     public static void MarkSeen()
     {
+        if (TeaserMode.Active) return;
         PlayerPrefs.SetInt(SeenKey, 1);
         PlayerPrefs.Save();
     }

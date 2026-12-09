@@ -515,6 +515,8 @@ public class LocalizationManager : MonoBehaviour
         _isReady = true;
 
         string savedCode = PlayerPrefs.GetString(LanguagePrefsKey, string.Empty);
+        // 티저 녹화 씬은 저장된 언어 대신 지정 언어로 보여 준다(저장은 하지 않음).
+        if (TeaserMode.Active && !string.IsNullOrEmpty(TeaserMode.LocaleOverride)) savedCode = TeaserMode.LocaleOverride;
         if (TryNormalizeLanguageCode(savedCode, out string normalized))
         {
             yield return ApplyLocaleRoutine(normalized, saveToPrefs: false);

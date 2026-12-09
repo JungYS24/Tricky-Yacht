@@ -87,6 +87,8 @@ public class CollectionDataManager : MonoBehaviour
 
     private void SaveData()
     {
+        // 티저 녹화 씬에서는 도감을 저장하지 않는다.
+        if (TeaserMode.Active) return;
         // 딕셔너리의 모든 데이터를 "Fig_Ball:2,Fig_Mushroom:1," 형태의 긴 문자열로 조립함
         StringBuilder sb = new StringBuilder();
         foreach (var kvp in collectionDict)
