@@ -280,6 +280,9 @@ public class Enemy : MonoBehaviour
         UpdateDevilAngry();
         UpdateHPBar(true);
 
+        // 계열별 등장 울음소리
+        MonsterCrySfx.PlaySpawn(CurrentMonsterData);
+
         // 새 전투: 지난 전투에서 영혼 포식으로 삼킨 주사위 기록을 비운다(처치 때 튀어나오는 주사위).
         DevilDiceBoss.ClearDevoured();
 
@@ -395,6 +398,8 @@ public class Enemy : MonoBehaviour
         if (CurrentHP <= 0)
         {
             IsDead = true;
+            // 계열별 울음소리를 낮은 피치로 늘여 비명처럼 낸다. 악마주사위 1페이즈 각성 타격은 죽음이 아니라 건너뛴다.
+            if (!DevilDiceBoss.ShouldAwaken(this)) MonsterCrySfx.PlayDeath(CurrentMonsterData);
 
             // 게임 진행 중에는 DiceManager가 포획 여부를 판정한 뒤 연출을 하나만 선택합니다.
             // 정산 중 피규어 피해의 null 콜백은 CombatFlowController의 사망 확인까지 기다립니다.
