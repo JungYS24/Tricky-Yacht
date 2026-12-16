@@ -79,6 +79,20 @@ public static class BuildNewSfxLibrary
         Bind(library, mixer, SfxId.Boss_CurseBrand, "Cue_Boss_CurseBrand", new Vector2(0.65f, 0.75f), new Vector2(0.97f, 1.03f), "Boss_CurseBrand");
         Bind(library, mixer, SfxId.Boss_Shatter,    "Cue_Boss_Shatter",    new Vector2(0.85f, 0.95f), new Vector2(1.0f, 1.0f),   "Boss_Shatter");
 
+        // 몬스터 계열별 울음소리(등장·사망). 파일: Cry_NN_계열.mp3
+        string[] cryClips =
+        {
+            "Cry_01_Goblin", "Cry_02_Hoof", "Cry_03_Spirit", "Cry_04_Ape", "Cry_05_Titan", "Cry_06_Stone",
+            "Cry_07_Bat", "Cry_08_Dragon", "Cry_09_Slime", "Cry_10_Plant", "Cry_11_Undead", "Cry_12_Beast",
+            "Cry_13_Reptile", "Cry_14_Bug", "Cry_15_Sea", "Cry_16_Caster", "Cry_17_Circus", "Cry_18_Bird"
+        };
+        Vector2 cryVolume = new Vector2(0.42f, 0.48f), cryPitch = new Vector2(0.96f, 1.04f);
+        for (int i = 0; i < cryClips.Length; i++)
+        {
+            SfxId cryId = SfxId.Cry_Goblin + i;
+            Bind(library, mixer, cryId, "Cue_" + cryId, cryVolume, cryPitch, cryClips[i]);
+        }
+
         // 조우자 효과음(EncounterSfx): 예전 Cue를 그대로 묶는다
         BindExistingCue(library, SfxId.Wood_Impact, "Assets/Contents/08_Audio/SFX/Impact/Cue_Heavy_wood_impact.asset");
         BindExistingCue(library, SfxId.Snack_Use,   "Assets/Contents/08_Audio/SFX/Item/Cue_Coin_UseSnack.asset");

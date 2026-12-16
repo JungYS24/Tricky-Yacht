@@ -34,5 +34,24 @@ public enum SfxId
     Boss_CurseBrand,
     Boss_Shatter,
     Wood_Impact, // 기존 Cue_Heavy_wood_impact (조우 등장음)
-    Snack_Use    // 기존 Cue_Coin_UseSnack (조우 스낵 보상음)
+    Snack_Use,   // 기존 Cue_Coin_UseSnack (조우 스낵 보상음)
+    // 몬스터 계열별 울음소리(MonsterCry 와 같은 순서)
+    Cry_Goblin,
+    Cry_Hoof,
+    Cry_Spirit,
+    Cry_Ape,
+    Cry_Titan,
+    Cry_Stone,
+    Cry_Bat,
+    Cry_Dragon,
+    Cry_Slime,
+    Cry_Plant,
+    Cry_Undead,
+    Cry_Beast,
+    Cry_Reptile,
+    Cry_Bug,
+    Cry_Sea,
+    Cry_Caster,
+    Cry_Circus,
+    Cry_Bird
 }

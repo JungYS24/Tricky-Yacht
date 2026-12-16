@@ -18,6 +18,30 @@ public enum MonsterHitSound
     Spirit  // 유령·정령
 }
 
+// 몬스터가 등장·사망할 때 내는 계열별 울음소리. 값은 뒤에만 추가한다(에셋에 숫자로 저장됨).
+public enum MonsterCry
+{
+    None,     // 울음소리 없음(악마주사위 등 전용 연출이 있는 몬스터)
+    Goblin,   // 고블린·소인족
+    Hoof,     // 말·발굽 짐승
+    Spirit,   // 유령·영혼·사원
+    Ape,      // 원숭이·영장류
+    Titan,    // 거대 괴수
+    Stone,    // 석상·골렘·갑옷
+    Bat,      // 박쥐·날짐승
+    Dragon,   // 드래곤·화염
+    Slime,    // 슬라임·젤리
+    Plant,    // 버섯·식물
+    Undead,   // 해골·언데드
+    Beast,    // 맹수·개과
+    Reptile,  // 뱀·파충류·거북
+    Bug,      // 벌레·갑각류·미믹
+    Sea,      // 바다생물
+    Caster,   // 주술사·인간형
+    Circus,   // 광대·서커스
+    Bird      // 작은 새
+}
+
 [CreateAssetMenu(fileName = "NewMonsterData", menuName = "ScriptableObjects/MonsterData")]
 
 
@@ -44,6 +68,9 @@ public class MonsterDataSO : ScriptableObject
 
     [Header("Hit Sound (공격당할 때 재질별 피격음)")]
     public MonsterHitSound hitSound = MonsterHitSound.Flesh;
+
+    [Header("Cry (등장·사망 때 계열별 울음소리)")]
+    public MonsterCry cry = MonsterCry.None;
 
     [Header("Rewards & Drops")]
     public int dropGold;
