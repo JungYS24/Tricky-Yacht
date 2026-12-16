@@ -21,7 +21,7 @@ public class ShopManager : MonoBehaviour
 
     [Header("테스트")]
     [Tooltip("켜 두면 모든 상점(상인과 상관없이)에 폭탄 주사위를 1개 이상 진열합니다. 테스트가 끝나면 끄세요.")]
-    public bool testAlwaysShowBombDice = true;
+    public bool testAlwaysShowBombDice = false;
 
     [Header("설명창(Tooltip) UI")]
     public GameObject tooltipPanel;

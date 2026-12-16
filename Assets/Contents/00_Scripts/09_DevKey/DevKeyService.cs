@@ -1,4 +1,4 @@
-#if ENABLE_DEV_KEY
+#if ENABLE_DEV_KEY && (UNITY_EDITOR || DEVELOPMENT_BUILD)
 using System.Text.RegularExpressions;
 using UnityEngine;
 

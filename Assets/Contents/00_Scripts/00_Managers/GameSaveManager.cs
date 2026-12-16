@@ -305,7 +305,7 @@ public class GameSaveManager : MonoBehaviour
         savePending = false;
         // 튜토리얼 중 패배해도 기존 이어하기 세이브는 지우지 않는다.
         if (TutorialMode.Active) return;
-#if ENABLE_DEV_KEY
+#if ENABLE_DEV_KEY && (UNITY_EDITOR || DEVELOPMENT_BUILD)
         // 개발자 런이 끝나면(승리·패배) 모드를 풀고 개발자 세이브를 지운 뒤 기존 이어하기 세이브를 복원한다.
         if (DevKeyState.IsActive)
         {

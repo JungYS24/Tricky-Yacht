@@ -47,6 +47,8 @@ public class LocaleSelector : MonoBehaviour
         Debug.Log($"[LocaleSelector] Locale 변경: {localeId} ({LocaleCodes[localeId]})");
     }
 
+    // 숫자 키 언어 전환은 에디터·개발 빌드에서만 쓴다(정식 빌드에서 1~4 키로 언어가 바뀌지 않게).
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
     private void Update()
     {
         Keyboard keyboard = Keyboard.current;
@@ -62,4 +64,5 @@ public class LocaleSelector : MonoBehaviour
         else if (keyboard.digit4Key.wasPressedThisFrame || keyboard.numpad4Key.wasPressedThisFrame)
             ChangeLocale(3);
     }
+#endif
 }
