@@ -60,8 +60,8 @@ public static class DevKeyService
 
         DevKeyState.Activate();
         string json = JsonUtility.ToJson(DevRunBuilder.Build(preset));
-        PlayerPrefs.SetString(SaveKey, json);
-        PlayerPrefs.Save();
+        SaveStore.SetString(SaveKey, json);
+        SaveStore.Save();
         RefreshLobby();
     }
 
@@ -69,27 +69,27 @@ public static class DevKeyService
     public static void EndRun()
     {
         DevKeyState.Deactivate();
-        if (IsDevRunSave(PlayerPrefs.GetString(SaveKey, string.Empty)) || PlayerPrefs.HasKey(BackupKey))
-            PlayerPrefs.DeleteKey(SaveKey);
-        if (PlayerPrefs.HasKey(BackupKey))
+        if (IsDevRunSave(SaveStore.GetString(SaveKey, string.Empty)) || SaveStore.HasKey(BackupKey))
+            SaveStore.DeleteKey(SaveKey);
+        if (SaveStore.HasKey(BackupKey))
         {
-            PlayerPrefs.SetString(SaveKey, PlayerPrefs.GetString(BackupKey));
-            PlayerPrefs.DeleteKey(BackupKey);
-            Debug.Log("[DevKey] 기존 이어하기 세이브를 복원했습니다.");
+            SaveStore.SetString(SaveKey, SaveStore.GetString(BackupKey));
+            SaveStore.DeleteKey(BackupKey);
+            GameLog.Log("[DevKey] 기존 이어하기 세이브를 복원했습니다.");
         }
-        PlayerPrefs.Save();
+        SaveStore.Save();
         RefreshLobby();
     }
 
     static void BackupContinueSave()
     {
-        PlayerPrefs.DeleteKey(BackupKey);
-        string current = PlayerPrefs.GetString(SaveKey, string.Empty);
+        SaveStore.DeleteKey(BackupKey);
+        string current = SaveStore.GetString(SaveKey, string.Empty);
         // 개발자 런 세이브는 백업하지 않는다(정상 세이브만 지킨다).
         if (!string.IsNullOrEmpty(current) && !IsDevRunSave(current))
         {
-            PlayerPrefs.SetString(BackupKey, current);
-            Debug.Log("[DevKey] 기존 이어하기 세이브를 백업했습니다.");
+            SaveStore.SetString(BackupKey, current);
+            GameLog.Log("[DevKey] 기존 이어하기 세이브를 백업했습니다.");
         }
     }
 

@@ -15,7 +15,7 @@ public static class TutorialMode
     public static bool Active { get; private set; }
     public static bool Guided { get; private set; }
 
-    public static bool Seen => PlayerPrefs.GetInt(SeenKey, 0) == 1;
+    public static bool Seen => SaveStore.GetInt(SeenKey, 0) == 1;
 
     // 첫 판 안내는 아직 한 번도 안 띄웠을 때만 보인다.
     public static bool ShowsOverlay => Active || (Guided && !Seen);
@@ -31,7 +31,7 @@ public static class TutorialMode
     {
         Guided = false;
         if (Seen) return;
-        if (PlayerPrefs.HasKey(SaveKey) || !string.IsNullOrEmpty(PlayerPrefs.GetString(CollectionKey, "")))
+        if (SaveStore.HasKey(SaveKey) || !string.IsNullOrEmpty(SaveStore.GetString(CollectionKey, "")))
         {
             MarkSeen();
             return;
@@ -41,8 +41,8 @@ public static class TutorialMode
 
     public static void MarkSeen()
     {
-        PlayerPrefs.SetInt(SeenKey, 1);
-        PlayerPrefs.Save();
+        SaveStore.SetInt(SeenKey, 1);
+        SaveStore.Save();
     }
 
     // 여러 번 불러도 안전하다(로비 진입 때마다 한 번 더 부른다).

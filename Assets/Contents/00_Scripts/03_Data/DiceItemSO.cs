@@ -45,6 +45,6 @@ public class DiceItemSO : BaseItemDataSO
         DiceData1 newDice = CreateDiceData();
 
         diceManager.masterDeck.Add(newDice);
-        Debug.Log($"{itemName}이(가) 덱에 추가되었습니다! 총 주사위 수: {diceManager.masterDeck.Count}");
+        GameLog.Log($"{itemName}이(가) 덱에 추가되었습니다! 총 주사위 수: {diceManager.masterDeck.Count}");
     }
 }

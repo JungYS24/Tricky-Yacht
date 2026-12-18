@@ -9,6 +9,13 @@
       },
       "hash": "ff824c234121cd6dde7038c8e8ca4904d7f4d7f3"
     },
+    "com.rlabrecque.steamworks.net": {
+      "version": "https://github.com/rlabrecque/Steamworks.NET.git?path=/com.rlabrecque.steamworks.net#2025.165.0",
+      "depth": 0,
+      "source": "git",
+      "dependencies": {},
+      "hash": "ea51b029a5dbcb47a99d3c1fac930b811672ed32"
+    },
     "com.unity.2d.animation": {
       "version": "13.0.4",
       "depth": 0,

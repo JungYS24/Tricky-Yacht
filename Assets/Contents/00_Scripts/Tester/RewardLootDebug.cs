@@ -74,7 +74,7 @@ public class RewardLootDebug : MonoBehaviour
     IEnumerator EffectRunThenDestroy()
     {
         yield return RunAllEffects();
-        Debug.Log(log.ToString());
+        GameLog.Log(log.ToString());
         Destroy(gameObject);
     }
 
@@ -88,7 +88,7 @@ public class RewardLootDebug : MonoBehaviour
     void Log(string line)
     {
         log.AppendLine(line);
-        Debug.Log("[RewardLootDebug] " + line);
+        GameLog.Log("[RewardLootDebug] " + line);
     }
 
     // ---------- 명령줄 검사 ----------
@@ -100,7 +100,7 @@ public class RewardLootDebug : MonoBehaviour
         if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name != "MainScene_Map")
         {
             yield return new WaitForSecondsRealtime(3f);
-            PlayerPrefs.SetInt("LoadGame", 0);
+            SaveStore.SetInt("LoadGame", 0);
             UnityEngine.SceneManagement.SceneManager.LoadScene("MainScene_Map");
             yield return null;
         }

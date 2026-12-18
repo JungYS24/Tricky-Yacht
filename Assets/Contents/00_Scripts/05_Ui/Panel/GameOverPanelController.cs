@@ -100,7 +100,7 @@ public class GameOverPanelController : MonoBehaviour
         .SetEase(Ease.OutQuad) 
         .SetUpdate(true);  
 
-        Debug.Log($"[GameOver] 연출 시작 - 목표 점수: {targetScore} (가중치: x{randomFactor})");
+        GameLog.Log($"[GameOver] 연출 시작 - 목표 점수: {targetScore} (가중치: x{randomFactor})");
     }
 
     // 오브젝트가 파괴될 때 메모리 누수 방지

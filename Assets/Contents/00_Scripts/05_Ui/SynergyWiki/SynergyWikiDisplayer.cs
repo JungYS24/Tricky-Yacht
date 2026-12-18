@@ -245,7 +245,7 @@ public class SynergyWikiDisplayer : MonoBehaviour
         if (InventoryManager.Instance == null ||
             SynergyManager.Instance == null)
         {
-            Debug.Log("아직 데이터가 로드되지 않았습니다.");
+            GameLog.Log("아직 데이터가 로드되지 않았습니다.");
             return;
         }
 

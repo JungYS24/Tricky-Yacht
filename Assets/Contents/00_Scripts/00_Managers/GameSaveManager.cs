@@ -96,8 +96,8 @@ public class GameSaveManager : MonoBehaviour
 
         dice.CaptureBoardForSave(data);
         string json = JsonUtility.ToJson(data);
-        PlayerPrefs.SetString("TrickYacht_Save", json);
-        PlayerPrefs.Save();
+        SaveStore.SetString("TrickYacht_Save", json);
+        SaveStore.Save();
     }
 
     // 세이브 버전, 피규어 배수·처치 기록, 이번 스테이지 기록, 스낵·조우자 버프, 지금 바이옴
@@ -286,9 +286,9 @@ public class GameSaveManager : MonoBehaviour
 
     public SaveData LoadSaveData()
     {
-        if (PlayerPrefs.HasKey("TrickYacht_Save"))
+        if (SaveStore.HasKey("TrickYacht_Save"))
         {
-            string json = PlayerPrefs.GetString("TrickYacht_Save");
+            string json = SaveStore.GetString("TrickYacht_Save");
             return JsonUtility.FromJson<SaveData>(json);
         }
         return null;
@@ -314,7 +314,7 @@ public class GameSaveManager : MonoBehaviour
             return;
         }
 #endif
-        PlayerPrefs.DeleteKey("TrickYacht_Save");
+        SaveStore.DeleteKey("TrickYacht_Save");
     }
 
     // 초기화된 공용 딕셔너리를 이용해 ID로 피규어를 찾습니다.

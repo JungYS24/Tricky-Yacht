@@ -24,7 +24,7 @@ public class TicketItemSO : BaseItemDataSO
         {
             // DiceManager에 족보와 증가량을 전달하여 업그레이드 시킵니다.
             diceManager.UpgradeHand(targetHand, upgradeMultiplier);
-            Debug.Log($"티켓 적용: {targetHand}의 배수가 {upgradeMultiplier}배 증가했습니다!");
+            GameLog.Log($"티켓 적용: {targetHand}의 배수가 {upgradeMultiplier}배 증가했습니다!");
         }
     }
 }

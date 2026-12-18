@@ -112,7 +112,7 @@ public class InventoryManager : MonoBehaviour
         ownedTickets.Clear();
 
         foreach (var slot in snackSlots) slot.ClearSlot();
-        Debug.Log("인벤토리의 모든 아이템이 초기화되었습니다.");
+        GameLog.Log("인벤토리의 모든 아이템이 초기화되었습니다.");
     }
 
     public bool AddItem(BaseItemDataSO item)
@@ -127,7 +127,7 @@ public class InventoryManager : MonoBehaviour
             // 중복 획득 방지
             if (ownedFigures.Contains(figure))
             {
-                Debug.Log("이미 보유한 피규어입니다.");
+                GameLog.Log("이미 보유한 피규어입니다.");
                 return false;
             }
 
@@ -322,7 +322,7 @@ public class InventoryManager : MonoBehaviour
 
             //인벤토리 변동이 생겼으므로 효과 매니저 캐시 갱신
             FigureEffectManager.Instance?.RebuildCache();
-            Debug.Log($"[아이템 소모] {figure.itemName} 파괴 완료");
+            GameLog.Log($"[아이템 소모] {figure.itemName} 파괴 완료");
         }
     }
 
@@ -343,7 +343,7 @@ public class InventoryManager : MonoBehaviour
             diceManager.shopManager.GrantGold(sellPrice);
         }
 
-        Debug.Log($"피규어 [{targetSellSlot.currentItem.itemName}] 판매 완료! +{sellPrice} G");
+        GameLog.Log($"피규어 [{targetSellSlot.currentItem.itemName}] 판매 완료! +{sellPrice} G");
 
         if (targetSellSlot.currentItem is FigureItemSO figure)
         {

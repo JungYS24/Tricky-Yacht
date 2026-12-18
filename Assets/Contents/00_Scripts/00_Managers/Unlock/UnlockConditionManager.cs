@@ -84,7 +84,7 @@ public class UnlockConditionManager : MonoBehaviour
         }
 
         unlockedFlag |= flag;
-        PlayerPrefs.SetInt(UNLOCKED_KEY, (int)unlockedFlag);
+        SaveStore.SetInt(UNLOCKED_KEY, (int)unlockedFlag);
     }
 
     /// <summary>
@@ -120,18 +120,18 @@ public class UnlockConditionManager : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     private static void Bootstrap()
     {
-        unlockedFlag = (UnlockFlag)PlayerPrefs.GetInt(UNLOCKED_KEY, 0);
+        unlockedFlag = (UnlockFlag)SaveStore.GetInt(UNLOCKED_KEY, 0);
         rc ??= new();
     }
 
     private void Awake()
     {
-        unlockedFlag = useUserData ? (UnlockFlag)PlayerPrefs.GetInt(UNLOCKED_KEY, 0) : initialFlag;
+        unlockedFlag = useUserData ? (UnlockFlag)SaveStore.GetInt(UNLOCKED_KEY, 0) : initialFlag;
         figureBTargetOverrideStatic = Mathf.Max(0, figureBTargetOverride);
     }
 
     // ================= 고유 피규어 B 해금 =================
-    // 캐릭터별 목표·집계 종류. 진행도는 PlayerPrefs unlock_progress_{CHAR}에 판을 넘어 누적한다.
+    // 캐릭터별 목표·집계 종류. 진행도는 SaveStore(파일) unlock_progress_{CHAR}에 판을 넘어 누적한다.
     // 그 캐릭터로 플레이할 때만 집계하고, 개발자 키 런·튜토리얼 런은 집계하지 않는다.
 
     private enum FigureBStat { Damage, FlameDamage, ShopPurchase, Heal, BombChain4 }
@@ -201,7 +201,7 @@ public class UnlockConditionManager : MonoBehaviour
         if (rule == null) return false;
 
         target = rule.Target;
-        current = Mathf.Min(PlayerPrefs.GetInt(rule.ProgressKey, 0), target);
+        current = Mathf.Min(SaveStore.GetInt(rule.ProgressKey, 0), target);
         return true;
     }
 
@@ -230,14 +230,14 @@ public class UnlockConditionManager : MonoBehaviour
         FigureBRule rule = ActiveRule(stat);
         if (rule == null) return;
 
-        long sum = (long)PlayerPrefs.GetInt(rule.ProgressKey, 0) + amount;
+        long sum = (long)SaveStore.GetInt(rule.ProgressKey, 0) + amount;
         int progress = (int)Math.Min(sum, int.MaxValue);
-        PlayerPrefs.SetInt(rule.ProgressKey, progress);
+        SaveStore.SetInt(rule.ProgressKey, progress);
 
         if (progress < rule.Target) return;
 
         Unlock(rule.flag);
-        PlayerPrefs.Save();
+        SaveStore.Save();
 
         // 달성 순간(전투 중 포함) 알림. 선택은 다음 판부터 가능하다.
         string figureName = LocalizationManager.GetUi($"UI_CHARSELECT_{rule.charId}_FIGURE_B_NAME", rule.figureNameFallback);

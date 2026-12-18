@@ -215,7 +215,7 @@ public class CollectionBookManager : MonoBehaviour
     public void ShowFigurePage()
     {
 #if UNITY_EDITOR
-        Debug.Log("[CollectionBook] tab -> figure");
+        GameLog.Log("[CollectionBook] tab -> figure");
 #endif
         openTab = BookTab.Figure;
         if (figurePageRoot != null) figurePageRoot.SetActive(true);
@@ -228,7 +228,7 @@ public class CollectionBookManager : MonoBehaviour
     public void ShowSynergyPage()
     {
 #if UNITY_EDITOR
-        Debug.Log("[CollectionBook] tab -> synergy");
+        GameLog.Log("[CollectionBook] tab -> synergy");
 #endif
         if (synergyPageRoot == null) return;
 
@@ -248,7 +248,7 @@ public class CollectionBookManager : MonoBehaviour
     public void ShowTicketPage()
     {
 #if UNITY_EDITOR
-        Debug.Log("[CollectionBook] tab -> ticket");
+        GameLog.Log("[CollectionBook] tab -> ticket");
 #endif
         if (ticketPageRoot == null) return;
 

@@ -36,7 +36,7 @@ public class LobbyManager : MonoBehaviour
     {
         if (continueButton != null)
         {
-            bool hasSave = PlayerPrefs.HasKey("TrickYacht_Save");
+            bool hasSave = SaveStore.HasKey("TrickYacht_Save");
             continueButton.interactable = hasSave;
 
             // 버튼 색 전환(ColorTint)은 버튼 그림에만 걸리므로, 글자도 같은 비활성 색으로 흐리게 맞춘다.
@@ -56,8 +56,8 @@ public class LobbyManager : MonoBehaviour
         TutorialMode.StartGuidedIfFirstRun();
 
         //새 게임이므로 기존 세이브 파일 삭제 및 Load 플래그 0 부여
-        PlayerPrefs.DeleteKey("TrickYacht_Save");
-        PlayerPrefs.SetInt("LoadGame", 0);
+        SaveStore.DeleteKey("TrickYacht_Save");
+        SaveStore.SetInt("LoadGame", 0);
 
         ////도감 초기화
         //if (GameSaveManager.Instance != null)
@@ -73,7 +73,7 @@ public class LobbyManager : MonoBehaviour
     public void OnContinueButtonClick()
     {
         //저장된 걸 불러오라는 Load 플래그 1 부여
-        PlayerPrefs.SetInt("LoadGame", 1);
+        SaveStore.SetInt("LoadGame", 1);
 
         StopAllCoroutines();
         StartCoroutine(GlitchAndLoad("MainScene_Map"));
@@ -85,7 +85,7 @@ public class LobbyManager : MonoBehaviour
         // 캐릭터 선택은 건너뛰고 새 런으로 시작한다. 이어하기 세이브는 지우지 않고, 튜토리얼 중에는 저장도 막는다.
         TutorialMode.Start();
         CharacterStatus.Selected = null;
-        PlayerPrefs.SetInt("LoadGame", 0);
+        SaveStore.SetInt("LoadGame", 0);
         StopAllCoroutines();
         StartCoroutine(GlitchAndLoad("MainScene_Map"));
     }
@@ -126,6 +126,6 @@ public class LobbyManager : MonoBehaviour
             Application.Quit();
         #endif
         
-        Debug.Log("게임 종료 버튼이 클릭되었습니다.");
+        GameLog.Log("게임 종료 버튼이 클릭되었습니다.");
     }
 }

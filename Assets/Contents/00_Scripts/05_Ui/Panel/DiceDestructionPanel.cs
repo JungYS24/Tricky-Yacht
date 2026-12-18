@@ -30,7 +30,7 @@ public class DiceDestructionPanel : MonoBehaviour
 
         if (options.Count == 0)
         {
-            Debug.Log("파괴할 수 있는 주사위가 덱에 없습니다!");
+            GameLog.Log("파괴할 수 있는 주사위가 덱에 없습니다!");
             if (ToastPopupController.Instance != null)
                 ToastPopupController.Instance.ShowToast(LocalizationManager.GetSys("SYS_NO_EQUIPPABLE_DICE", "장착 가능한 주사위가 없습니다."));
             return;
@@ -93,7 +93,7 @@ public class DiceDestructionPanel : MonoBehaviour
             diceManager.deckManager.discardPile.RemoveAll(
                 dice => ReferenceEquals(dice, selectedDice));
 
-            Debug.Log($"{selectedDice.diceName} 주사위가 덱에서 영구히 파괴되었습니다! 남은 주사위: {diceManager.masterDeck.Count}");
+            GameLog.Log($"{selectedDice.diceName} 주사위가 덱에서 영구히 파괴되었습니다! 남은 주사위: {diceManager.masterDeck.Count}");
 
             Sfx.Play(SfxId.Dice_Burn_Vanish);
             DiceSelectionFeedback.Get(this).PlayDestruction(selectedSlot, FeedbackSlots, () =>

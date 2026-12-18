@@ -1,3 +1,5 @@
+// 빌드 씬에 붙어 있지 않은 테스트 도구. 릴리스 빌드에서는 컴파일하지 않는다.
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -449,3 +451,4 @@ public class MonsterResolutionTester : MonoBehaviour
         GUI.Box(new Rect(w - size.x - 10, 10, size.x, size.y), content, boxStyle);
     }
 }
+#endif

@@ -328,7 +328,7 @@ public class MapFlowController
                 BeginMapCombat(false, false, null);
                 break;
             case MapNodeType.Elite:
-                // TODO: 엘리트 몬스터 풀
+                // 엘리트 칸: 바이옴 목록의 엘리트 등급에서 뽑는다(MonsterSpawnRules.PickBiomeMonster, 없으면 체력이 가장 높은 몬스터).
                 BeginMapCombat(true, false, null);
                 break;
             case MapNodeType.Boss:

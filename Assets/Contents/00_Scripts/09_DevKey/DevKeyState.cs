@@ -26,7 +26,7 @@ public static class DevKeyState
         cached = true;
         PlayerPrefs.SetInt(ActiveKey, 1);
         PlayerPrefs.Save();
-        Debug.Log("[DevKey] 보스전 입장 모드 적용");
+        GameLog.Log("[DevKey] 보스전 입장 모드 적용");
     }
 
     public static void Deactivate()
@@ -34,7 +34,7 @@ public static class DevKeyState
         cached = false;
         PlayerPrefs.DeleteKey(ActiveKey);
         PlayerPrefs.Save();
-        Debug.Log("[DevKey] 보스전 입장 모드 해제");
+        GameLog.Log("[DevKey] 보스전 입장 모드 해제");
     }
 #else
     public static bool IsActive => false;

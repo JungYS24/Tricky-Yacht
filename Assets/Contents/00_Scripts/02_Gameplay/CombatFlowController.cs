@@ -312,7 +312,7 @@ public static class CombatFlowController
 
         if (isRevived)
         {
-            Debug.Log("<color=cyan>부활 성공! 턴을 강제 종료하고 다음 라운드로 넘어갑니다.</color>");
+            GameLog.Log("<color=cyan>부활 성공! 턴을 강제 종료하고 다음 라운드로 넘어갑니다.</color>");
             dm.InvokeStartNewRound(0.5f);
         }
         else
@@ -409,7 +409,7 @@ public static class CombatFlowController
 
                     if (isRevived)
                     {
-                        Debug.Log("<color=cyan>부활 성공! 즉시 플레이어 턴으로 넘어갑니다.</color>");
+                        GameLog.Log("<color=cyan>부활 성공! 즉시 플레이어 턴으로 넘어갑니다.</color>");
                     }
                     else
                     {

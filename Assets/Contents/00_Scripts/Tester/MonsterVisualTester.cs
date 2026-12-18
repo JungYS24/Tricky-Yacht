@@ -1,4 +1,6 @@
-﻿using UnityEngine;
+﻿// 빌드 씬에 붙어 있지 않은 테스트 도구. 릴리스 빌드에서는 컴파일하지 않는다.
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+using UnityEngine;
 
 [RequireComponent(typeof(SpriteRenderer))]
 [RequireComponent(typeof(Animator))]
@@ -50,6 +52,7 @@ public class MonsterVisualTester : MonoBehaviour
         }
 
         // 데이터가 정상 파싱되었는지 콘솔에 이쁘게 출력
-        Debug.Log($"<color=lime>[Tester]</color> 몬스터 ID: {monsterDataSO.monsterID} | 이름: {monsterDataSO.monsterName} 비주얼 동기화 성공!");
+        GameLog.Log($"<color=lime>[Tester]</color> 몬스터 ID: {monsterDataSO.monsterID} | 이름: {monsterDataSO.monsterName} 비주얼 동기화 성공!");
     }
 }
+#endif

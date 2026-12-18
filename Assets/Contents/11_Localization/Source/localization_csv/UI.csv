@@ -309,3 +309,7 @@ UI,UI_CREDITS_NOTE_CLAUDE,작업 보조,Development assistance,作業補助,开�
 UI,UI_SNACK_TIP_HINT_EAT,좌클릭 먹기,Left-click: Eat,左クリック：食べる,左键：食用,인벤토리 스낵 설명 팝업 힌트
 UI,UI_SNACK_TIP_HINT_CANCEL,좌클릭 취소,Left-click: Cancel,左クリック：キャンセル,左键：取消,인벤토리 스낵 설명 팝업 힌트(먹기 예약 중)
 UI,UI_SNACK_TIP_FIGURE_MULT,피규어 효과 ×{0},Figure bonus ×{0},フィギュア効果 ×{0},手办效果 ×{0},인벤토리 스낵 설명 팝업(스낵 배율 피규어 보유)
+UI,UI_SETTINGS_DISPLAYMODE,화면: {0},Display: {0},画面: {0},显示: {0},설정 팝업 화면 모드 버튼 ({0}=전체 화면/창 모드)
+UI,UI_SETTINGS_FULLSCREEN,전체 화면,Fullscreen,フルスクリーン,全屏,설정 팝업 화면 모드 값
+UI,UI_SETTINGS_WINDOWED,창 모드,Windowed,ウィンドウ,窗口,설정 팝업 화면 모드 값
+UI,UI_SETTINGS_RESOLUTION,해상도: {0},Resolution: {0},解像度: {0},分辨率: {0},설정 팝업 해상도 버튼 ({0}=1920x1080). 창 모드에서만 바꿀 수 있음

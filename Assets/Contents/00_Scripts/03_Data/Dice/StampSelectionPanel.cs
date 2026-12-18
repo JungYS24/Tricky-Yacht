@@ -30,7 +30,7 @@ public class StampSelectionPanel : MonoBehaviour
 
         if (options.Count == 0)
         {
-            Debug.Log("스탬프를 찍을 수 있는 주사위가 덱에 없습니다!");
+            GameLog.Log("스탬프를 찍을 수 있는 주사위가 덱에 없습니다!");
             if (ToastPopupController.Instance != null)
                 ToastPopupController.Instance.ShowToast(LocalizationManager.GetSys("SYS_NO_EQUIPPABLE_DICE", "장착 가능한 주사위가 없습니다."));
             IsPanelOpen = false;
@@ -83,7 +83,7 @@ public class StampSelectionPanel : MonoBehaviour
         // 코팅처럼 주사위마다 하나만 찍힌다. 이미 찍힌 스탬프는 새 스탬프로 바뀐다.
         selectedDice.stampType = pendingStampType;
 
-        Debug.Log($"{selectedDice.diceName}에 {pendingStampType} 스탬프 적용 완료!");
+        GameLog.Log($"{selectedDice.diceName}에 {pendingStampType} 스탬프 적용 완료!");
 
         // 스탬프 적용 확정. 효과음은 PlayStamp의 충돌 순간에 한 번만 재생한다.
         DiceSelectionFeedback.Get(this).PlayStamp(selectedSlot, FeedbackSlots, pendingStampType, () =>
