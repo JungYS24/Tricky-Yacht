@@ -24,6 +24,7 @@ public static class ReleaseBuild
     const string OutputDir = "Builds/Steam/Windows";
     const string SymbolsDir = "Builds/Steam/Symbols";
     const string ExeName = "TrickyYacht.exe";
+    const string NoticesPath = "Docs/Release/THIRD_PARTY_NOTICES.txt";
 
     static readonly string[] ExpectedScenes =
     {
@@ -132,6 +133,11 @@ public static class ReleaseBuild
             info.AppendLine($"backend: {PlayerSettings.GetScriptingBackend(target)}");
             info.AppendLine($"defines: {releaseDefines}");
             File.WriteAllText(Path.Combine(OutputDir, "build_info.txt"), info.ToString(), new UTF8Encoding(false));
+
+            // 서드파티 라이선스 고지문(MIT·OFL)을 게임과 함께 배포한다 (T08)
+            if (!File.Exists(NoticesPath))
+                return Fail(NoticesPath + "가 없다.", out summary);
+            File.Copy(NoticesPath, Path.Combine(OutputDir, "THIRD_PARTY_NOTICES.txt"), true);
 
             long bytes = Directory.GetFiles(OutputDir, "*", SearchOption.AllDirectories).Sum(f => new FileInfo(f).Length);
             summary = $"성공 / {bytes / 1048576f:F1}MB / 경고 {warnings}개 / 빌드 시간 {s.totalTime:mm\\:ss}"
