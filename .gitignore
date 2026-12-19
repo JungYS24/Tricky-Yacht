@@ -97,3 +97,7 @@ InitTestScene*.unity*
 
 # Auto-generated scenes by play mode tests
 /[Aa]ssets/[Ii]nit[Tt]est[Ss]cene*.unity*
+
+# SteamPipe (T11): steamcmd output and local steamcmd install
+/Steam/output/
+/Steam/steamcmd/

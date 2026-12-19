@@ -6,7 +6,7 @@ PlayerPrefs는 Windows 레지스트리에 저장되므로 Steam Auto-Cloud로 �
 
 | 환경 | 경로 |
 |---|---|
-| 빌드 | `%USERPROFILE%\AppData\LocalLow\Studio 10&6\TrickyYacht\save\progress.json` |
+| 빌드 | `%USERPROFILE%\AppData\LocalLow\Studio 10_6\TrickyYacht\save\progress.json` (회사명의 `&`는 폴더 이름에서 `_`로 바뀐다. T10 빌드 실행으로 확인) |
 | 에디터 | `...\TrickyYacht\save_editor\progress.json` (빌드 세이브와 섞이지 않게 분리) |
 
 - 쓰기: `progress.json.tmp`에 쓴 뒤 `File.Replace`로 교체한다. 이전 파일은 `progress.json.bak`로 남는다.
@@ -60,7 +60,7 @@ PlayerPrefs는 Windows 레지스트리에 저장되므로 Steam Auto-Cloud로 �
 | Byte quota | 1 MB (1048576) |
 | Number of files | 10 |
 | Root | `WinAppDataLocalLow` |
-| Subdirectory | `Studio 10&6/TrickyYacht/save` |
+| Subdirectory | `Studio 10_6/TrickyYacht/save` (`&` 아님) |
 | Pattern | `*.json` |
 | OS | Windows |
 | Recursive | 아니오 |

@@ -1,0 +1,555 @@
+﻿경로,크기(KB),종류,마지막 커밋일,분류,삭제 권장/보류 사유,참조하는 미사용 에셋 수
+Assets/Contents/02_Sprites/01_Characters/12_Abyss/Seahorse_/AC_Seahorse.anim,3.2,AnimationClip,2026-09-25,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,1
+Assets/Contents/02_Sprites/01_Characters/12_Abyss/Seahorse_/AC_Seahorse.controller,2.0,AnimatorController,2026-08-11,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/02_Sprites/01_Characters/12_Abyss/Seahorse_/Seahorse.png,199.4,Texture2D,2026-12-06,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,1
+Assets/Contents/02_Sprites/01_Characters/15_Circus - 바로 가기.lnk,1.6,DefaultAsset,2026-10-18,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/02_Sprites/02_Biome/B01_Forest_Graded_SoftLight.png,2992.5,Texture2D,2026-11-28,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/02_Sprites/02_Biome/PlayableLobby.jpg,140.5,Texture2D,2026-09-28,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/02_Sprites/04_Dice/00_Coating/Normal_Dice_C.png,81.7,Texture2D,2026-12-07,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,1
+Assets/Contents/02_Sprites/07_Figure/01_Forest/Monster/FigMon_Baby_Mushroom.png,24.9,Texture2D,2026-12-07,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/02_Sprites/07_Figure/01_Forest/Monster/FigMon_BugBear.png,31.3,Texture2D,2026-12-07,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/02_Sprites/07_Figure/01_Forest/Monster/FigMon_Goblin_Warrior.png,27.2,Texture2D,2026-12-07,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/02_Sprites/07_Figure/01_Forest/Monster/FigMon_Mushroom_Archer.png,29.6,Texture2D,2026-12-07,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/02_Sprites/07_Figure/01_Forest/Monster/FigMon_baby_goblin.png,28.7,Texture2D,2026-12-07,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/02_Sprites/07_Figure/02_Meadow/Monster/FigMon_Blade-Glass Snake.png,35.9,Texture2D,2026-12-07,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/02_Sprites/07_Figure/02_Meadow/Monster/FigMon_Greenery Turtle.png,35.6,Texture2D,2026-12-07,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/02_Sprites/07_Figure/02_Meadow/Monster/FigMon_Guardian of Meadow.png,31.6,Texture2D,2026-12-07,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/02_Sprites/07_Figure/02_Meadow/Monster/FigMon_Solgar.png,41.6,Texture2D,2026-12-07,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/02_Sprites/07_Figure/02_Meadow/Monster/FigMon_Thunder Hoof.png,38.3,Texture2D,2026-12-07,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/02_Sprites/07_Figure/02_Meadow/Monster/FigMon_muscle rabbit.png,39.5,Texture2D,2026-12-07,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/02_Sprites/07_Figure/03_Temple/Fig_flowerCoin.png,14.0,Texture2D,2026-05-21,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,1
+Assets/Contents/02_Sprites/07_Figure/03_Temple/Monster/FigMon_SS_Acolyte.png,35.2,Texture2D,2026-12-07,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/02_Sprites/07_Figure/03_Temple/Monster/FigMon_SS_Face-Leaf_Lotus.png,34.9,Texture2D,2026-12-07,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/02_Sprites/07_Figure/03_Temple/Monster/FigMon_SS_Incense_Wraith.png,31.4,Texture2D,2026-12-07,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/02_Sprites/07_Figure/03_Temple/Monster/FigMon_SS_Myriad_Hand.png,43.3,Texture2D,2026-12-07,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/02_Sprites/07_Figure/03_Temple/Monster/FigMon_SS_Rosary_Serpent.png,39.1,Texture2D,2026-12-07,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/02_Sprites/07_Figure/03_Temple/Monster/FigMon_SS_Weeping_Buddha.png,42.0,Texture2D,2026-12-07,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/02_Sprites/07_Figure/04_Jungle/Monster/FigMon_Banana Monkey.png,23.6,Texture2D,2026-12-07,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/02_Sprites/07_Figure/04_Jungle/Monster/FigMon_Butterfly.png,29.8,Texture2D,2026-12-07,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/02_Sprites/07_Figure/04_Jungle/Monster/FigMon_Vine Golem.png,47.5,Texture2D,2026-12-07,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/02_Sprites/07_Figure/04_Jungle/Monster/FigMon_banana kingkong.png,39.5,Texture2D,2026-12-07,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/02_Sprites/07_Figure/04_Jungle/Monster/FigMon_jungle mushroom.png,37.0,Texture2D,2026-12-07,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/02_Sprites/07_Figure/04_Jungle/Monster/FigMon_leopard.png,26.6,Texture2D,2026-12-07,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/02_Sprites/07_Figure/05_Desert/Monster/FigMon_Desert_Fox.png,31.7,Texture2D,2026-12-07,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/02_Sprites/07_Figure/05_Desert/Monster/FigMon_Desert_Skeleton_Soldier.png,35.4,Texture2D,2026-12-07,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/02_Sprites/07_Figure/05_Desert/Monster/FigMon_Desert_Slime.png,18.0,Texture2D,2026-12-07,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/02_Sprites/07_Figure/05_Desert/Monster/FigMon_Echo_Catus.png,25.6,Texture2D,2026-12-07,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/02_Sprites/07_Figure/05_Desert/Monster/FigMon_Mirage_Wisp.png,10.6,Texture2D,2026-12-07,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/02_Sprites/07_Figure/05_Desert/Monster/FigMon_Sand_Worm.png,36.2,Texture2D,2026-12-07,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/02_Sprites/07_Figure/05_Desert/Monster/FigMon_Sphinx.png,36.4,Texture2D,2026-12-07,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/02_Sprites/07_Figure/05_Desert/Monster/FigMon_Time-Sand_Turtle.png,31.2,Texture2D,2026-12-07,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/02_Sprites/07_Figure/06_Ruins/Monster/FigMon_Blind_Priest.png,27.1,Texture2D,2026-12-07,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/02_Sprites/07_Figure/06_Ruins/Monster/FigMon_Dart_Totem.png,32.5,Texture2D,2026-12-07,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/02_Sprites/07_Figure/06_Ruins/Monster/FigMon_Gargoyle_Totem.png,37.5,Texture2D,2026-12-07,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/02_Sprites/07_Figure/06_Ruins/Monster/FigMon_Gold_Skeleton.png,39.4,Texture2D,2026-12-07,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/02_Sprites/07_Figure/06_Ruins/Monster/FigMon_Mimic.png,41.9,Texture2D,2026-12-07,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/02_Sprites/07_Figure/06_Ruins/Monster/FigMon_Tormentor.png,43.5,Texture2D,2026-12-07,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/02_Sprites/07_Figure/07_Cave/Monster/FigMon_Ancient_Core.png,29.6,Texture2D,2026-12-07,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/02_Sprites/07_Figure/07_Cave/Monster/FigMon_Candle Kobold.png,40.1,Texture2D,2026-12-07,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/02_Sprites/07_Figure/07_Cave/Monster/FigMon_Echo_Bat.png,27.8,Texture2D,2026-12-07,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/02_Sprites/07_Figure/07_Cave/Monster/FigMon_Obsidian_Golem.png,39.6,Texture2D,2026-12-07,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/02_Sprites/07_Figure/07_Cave/Monster/FigMon_skeleton miner.png,37.3,Texture2D,2026-12-07,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/02_Sprites/07_Figure/08_Volcano/Monster/FigMon_Flame_Drake.png,35.8,Texture2D,2026-12-07,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/02_Sprites/07_Figure/08_Volcano/Monster/FigMon_Hell_Hound.png,36.4,Texture2D,2026-12-07,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/02_Sprites/07_Figure/08_Volcano/Monster/FigMon_Lava_Golem.png,44.2,Texture2D,2026-12-07,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/02_Sprites/07_Figure/08_Volcano/Monster/FigMon_Magma_Slime.png,24.7,Texture2D,2026-12-07,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/02_Sprites/07_Figure/08_Volcano/Monster/FigMon_Phoenix_Chick.png,30.1,Texture2D,2026-12-07,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/02_Sprites/07_Figure/08_Volcano/Monster/FigMon_Voacano_Spider.png,36.2,Texture2D,2026-12-07,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/02_Sprites/07_Figure/08_Volcano/Monster/FigMon_Volcano_Turtle.png,43.2,Texture2D,2026-12-07,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/02_Sprites/07_Figure/09_Swamp/Monster/FigMon_Bog_Witch.png,43.4,Texture2D,2026-12-07,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/02_Sprites/07_Figure/09_Swamp/Monster/FigMon_Lizard.png,36.6,Texture2D,2026-12-07,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/02_Sprites/07_Figure/09_Swamp/Monster/FigMon_Spore_Zombie.png,41.5,Texture2D,2026-12-07,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/02_Sprites/07_Figure/09_Swamp/Monster/FigMon_Toxic_Hydra.png,43.7,Texture2D,2026-12-07,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/02_Sprites/07_Figure/10_Beach/Monster/FigMon_Bottle_Wraith.png,40.7,Texture2D,2026-12-07,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/02_Sprites/07_Figure/10_Beach/Monster/FigMon_CoConut_Ape.png,44.6,Texture2D,2026-12-07,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/02_Sprites/07_Figure/10_Beach/Monster/FigMon_Jellyfish_Captain.png,39.0,Texture2D,2026-12-07,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/02_Sprites/07_Figure/10_Beach/Monster/FigMon_Pearl_Mimic.png,13.7,Texture2D,2026-12-07,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/02_Sprites/07_Figure/10_Beach/Monster/FigMon_Sandcastle_Crab.png,15.2,Texture2D,2026-12-07,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/02_Sprites/07_Figure/10_Beach/Monster/FigMon_lobster.png,40.8,Texture2D,2026-12-07,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/02_Sprites/07_Figure/11_Ocean/Monster/FigMon_Frigate.png,37.9,Texture2D,2026-12-07,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/02_Sprites/07_Figure/11_Ocean/Monster/FigMon_Shark King.png,38.6,Texture2D,2026-12-07,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/02_Sprites/07_Figure/11_Ocean/Monster/FigMon_Sucker_Squid.png,41.4,Texture2D,2026-12-07,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/02_Sprites/07_Figure/11_Ocean/Monster/FigMon_Whirlpool_Spirit.png,38.2,Texture2D,2026-12-07,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/02_Sprites/07_Figure/12_Abyss/Monster/FigMon_Eye_of_Abyss.png,40.4,Texture2D,2026-12-07,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/02_Sprites/07_Figure/12_Abyss/Monster/FigMon_Leviathan.png,44.7,Texture2D,2026-12-07,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/02_Sprites/07_Figure/12_Abyss/Monster/FigMon_Monkfish.png,41.8,Texture2D,2026-12-07,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/02_Sprites/07_Figure/12_Abyss/Monster/FigMon_Thorny_fish.png,42.8,Texture2D,2026-12-07,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/02_Sprites/07_Figure/13_Snow/Monster/FigMon_Blizzard_Wraith.png,37.1,Texture2D,2026-12-07,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/02_Sprites/07_Figure/13_Snow/Monster/FigMon_Frostbite_Wolf.png,41.5,Texture2D,2026-12-07,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/02_Sprites/07_Figure/13_Snow/Monster/FigMon_Heart_of_Tundra.png,41.7,Texture2D,2026-12-07,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/02_Sprites/07_Figure/13_Snow/Monster/FigMon_Permafrost_Slime.png,32.8,Texture2D,2026-12-07,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/02_Sprites/07_Figure/13_Snow/Monster/FigMon_Yeti_Looter.png,40.1,Texture2D,2026-12-07,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/02_Sprites/07_Figure/14_Grave/Monster/FigMon_Ash_Gray.png,36.9,Texture2D,2026-12-07,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/02_Sprites/07_Figure/14_Grave/Monster/FigMon_Dice_Golem.png,36.2,Texture2D,2026-12-07,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/02_Sprites/07_Figure/14_Grave/Monster/FigMon_Undertaker.png,42.4,Texture2D,2026-12-07,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/02_Sprites/07_Figure/14_Grave/Monster/FigMon_skeleton horse.png,31.6,Texture2D,2026-12-07,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/02_Sprites/07_Figure/15_Circus/Fig_Mad_Hat.png,7.9,Texture2D,2026-06-08,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,1
+Assets/Contents/02_Sprites/07_Figure/15_Circus/Monster/FigMon_Bear_Breeder.png,43.5,Texture2D,2026-12-07,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/02_Sprites/07_Figure/15_Circus/Monster/FigMon_JackintheBox.png,31.2,Texture2D,2026-12-07,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/02_Sprites/07_Figure/15_Circus/Monster/FigMon_MadHatter.png,39.5,Texture2D,2026-12-07,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/02_Sprites/07_Figure/15_Circus/Monster/FigMon_MoonPerformer.png,32.0,Texture2D,2026-12-07,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/02_Sprites/07_Figure/15_Circus/Monster/FigMon_RingMaster.png,36.2,Texture2D,2026-12-07,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/02_Sprites/07_Figure/15_Circus/Monster/FigMon_SadClown.png,32.7,Texture2D,2026-12-07,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/02_Sprites/07_Figure/17_Skyisland/Monster/FigMon_Dodo.png,28.8,Texture2D,2026-12-07,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/02_Sprites/07_Figure/17_Skyisland/Monster/FigMon_Fujin.png,39.2,Texture2D,2026-12-07,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/02_Sprites/07_Figure/17_Skyisland/Monster/FigMon_Griffin.png,38.0,Texture2D,2026-12-07,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/02_Sprites/07_Figure/17_Skyisland/Monster/FigMon_Harpy.png,35.4,Texture2D,2026-12-07,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/06_UI/CharacterSelectUI/Panel_Teal_Chip.png,0.2,Texture2D,2026-10-28,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/06_UI/CharacterSelectUI/Portrait_Frame.png,0.2,Texture2D,2026-10-28,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/06_UI/CharacterSelectUI/Select_Arrow.png,0.2,Texture2D,2026-10-28,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/06_UI/CharacterSelectUI/Select_Glow.png,0.3,Texture2D,2026-10-28,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/06_UI/Sprites/Button/AudioPeak_Wood.png,7.9,Texture2D,2026-06-09,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/06_UI/Sprites/Diagram/Bookmark_Blue.png,0.8,Texture2D,2026-11-25,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/06_UI/Sprites/Diagram/Bookmark_Violet.png,0.8,Texture2D,2026-11-25,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/06_UI/Sprites/DiceTable_Pixel2.png,951.0,Texture2D,2026-10-20,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/06_UI/Sprites/Encounter/Encounter_Dialog_Panel.png,757.8,Texture2D,2026-10-20,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/06_UI/Sprites/Icon/Snack_Plate_px.png,4.6,Texture2D,2026-09-28,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/06_UI/Sprites/Icon/Snack_Tray_Brass_px.png,48.4,Texture2D,2026-11-12,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/06_UI/Sprites/Icon_Map/Icon_Map_Boss.png,3.7,Texture2D,2026-10-16,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/06_UI/Sprites/Icon_Map/Icon_Map_Elite.png,3.4,Texture2D,2026-10-16,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/06_UI/Sprites/Icon_Map/Icon_Map_Encounter.png,2.0,Texture2D,2026-10-10,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/06_UI/Sprites/Icon_Map/Icon_Map_Enemy.png,2.9,Texture2D,2026-10-10,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/06_UI/Sprites/Icon_Map/Icon_Map_Portal.png,4.1,Texture2D,2026-10-16,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/06_UI/Sprites/Icon_Map/Icon_Map_Rest.png,2.7,Texture2D,2026-10-10,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/06_UI/Sprites/Icon_Map/Icon_Map_Shop_Nyaon.png,3.4,Texture2D,2026-10-16,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/06_UI/Sprites/Icon_Map/Icon_Map_Shop_Opel.png,3.9,Texture2D,2026-10-16,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/06_UI/Sprites/Icon_Map/Icon_Map_Shop_Ronan.png,2.5,Texture2D,2026-10-16,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/06_UI/Sprites/Icon셀_.ico,264.1,DefaultAsset,2026-06-12,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/06_UI/Sprites/Panel/Dialog_TextUi.png,127.4,Texture2D,2026-06-09,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/06_UI/Sprites/Panel/GameOverPanel.png,2785.6,Texture2D,2026-06-12,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/06_UI/Sprites/Panel/Setting_Panel_Wood.png,926.9,Texture2D,2026-06-09,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/06_UI/Sprites/Settings/UI_Settings_Button_Primary.png,0.5,Texture2D,2026-11-25,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/06_UI/Sprites/Settings/UI_Settings_Button_Restart.png,0.5,Texture2D,2026-11-25,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/06_UI/Sprites/Settings/UI_Settings_CornerDeco.png,0.2,Texture2D,2026-11-25,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/06_UI/Sprites/Settings/UI_Settings_SubPanel.png,0.3,Texture2D,2026-11-25,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/06_UI/Sprites/score_panel_sprites/panel_score.png,73.6,Texture2D,2026-09-28,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/06_UI/Sprites/score_panel_sprites/plaque_chips_mult.png,205.1,Texture2D,2026-09-28,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/06_UI/Sprites/score_panel_sprites/slot_counter_chip.png,23.8,Texture2D,2026-09-28,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/06_UI/book_ui_buttons/Plate_Biome.png,0.4,Texture2D,2026-10-18,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/07_VFX/tricky-yacht-vfx-starter/generate_vfx.py,5.0,DefaultAsset,2026-10-11,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/07_VFX/tricky-yacht-vfx-starter/preview.png,43.3,Texture2D,2026-10-11,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/08_Audio/SFX/Dice/Sources/Chip_Plus.mp3,15.2,AudioClip,2026-04-10,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,1
+Assets/Contents/10_Resources/Data/DiceData/FIG/Cat.asset,0.7,FigureItemSO,2026-04-16,삭제 권장,10_Resources/DiceData 옛 FigureItemSO: 빌드·05_DataSO 어디서도 GUID 참조 없음,1
+Assets/Contents/10_Resources/Data/DiceData/FIG/FIG_003.asset,0.7,FigureItemSO,2026-04-16,삭제 권장,10_Resources/DiceData 옛 FigureItemSO: 빌드·05_DataSO 어디서도 GUID 참조 없음,1
+Assets/Contents/10_Resources/Data/DiceData/FIG/MonsterFig/01_Forest/Bsby_Mushroom.asset,0.6,FigureItemSO,2026-05-15,삭제 권장,10_Resources/DiceData 옛 FigureItemSO: 빌드·05_DataSO 어디서도 GUID 참조 없음,1
+Assets/Contents/10_Resources/Data/DiceData/FIG/MonsterFig/01_Forest/MushRoom.asset,0.6,FigureItemSO,2026-05-15,삭제 권장,10_Resources/DiceData 옛 FigureItemSO: 빌드·05_DataSO 어디서도 GUID 참조 없음,14
+Assets/Contents/10_Resources/Data/DiceData/FIG/MonsterFig/01_Forest/Oblin_Warrior.asset,0.6,FigureItemSO,2026-05-15,삭제 권장,10_Resources/DiceData 옛 FigureItemSO: 빌드·05_DataSO 어디서도 GUID 참조 없음,2
+Assets/Contents/10_Resources/Data/DiceData/FIG/MonsterFig/01_Forest/StoneAX.asset,0.6,FigureItemSO,2026-05-21,삭제 권장,10_Resources/DiceData 옛 FigureItemSO: 빌드·05_DataSO 어디서도 GUID 참조 없음,1
+Assets/Contents/10_Resources/Data/DiceData/FIG/MonsterFig/02_Meadow/FIG_Sample 4.asset,0.6,FigureItemSO,2026-05-15,삭제 권장,10_Resources/DiceData 옛 FigureItemSO: 빌드·05_DataSO 어디서도 GUID 참조 없음,1
+Assets/Contents/10_Resources/Data/DiceData/FIG/MonsterFig/02_Meadow/Fig_BladeScale.asset,0.7,FigureItemSO,2026-05-15,삭제 권장,10_Resources/DiceData 옛 FigureItemSO: 빌드·05_DataSO 어디서도 GUID 참조 없음 (05_DataSO에 같은 이름 있음),1
+Assets/Contents/10_Resources/Data/DiceData/FIG/MonsterFig/02_Meadow/Fig_Emerald.asset,0.6,FigureItemSO,2026-05-15,삭제 권장,10_Resources/DiceData 옛 FigureItemSO: 빌드·05_DataSO 어디서도 GUID 참조 없음 (05_DataSO에 같은 이름 있음),1
+Assets/Contents/10_Resources/Data/DiceData/FIG/MonsterFig/02_Meadow/Fig_Hoof.asset,0.6,FigureItemSO,2026-05-15,삭제 권장,10_Resources/DiceData 옛 FigureItemSO: 빌드·05_DataSO 어디서도 GUID 참조 없음 (05_DataSO에 같은 이름 있음),1
+Assets/Contents/10_Resources/Data/DiceData/FIG/MonsterFig/02_Meadow/Fig_Sash.asset,0.6,FigureItemSO,2026-05-15,삭제 권장,10_Resources/DiceData 옛 FigureItemSO: 빌드·05_DataSO 어디서도 GUID 참조 없음 (05_DataSO에 같은 이름 있음),1
+Assets/Contents/10_Resources/Data/DiceData/FIG/MonsterFig/02_Meadow/Fig_SolgasEye.asset,0.7,FigureItemSO,2026-05-15,삭제 권장,10_Resources/DiceData 옛 FigureItemSO: 빌드·05_DataSO 어디서도 GUID 참조 없음 (05_DataSO에 같은 이름 있음),1
+Assets/Contents/10_Resources/Data/DiceData/FIG/MonsterFig/03_Temple/Fig_BoyMonk.asset,0.7,FigureItemSO,2026-06-02,삭제 권장,10_Resources/DiceData 옛 FigureItemSO: 빌드·05_DataSO 어디서도 GUID 참조 없음,2
+Assets/Contents/10_Resources/Data/DiceData/FIG/MonsterFig/03_Temple/Fig_GoldCrown.asset,0.7,FigureItemSO,2026-06-02,삭제 권장,10_Resources/DiceData 옛 FigureItemSO: 빌드·05_DataSO 어디서도 GUID 참조 없음 (05_DataSO에 같은 이름 있음),2
+Assets/Contents/10_Resources/Data/DiceData/FIG/MonsterFig/03_Temple/Fig_Necklace.asset,0.7,FigureItemSO,2026-06-02,삭제 권장,10_Resources/DiceData 옛 FigureItemSO: 빌드·05_DataSO 어디서도 GUID 참조 없음,2
+Assets/Contents/10_Resources/Data/DiceData/FIG/MonsterFig/03_Temple/Fig_Nose.asset,0.7,FigureItemSO,2026-06-02,삭제 권장,10_Resources/DiceData 옛 FigureItemSO: 빌드·05_DataSO 어디서도 GUID 참조 없음 (05_DataSO에 같은 이름 있음),2
+Assets/Contents/10_Resources/Data/DiceData/FIG/MonsterFig/03_Temple/Fig_RedLotus.asset,0.7,FigureItemSO,2026-06-02,삭제 권장,10_Resources/DiceData 옛 FigureItemSO: 빌드·05_DataSO 어디서도 GUID 참조 없음,2
+Assets/Contents/10_Resources/Data/DiceData/FIG/MonsterFig/03_Temple/Fig_incense.asset,0.7,FigureItemSO,2026-06-02,삭제 권장,10_Resources/DiceData 옛 FigureItemSO: 빌드·05_DataSO 어디서도 GUID 참조 없음,2
+Assets/Contents/10_Resources/Data/DiceData/FIG/MonsterFig/03_Temple/Flower_Coin 6.asset,0.7,FigureItemSO,2026-06-02,삭제 권장,10_Resources/DiceData 옛 FigureItemSO: 빌드·05_DataSO 어디서도 GUID 참조 없음,1
+Assets/Contents/10_Resources/Data/DiceData/FIG/MonsterFig/04_Jungle/Banana.asset,0.7,FigureItemSO,2026-05-15,삭제 권장,10_Resources/DiceData 옛 FigureItemSO: 빌드·05_DataSO 어디서도 GUID 참조 없음,7
+Assets/Contents/10_Resources/Data/DiceData/FIG/MonsterFig/04_Jungle/Fig_Banana_crown.asset,0.7,FigureItemSO,2026-06-05,삭제 권장,10_Resources/DiceData 옛 FigureItemSO: 빌드·05_DataSO 어디서도 GUID 참조 없음 (05_DataSO에 같은 이름 있음),1
+Assets/Contents/10_Resources/Data/DiceData/FIG/MonsterFig/04_Jungle/Fig_Vine_mask.asset,0.7,FigureItemSO,2026-06-05,삭제 권장,10_Resources/DiceData 옛 FigureItemSO: 빌드·05_DataSO 어디서도 GUID 참조 없음 (05_DataSO에 같은 이름 있음),1
+Assets/Contents/10_Resources/Data/DiceData/FIG/MonsterFig/04_Jungle/Fig_butterfly_Ring.asset,0.7,FigureItemSO,2026-06-05,삭제 권장,10_Resources/DiceData 옛 FigureItemSO: 빌드·05_DataSO 어디서도 GUID 참조 없음 (05_DataSO에 같은 이름 있음),1
+Assets/Contents/10_Resources/Data/DiceData/FIG/MonsterFig/04_Jungle/Fig_jaguar_doll.asset,0.7,FigureItemSO,2026-06-05,삭제 권장,10_Resources/DiceData 옛 FigureItemSO: 빌드·05_DataSO 어디서도 GUID 참조 없음,1
+Assets/Contents/10_Resources/Data/DiceData/FIG/MonsterFig/04_Jungle/Fig_mangrove_mushroom.asset,0.7,FigureItemSO,2026-06-05,삭제 권장,10_Resources/DiceData 옛 FigureItemSO: 빌드·05_DataSO 어디서도 GUID 참조 없음,1
+Assets/Contents/10_Resources/Data/DiceData/FIG/MonsterFig/05_Desert/Echo_Wisp.asset,0.6,FigureItemSO,2026-05-15,삭제 권장,10_Resources/DiceData 옛 FigureItemSO: 빌드·05_DataSO 어디서도 GUID 참조 없음,2
+Assets/Contents/10_Resources/Data/DiceData/FIG/MonsterFig/05_Desert/Fig_Cactus.asset,0.6,FigureItemSO,2026-06-05,삭제 권장,10_Resources/DiceData 옛 FigureItemSO: 빌드·05_DataSO 어디서도 GUID 참조 없음,1
+Assets/Contents/10_Resources/Data/DiceData/FIG/MonsterFig/05_Desert/Fig_Foxtail.asset,0.6,FigureItemSO,2026-06-05,삭제 권장,10_Resources/DiceData 옛 FigureItemSO: 빌드·05_DataSO 어디서도 GUID 참조 없음,2
+Assets/Contents/10_Resources/Data/DiceData/FIG/MonsterFig/05_Desert/Fig_SandNecklace.asset,0.6,FigureItemSO,2026-06-05,삭제 권장,10_Resources/DiceData 옛 FigureItemSO: 빌드·05_DataSO 어디서도 GUID 참조 없음,2
+Assets/Contents/10_Resources/Data/DiceData/FIG/MonsterFig/05_Desert/Fig_SandShield.asset,0.6,FigureItemSO,2026-06-05,삭제 권장,10_Resources/DiceData 옛 FigureItemSO: 빌드·05_DataSO 어디서도 GUID 참조 없음,2
+Assets/Contents/10_Resources/Data/DiceData/FIG/MonsterFig/05_Desert/Fig_Sandglass.asset,0.6,FigureItemSO,2026-06-05,삭제 권장,10_Resources/DiceData 옛 FigureItemSO: 빌드·05_DataSO 어디서도 GUID 참조 없음,2
+Assets/Contents/10_Resources/Data/DiceData/FIG/MonsterFig/05_Desert/Fig_Tutankhamun.asset,0.6,FigureItemSO,2026-06-05,삭제 권장,10_Resources/DiceData 옛 FigureItemSO: 빌드·05_DataSO 어디서도 GUID 참조 없음 (05_DataSO에 같은 이름 있음),2
+Assets/Contents/10_Resources/Data/DiceData/FIG/MonsterFig/05_Desert/Fig_WispinBottle.asset,0.6,FigureItemSO,2026-06-05,삭제 권장,10_Resources/DiceData 옛 FigureItemSO: 빌드·05_DataSO 어디서도 GUID 참조 없음,2
+Assets/Contents/10_Resources/Data/DiceData/FIG/MonsterFig/05_Desert/Sand_Worm.asset,0.6,FigureItemSO,2026-06-05,삭제 권장,10_Resources/DiceData 옛 FigureItemSO: 빌드·05_DataSO 어디서도 GUID 참조 없음 (05_DataSO에 같은 이름 있음),2
+Assets/Contents/10_Resources/Data/DiceData/FIG/MonsterFig/06_Ruins/FIG_Sample.asset,0.6,FigureItemSO,2026-05-15,삭제 권장,10_Resources/DiceData 옛 FigureItemSO: 빌드·05_DataSO 어디서도 GUID 참조 없음,1
+Assets/Contents/10_Resources/Data/DiceData/FIG/MonsterFig/07_Cave/FIG_Sample.asset,0.6,FigureItemSO,2026-05-15,삭제 권장,10_Resources/DiceData 옛 FigureItemSO: 빌드·05_DataSO 어디서도 GUID 참조 없음,1
+Assets/Contents/10_Resources/Data/DiceData/FIG/MonsterFig/08_Volcano/Fig_Canine.asset,0.7,FigureItemSO,2026-05-21,삭제 권장,10_Resources/DiceData 옛 FigureItemSO: 빌드·05_DataSO 어디서도 GUID 참조 없음,1
+Assets/Contents/10_Resources/Data/DiceData/FIG/MonsterFig/08_Volcano/Fig_Drake_Egg.asset,0.7,FigureItemSO,2026-05-21,삭제 권장,10_Resources/DiceData 옛 FigureItemSO: 빌드·05_DataSO 어디서도 GUID 참조 없음 (05_DataSO에 같은 이름 있음),2
+Assets/Contents/10_Resources/Data/DiceData/FIG/MonsterFig/08_Volcano/Fig_Feather.asset,0.7,FigureItemSO,2026-05-21,삭제 권장,10_Resources/DiceData 옛 FigureItemSO: 빌드·05_DataSO 어디서도 GUID 참조 없음,2
+Assets/Contents/10_Resources/Data/DiceData/FIG/MonsterFig/08_Volcano/Fig_GolemMask.asset,0.7,FigureItemSO,2026-05-21,삭제 권장,10_Resources/DiceData 옛 FigureItemSO: 빌드·05_DataSO 어디서도 GUID 참조 없음,2
+Assets/Contents/10_Resources/Data/DiceData/FIG/MonsterFig/08_Volcano/Fig_Helmet.asset,0.7,FigureItemSO,2026-05-21,삭제 권장,10_Resources/DiceData 옛 FigureItemSO: 빌드·05_DataSO 어디서도 GUID 참조 없음,2
+Assets/Contents/10_Resources/Data/DiceData/FIG/MonsterFig/08_Volcano/Fig_Leash.asset,0.7,FigureItemSO,2026-05-21,삭제 권장,10_Resources/DiceData 옛 FigureItemSO: 빌드·05_DataSO 어디서도 GUID 참조 없음,2
+Assets/Contents/10_Resources/Data/DiceData/FIG/MonsterFig/08_Volcano/Fig_Net.asset,0.6,FigureItemSO,2026-05-21,삭제 권장,10_Resources/DiceData 옛 FigureItemSO: 빌드·05_DataSO 어디서도 GUID 참조 없음,1
+Assets/Contents/10_Resources/Data/DiceData/FIG/MonsterFig/08_Volcano/Fig_Volcano_Jelly.asset,0.7,FigureItemSO,2026-05-21,삭제 권장,10_Resources/DiceData 옛 FigureItemSO: 빌드·05_DataSO 어디서도 GUID 참조 없음,2
+Assets/Contents/10_Resources/Data/DiceData/FIG/MonsterFig/09_Swamp/FIG_Sample.asset,0.6,FigureItemSO,2026-05-15,삭제 권장,10_Resources/DiceData 옛 FigureItemSO: 빌드·05_DataSO 어디서도 GUID 참조 없음,1
+Assets/Contents/10_Resources/Data/DiceData/FIG/MonsterFig/10_Beach/Fig_Clam.asset,0.7,FigureItemSO,2026-06-04,삭제 권장,10_Resources/DiceData 옛 FigureItemSO: 빌드·05_DataSO 어디서도 GUID 참조 없음 (05_DataSO에 같은 이름 있음),1
+Assets/Contents/10_Resources/Data/DiceData/FIG/MonsterFig/10_Beach/Fig_Crayfish_doll.asset,0.6,FigureItemSO,2026-06-04,삭제 권장,10_Resources/DiceData 옛 FigureItemSO: 빌드·05_DataSO 어디서도 GUID 참조 없음 (05_DataSO에 같은 이름 있음),1
+Assets/Contents/10_Resources/Data/DiceData/FIG/MonsterFig/10_Beach/Fig_Letter.asset,0.6,FigureItemSO,2026-06-04,삭제 권장,10_Resources/DiceData 옛 FigureItemSO: 빌드·05_DataSO 어디서도 GUID 참조 없음 (05_DataSO에 같은 이름 있음),1
+Assets/Contents/10_Resources/Data/DiceData/FIG/MonsterFig/10_Beach/Fig_SandCastle.asset,0.6,FigureItemSO,2026-06-04,삭제 권장,10_Resources/DiceData 옛 FigureItemSO: 빌드·05_DataSO 어디서도 GUID 참조 없음 (05_DataSO에 같은 이름 있음),1
+Assets/Contents/10_Resources/Data/DiceData/FIG/MonsterFig/11_Ocean/FIG_Sample.asset,0.6,FigureItemSO,2026-05-15,삭제 권장,10_Resources/DiceData 옛 FigureItemSO: 빌드·05_DataSO 어디서도 GUID 참조 없음,1
+Assets/Contents/10_Resources/Data/DiceData/FIG/MonsterFig/12_Abyss/FIG_Sample.asset,0.6,FigureItemSO,2026-05-15,삭제 권장,10_Resources/DiceData 옛 FigureItemSO: 빌드·05_DataSO 어디서도 GUID 참조 없음,1
+Assets/Contents/10_Resources/Data/DiceData/FIG/MonsterFig/13_Snow/FIG_Sample.asset,0.6,FigureItemSO,2026-05-15,삭제 권장,10_Resources/DiceData 옛 FigureItemSO: 빌드·05_DataSO 어디서도 GUID 참조 없음,1
+Assets/Contents/10_Resources/Data/DiceData/FIG/MonsterFig/14_Grave/FIG_Ash.asset,0.6,FigureItemSO,2026-05-31,삭제 권장,10_Resources/DiceData 옛 FigureItemSO: 빌드·05_DataSO 어디서도 GUID 참조 없음,2
+Assets/Contents/10_Resources/Data/DiceData/FIG/MonsterFig/14_Grave/Fig_GolemDice.asset,0.7,FigureItemSO,2026-05-31,삭제 권장,10_Resources/DiceData 옛 FigureItemSO: 빌드·05_DataSO 어디서도 GUID 참조 없음 (05_DataSO에 같은 이름 있음),2
+Assets/Contents/10_Resources/Data/DiceData/FIG/MonsterFig/14_Grave/Fig_Sickle.asset,0.6,FigureItemSO,2026-05-31,삭제 권장,10_Resources/DiceData 옛 FigureItemSO: 빌드·05_DataSO 어디서도 GUID 참조 없음,2
+Assets/Contents/10_Resources/Data/DiceData/FIG/MonsterFig/14_Grave/Fig_Skull.asset,0.6,FigureItemSO,2026-05-31,삭제 권장,10_Resources/DiceData 옛 FigureItemSO: 빌드·05_DataSO 어디서도 GUID 참조 없음 (05_DataSO에 같은 이름 있음),2
+Assets/Contents/10_Resources/Data/DiceData/FIG/MonsterFig/15_Circus/FIg_Surprised_BOX.asset,0.7,FigureItemSO,2026-05-31,삭제 권장,10_Resources/DiceData 옛 FigureItemSO: 빌드·05_DataSO 어디서도 GUID 참조 없음,1
+Assets/Contents/10_Resources/Data/DiceData/FIG/MonsterFig/15_Circus/Fig_MadHat.asset,0.6,FigureItemSO,2026-05-31,삭제 권장,10_Resources/DiceData 옛 FigureItemSO: 빌드·05_DataSO 어디서도 GUID 참조 없음,2
+Assets/Contents/10_Resources/Data/DiceData/FIG/MonsterFig/15_Circus/Fig_Moon.asset,0.6,FigureItemSO,2026-05-31,삭제 권장,10_Resources/DiceData 옛 FigureItemSO: 빌드·05_DataSO 어디서도 GUID 참조 없음,1
+Assets/Contents/10_Resources/Data/DiceData/FIG/MonsterFig/15_Circus/Fig_SpadeKing.asset,0.7,FigureItemSO,2026-05-31,삭제 권장,10_Resources/DiceData 옛 FigureItemSO: 빌드·05_DataSO 어디서도 GUID 참조 없음,1
+Assets/Contents/10_Resources/Data/DiceData/FIG/MonsterFig/15_Circus/Fig_Tear.asset,0.6,FigureItemSO,2026-05-31,삭제 권장,10_Resources/DiceData 옛 FigureItemSO: 빌드·05_DataSO 어디서도 GUID 참조 없음,1
+Assets/Contents/10_Resources/Data/DiceData/FIG/Panda.asset,0.7,FigureItemSO,2026-04-16,삭제 권장,10_Resources/DiceData 옛 FigureItemSO: 빌드·05_DataSO 어디서도 GUID 참조 없음,1
+Assets/Contents/10_Resources/Data/DiceData/FIG/Shop/Fig_CatGlove.asset,0.9,FigureItemSO,2026-06-04,삭제 권장,10_Resources/DiceData 옛 FigureItemSO: 빌드·05_DataSO 어디서도 GUID 참조 없음 (05_DataSO에 같은 이름 있음),1
+Assets/Contents/10_Resources/Data/DiceData/FIG/Shop/Fig_Comb.asset,0.9,FigureItemSO,2026-06-04,삭제 권장,10_Resources/DiceData 옛 FigureItemSO: 빌드·05_DataSO 어디서도 GUID 참조 없음 (05_DataSO에 같은 이름 있음),1
+Assets/Contents/10_Resources/Data/DiceData/FIG/Shop/Fig_GemEye.asset,0.8,FigureItemSO,2026-06-04,삭제 권장,10_Resources/DiceData 옛 FigureItemSO: 빌드·05_DataSO 어디서도 GUID 참조 없음 (05_DataSO에 같은 이름 있음),1
+Assets/Contents/10_Resources/Data/DiceData/FIG/Shop/Fig_GoldBell.asset,0.9,FigureItemSO,2026-06-04,삭제 권장,10_Resources/DiceData 옛 FigureItemSO: 빌드·05_DataSO 어디서도 GUID 참조 없음 (05_DataSO에 같은 이름 있음),1
+Assets/Contents/10_Resources/Data/DiceData/FIG/Shop/Fig_GoldSkein.asset,0.8,FigureItemSO,2026-05-22,삭제 권장,10_Resources/DiceData 옛 FigureItemSO: 빌드·05_DataSO 어디서도 GUID 참조 없음 (05_DataSO에 같은 이름 있음),1
+Assets/Contents/10_Resources/Data/DiceData/FIG/Shop/Fig_LuckCat.asset,0.9,FigureItemSO,2026-06-12,삭제 권장,10_Resources/DiceData 옛 FigureItemSO: 빌드·05_DataSO 어디서도 GUID 참조 없음 (05_DataSO에 같은 이름 있음),1
+Assets/Contents/10_Resources/Data/DiceData/FIG/Shop/Fig_RedSkein.asset,0.7,FigureItemSO,2026-05-22,삭제 권장,10_Resources/DiceData 옛 FigureItemSO: 빌드·05_DataSO 어디서도 GUID 참조 없음 (05_DataSO에 같은 이름 있음),1
+Assets/Contents/10_Resources/Data/DiceData/FIG/Shop/Fig_SilverBell.asset,0.8,FigureItemSO,2026-05-22,삭제 권장,10_Resources/DiceData 옛 FigureItemSO: 빌드·05_DataSO 어디서도 GUID 참조 없음 (05_DataSO에 같은 이름 있음),1
+Assets/Contents/10_Resources/Data/DiceData/FIG/Unicorn.asset,0.7,FigureItemSO,2026-05-10,삭제 권장,10_Resources/DiceData 옛 FigureItemSO: 빌드·05_DataSO 어디서도 GUID 참조 없음,1
+Assets/Contents/10_Resources/Data/DiceData/MonsterData/01_Forest/Baby_MushRoom.asset,0.7,MonsterDataSO,2026-06-08,삭제 권장,10_Resources/DiceData 옛 MonsterDataSO: 빌드·05_DataSO 어디서도 GUID 참조 없음 (05_DataSO에 같은 이름 있음),0
+Assets/Contents/10_Resources/Data/DiceData/MonsterData/01_Forest/Babygoblin.asset,0.7,MonsterDataSO,2026-06-08,삭제 권장,10_Resources/DiceData 옛 MonsterDataSO: 빌드·05_DataSO 어디서도 GUID 참조 없음,0
+Assets/Contents/10_Resources/Data/DiceData/MonsterData/01_Forest/BugBear.asset,0.7,MonsterDataSO,2026-06-08,삭제 권장,10_Resources/DiceData 옛 MonsterDataSO: 빌드·05_DataSO 어디서도 GUID 참조 없음 (05_DataSO에 같은 이름 있음),0
+Assets/Contents/10_Resources/Data/DiceData/MonsterData/01_Forest/MushRoom.asset,0.7,MonsterDataSO,2026-05-31,삭제 권장,10_Resources/DiceData 옛 MonsterDataSO: 빌드·05_DataSO 어디서도 GUID 참조 없음,0
+Assets/Contents/10_Resources/Data/DiceData/MonsterData/01_Forest/Oblin_Warrior.asset,0.7,MonsterDataSO,2026-05-31,삭제 권장,10_Resources/DiceData 옛 MonsterDataSO: 빌드·05_DataSO 어디서도 GUID 참조 없음,0
+Assets/Contents/10_Resources/Data/DiceData/MonsterData/02_Meadow/Monster_Sample.asset,0.7,MonsterDataSO,2026-05-31,삭제 권장,10_Resources/DiceData 옛 MonsterDataSO: 빌드·05_DataSO 어디서도 GUID 참조 없음,0
+Assets/Contents/10_Resources/Data/DiceData/MonsterData/03_Temple/Acolyte.asset,0.7,MonsterDataSO,2026-10-18,삭제 권장,10_Resources/DiceData 옛 MonsterDataSO: 빌드·05_DataSO 어디서도 GUID 참조 없음,0
+Assets/Contents/10_Resources/Data/DiceData/MonsterData/03_Temple/Face-Leaf_Lotus.asset,0.8,MonsterDataSO,2026-10-18,삭제 권장,10_Resources/DiceData 옛 MonsterDataSO: 빌드·05_DataSO 어디서도 GUID 참조 없음,0
+Assets/Contents/10_Resources/Data/DiceData/MonsterData/03_Temple/Incense_Wraith.asset,0.8,MonsterDataSO,2026-10-18,삭제 권장,10_Resources/DiceData 옛 MonsterDataSO: 빌드·05_DataSO 어디서도 GUID 참조 없음,0
+Assets/Contents/10_Resources/Data/DiceData/MonsterData/03_Temple/Myriad_Hand.asset,0.7,MonsterDataSO,2026-10-18,삭제 권장,10_Resources/DiceData 옛 MonsterDataSO: 빌드·05_DataSO 어디서도 GUID 참조 없음,0
+Assets/Contents/10_Resources/Data/DiceData/MonsterData/03_Temple/Rosary_Serpent.asset,0.8,MonsterDataSO,2026-10-18,삭제 권장,10_Resources/DiceData 옛 MonsterDataSO: 빌드·05_DataSO 어디서도 GUID 참조 없음,0
+Assets/Contents/10_Resources/Data/DiceData/MonsterData/03_Temple/Weeping_Buddha.asset,0.8,MonsterDataSO,2026-10-18,삭제 권장,10_Resources/DiceData 옛 MonsterDataSO: 빌드·05_DataSO 어디서도 GUID 참조 없음,0
+Assets/Contents/10_Resources/Data/DiceData/MonsterData/04_Jungle/Banana Monkey.asset,0.7,MonsterDataSO,2026-06-08,삭제 권장,10_Resources/DiceData 옛 MonsterDataSO: 빌드·05_DataSO 어디서도 GUID 참조 없음 (05_DataSO에 같은 이름 있음),0
+Assets/Contents/10_Resources/Data/DiceData/MonsterData/04_Jungle/Butterfly.asset,0.8,MonsterDataSO,2026-11-27,삭제 권장,10_Resources/DiceData 옛 MonsterDataSO: 빌드·05_DataSO 어디서도 GUID 참조 없음 (05_DataSO에 같은 이름 있음),0
+Assets/Contents/10_Resources/Data/DiceData/MonsterData/04_Jungle/Vine Golem.asset,0.9,MonsterDataSO,2026-11-27,삭제 권장,10_Resources/DiceData 옛 MonsterDataSO: 빌드·05_DataSO 어디서도 GUID 참조 없음 (05_DataSO에 같은 이름 있음),0
+Assets/Contents/10_Resources/Data/DiceData/MonsterData/04_Jungle/banana kingkong.asset,0.7,MonsterDataSO,2026-06-08,삭제 권장,10_Resources/DiceData 옛 MonsterDataSO: 빌드·05_DataSO 어디서도 GUID 참조 없음 (05_DataSO에 같은 이름 있음),0
+Assets/Contents/10_Resources/Data/DiceData/MonsterData/04_Jungle/jungle mushroom.asset,0.9,MonsterDataSO,2026-11-27,삭제 권장,10_Resources/DiceData 옛 MonsterDataSO: 빌드·05_DataSO 어디서도 GUID 참조 없음 (05_DataSO에 같은 이름 있음),0
+Assets/Contents/10_Resources/Data/DiceData/MonsterData/04_Jungle/leopard.asset,0.8,MonsterDataSO,2026-11-27,삭제 권장,10_Resources/DiceData 옛 MonsterDataSO: 빌드·05_DataSO 어디서도 GUID 참조 없음 (05_DataSO에 같은 이름 있음),0
+Assets/Contents/10_Resources/Data/DiceData/MonsterData/05_Desert/Bo Sphinx.asset,0.8,MonsterDataSO,2026-10-18,삭제 권장,10_Resources/DiceData 옛 MonsterDataSO: 빌드·05_DataSO 어디서도 GUID 참조 없음,0
+Assets/Contents/10_Resources/Data/DiceData/MonsterData/05_Desert/Camle.asset,1.2,MonsterDataSO,2026-05-31,삭제 권장,10_Resources/DiceData 옛 MonsterDataSO: 빌드·05_DataSO 어디서도 GUID 참조 없음,0
+Assets/Contents/10_Resources/Data/DiceData/MonsterData/05_Desert/Echo_Catus.asset,0.8,MonsterDataSO,2026-05-31,삭제 권장,10_Resources/DiceData 옛 MonsterDataSO: 빌드·05_DataSO 어디서도 GUID 참조 없음 (05_DataSO에 같은 이름 있음),0
+Assets/Contents/10_Resources/Data/DiceData/MonsterData/05_Desert/Fox.asset,0.7,MonsterDataSO,2026-05-31,삭제 권장,10_Resources/DiceData 옛 MonsterDataSO: 빌드·05_DataSO 어디서도 GUID 참조 없음,0
+Assets/Contents/10_Resources/Data/DiceData/MonsterData/05_Desert/Mirage_Wisp.asset,0.8,MonsterDataSO,2026-10-18,삭제 권장,10_Resources/DiceData 옛 MonsterDataSO: 빌드·05_DataSO 어디서도 GUID 참조 없음 (05_DataSO에 같은 이름 있음),0
+Assets/Contents/10_Resources/Data/DiceData/MonsterData/05_Desert/Sand_Turtle.asset,0.8,MonsterDataSO,2026-10-18,삭제 권장,10_Resources/DiceData 옛 MonsterDataSO: 빌드·05_DataSO 어디서도 GUID 참조 없음,0
+Assets/Contents/10_Resources/Data/DiceData/MonsterData/05_Desert/Sand_Worm.asset,0.8,MonsterDataSO,2026-10-18,삭제 권장,10_Resources/DiceData 옛 MonsterDataSO: 빌드·05_DataSO 어디서도 GUID 참조 없음 (05_DataSO에 같은 이름 있음),0
+Assets/Contents/10_Resources/Data/DiceData/MonsterData/05_Desert/Skeleton.asset,0.7,MonsterDataSO,2026-10-18,삭제 권장,10_Resources/DiceData 옛 MonsterDataSO: 빌드·05_DataSO 어디서도 GUID 참조 없음,0
+Assets/Contents/10_Resources/Data/DiceData/MonsterData/05_Desert/Slime.asset,0.8,MonsterDataSO,2026-10-18,삭제 권장,10_Resources/DiceData 옛 MonsterDataSO: 빌드·05_DataSO 어디서도 GUID 참조 없음,0
+Assets/Contents/10_Resources/Data/DiceData/MonsterData/06_Ruins/Monster_Sample.asset,0.7,MonsterDataSO,2026-05-31,삭제 권장,10_Resources/DiceData 옛 MonsterDataSO: 빌드·05_DataSO 어디서도 GUID 참조 없음,0
+Assets/Contents/10_Resources/Data/DiceData/MonsterData/07_Cave/Monster_Sample.asset,0.7,MonsterDataSO,2026-05-31,삭제 권장,10_Resources/DiceData 옛 MonsterDataSO: 빌드·05_DataSO 어디서도 GUID 참조 없음,0
+Assets/Contents/10_Resources/Data/DiceData/MonsterData/08_Volcano/Flame_Drake.asset,0.8,MonsterDataSO,2026-05-31,삭제 권장,10_Resources/DiceData 옛 MonsterDataSO: 빌드·05_DataSO 어디서도 GUID 참조 없음 (05_DataSO에 같은 이름 있음),0
+Assets/Contents/10_Resources/Data/DiceData/MonsterData/08_Volcano/Hell_Hound.asset,0.8,MonsterDataSO,2026-05-31,삭제 권장,10_Resources/DiceData 옛 MonsterDataSO: 빌드·05_DataSO 어디서도 GUID 참조 없음 (05_DataSO에 같은 이름 있음),0
+Assets/Contents/10_Resources/Data/DiceData/MonsterData/08_Volcano/Lava_Golem.asset,0.8,MonsterDataSO,2026-05-31,삭제 권장,10_Resources/DiceData 옛 MonsterDataSO: 빌드·05_DataSO 어디서도 GUID 참조 없음 (05_DataSO에 같은 이름 있음),0
+Assets/Contents/10_Resources/Data/DiceData/MonsterData/08_Volcano/Magma Slime.asset,0.8,MonsterDataSO,2026-05-31,삭제 권장,10_Resources/DiceData 옛 MonsterDataSO: 빌드·05_DataSO 어디서도 GUID 참조 없음,0
+Assets/Contents/10_Resources/Data/DiceData/MonsterData/08_Volcano/Phoenix_Chick.asset,0.8,MonsterDataSO,2026-05-31,삭제 권장,10_Resources/DiceData 옛 MonsterDataSO: 빌드·05_DataSO 어디서도 GUID 참조 없음 (05_DataSO에 같은 이름 있음),0
+Assets/Contents/10_Resources/Data/DiceData/MonsterData/08_Volcano/Valcano Turtle 4.asset,0.8,MonsterDataSO,2026-05-31,삭제 권장,10_Resources/DiceData 옛 MonsterDataSO: 빌드·05_DataSO 어디서도 GUID 참조 없음,0
+Assets/Contents/10_Resources/Data/DiceData/MonsterData/09_Swamp/Monster_Sample.asset,0.7,MonsterDataSO,2026-05-31,삭제 권장,10_Resources/DiceData 옛 MonsterDataSO: 빌드·05_DataSO 어디서도 GUID 참조 없음,0
+Assets/Contents/10_Resources/Data/DiceData/MonsterData/10_Beach/Monster_Sample.asset,0.7,MonsterDataSO,2026-05-31,삭제 권장,10_Resources/DiceData 옛 MonsterDataSO: 빌드·05_DataSO 어디서도 GUID 참조 없음,0
+Assets/Contents/10_Resources/Data/DiceData/MonsterData/11_Ocean/Monster_Sample.asset,0.7,MonsterDataSO,2026-05-31,삭제 권장,10_Resources/DiceData 옛 MonsterDataSO: 빌드·05_DataSO 어디서도 GUID 참조 없음,0
+Assets/Contents/10_Resources/Data/DiceData/MonsterData/12_Abyss/Monster_Sample.asset,0.7,MonsterDataSO,2026-05-31,삭제 권장,10_Resources/DiceData 옛 MonsterDataSO: 빌드·05_DataSO 어디서도 GUID 참조 없음,0
+Assets/Contents/10_Resources/Data/DiceData/MonsterData/13_Snow/Monster_Sample.asset,0.7,MonsterDataSO,2026-05-31,삭제 권장,10_Resources/DiceData 옛 MonsterDataSO: 빌드·05_DataSO 어디서도 GUID 참조 없음,0
+Assets/Contents/10_Resources/Data/DiceData/MonsterData/14_Grave/Ash Gray.asset,0.7,MonsterDataSO,2026-10-19,삭제 권장,10_Resources/DiceData 옛 MonsterDataSO: 빌드·05_DataSO 어디서도 GUID 참조 없음,0
+Assets/Contents/10_Resources/Data/DiceData/MonsterData/14_Grave/Dice_Golem.asset,0.7,MonsterDataSO,2026-05-31,삭제 권장,10_Resources/DiceData 옛 MonsterDataSO: 빌드·05_DataSO 어디서도 GUID 참조 없음 (05_DataSO에 같은 이름 있음),0
+Assets/Contents/10_Resources/Data/DiceData/MonsterData/14_Grave/Undertaker.asset,0.7,MonsterDataSO,2026-05-31,삭제 권장,10_Resources/DiceData 옛 MonsterDataSO: 빌드·05_DataSO 어디서도 GUID 참조 없음 (05_DataSO에 같은 이름 있음),0
+Assets/Contents/10_Resources/Data/DiceData/MonsterData/14_Grave/skeleton horse.asset,0.7,MonsterDataSO,2026-05-31,삭제 권장,10_Resources/DiceData 옛 MonsterDataSO: 빌드·05_DataSO 어디서도 GUID 참조 없음 (05_DataSO에 같은 이름 있음),0
+Assets/Contents/10_Resources/Data/DiceData/MonsterData/15_Circus/JackintheBox.asset,0.7,MonsterDataSO,2026-10-19,삭제 권장,10_Resources/DiceData 옛 MonsterDataSO: 빌드·05_DataSO 어디서도 GUID 참조 없음 (05_DataSO에 같은 이름 있음),0
+Assets/Contents/10_Resources/Data/DiceData/MonsterData/15_Circus/MadHatter.asset,0.7,MonsterDataSO,2026-11-03,삭제 권장,10_Resources/DiceData 옛 MonsterDataSO: 빌드·05_DataSO 어디서도 GUID 참조 없음,0
+Assets/Contents/10_Resources/Data/DiceData/MonsterData/15_Circus/Monster_Sample 2.asset,0.7,MonsterDataSO,2026-05-31,삭제 권장,10_Resources/DiceData 옛 MonsterDataSO: 빌드·05_DataSO 어디서도 GUID 참조 없음,0
+Assets/Contents/10_Resources/Data/DiceData/MonsterData/15_Circus/Monster_Sample 3.asset,0.7,MonsterDataSO,2026-05-31,삭제 권장,10_Resources/DiceData 옛 MonsterDataSO: 빌드·05_DataSO 어디서도 GUID 참조 없음,0
+Assets/Contents/10_Resources/Data/DiceData/MonsterData/16_Void/Monster_Sample.asset,0.7,MonsterDataSO,2026-05-31,삭제 권장,10_Resources/DiceData 옛 MonsterDataSO: 빌드·05_DataSO 어디서도 GUID 참조 없음,0
+Assets/Contents/10_Resources/Image/배경제거/캡처10-removebg-preview.png,47.2,Texture2D,2026-04-08,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,1
+Assets/Contents/10_Resources/Image/배경제거/캡처12-removebg-preview (1).png,42.5,Texture2D,2026-04-08,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,1
+Assets/Contents/10_Resources/Image/배경제거/캡처13-removebg-preview.png,43.3,Texture2D,2026-04-08,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,1
+Assets/Contents/10_Resources/Image/배경제거/캡처14-removebg-preview.png,44.9,Texture2D,2026-04-08,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,1
+Assets/Settings/Lit2DSceneTemplate.scenetemplate,3850.4,SceneTemplateAsset,2026-03-21,삭제 권장,빌드 씬·Resources·Addressables·설정 어디에서도 참조 없음,0
+Assets/Contents/01_Scenes/MonsterResolutionTest/MonsterResolutionTest.unity,29.1,SceneAsset,2026-12-16,확인 필요,빌드에 없는 씬 (테스트·홍보용인지 팀 확인),0
+Assets/Contents/01_Scenes/UIDesign/SynergyWiki.unity,105.2,SceneAsset,2026-12-08,확인 필요,빌드에 없는 씬 (테스트·홍보용인지 팀 확인),0
+Assets/Contents/02_Sprites/01_Characters/06_Ruins/Blind_Priest/AC_Blind_Priest.anim,3.2,AnimationClip,2026-10-18,확인 필요,에디터 도구가 폴더를 읽음(Assets/Contents/02_Sprites/01_Characters/06_Ruins),1
+Assets/Contents/02_Sprites/01_Characters/06_Ruins/Blind_Priest/AC_Blind_Priest.controller,2.1,AnimatorController,2026-06-09,확인 필요,에디터 도구가 폴더를 읽음(Assets/Contents/02_Sprites/01_Characters/06_Ruins),0
+Assets/Contents/02_Sprites/01_Characters/06_Ruins/Blind_Priest/Blind_Priest.png,141.2,Texture2D,2026-10-18,확인 필요,에디터 도구가 폴더를 읽음(Assets/Contents/02_Sprites/01_Characters/06_Ruins),1
+Assets/Contents/02_Sprites/01_Characters/06_Ruins/Dart_Totem/AC_Dart_Totem.anim,3.2,AnimationClip,2026-10-18,확인 필요,에디터 도구가 폴더를 읽음(Assets/Contents/02_Sprites/01_Characters/06_Ruins),1
+Assets/Contents/02_Sprites/01_Characters/06_Ruins/Dart_Totem/AC_Dart_Totem.controller,2.1,AnimatorController,2026-06-09,확인 필요,에디터 도구가 폴더를 읽음(Assets/Contents/02_Sprites/01_Characters/06_Ruins),0
+Assets/Contents/02_Sprites/01_Characters/06_Ruins/Dart_Totem/Dart_Totem.png,61.9,Texture2D,2026-10-18,확인 필요,에디터 도구가 폴더를 읽음(Assets/Contents/02_Sprites/01_Characters/06_Ruins),1
+Assets/Contents/02_Sprites/01_Characters/06_Ruins/Gargoyle_Totem/AC_Gargoyle_Totem.controller,2.1,AnimatorController,2026-06-09,확인 필요,에디터 도구가 폴더를 읽음(Assets/Contents/02_Sprites/01_Characters/06_Ruins),0
+Assets/Contents/02_Sprites/01_Characters/06_Ruins/Gargoyle_Totem/Gargoyle_Totem.png,92.3,Texture2D,2026-10-18,확인 필요,에디터 도구가 폴더를 읽음(Assets/Contents/02_Sprites/01_Characters/06_Ruins),1
+Assets/Contents/02_Sprites/01_Characters/06_Ruins/Gargoyle_Totem/Gargoyle_Totem_AC.anim,3.2,AnimationClip,2026-10-18,확인 필요,에디터 도구가 폴더를 읽음(Assets/Contents/02_Sprites/01_Characters/06_Ruins),1
+Assets/Contents/02_Sprites/01_Characters/06_Ruins/Gold_Skeleton/AC_Gold_Skeleton.anim,3.2,AnimationClip,2026-10-18,확인 필요,에디터 도구가 폴더를 읽음(Assets/Contents/02_Sprites/01_Characters/06_Ruins),1
+Assets/Contents/02_Sprites/01_Characters/06_Ruins/Gold_Skeleton/AC_Gold_Skeleton.controller,2.1,AnimatorController,2026-06-09,확인 필요,에디터 도구가 폴더를 읽음(Assets/Contents/02_Sprites/01_Characters/06_Ruins),0
+Assets/Contents/02_Sprites/01_Characters/06_Ruins/Gold_Skeleton/Gold_Skeleton.png,78.7,Texture2D,2026-10-18,확인 필요,에디터 도구가 폴더를 읽음(Assets/Contents/02_Sprites/01_Characters/06_Ruins),1
+Assets/Contents/02_Sprites/01_Characters/06_Ruins/Mimic/AC_Mimic.anim,3.2,AnimationClip,2026-10-18,확인 필요,에디터 도구가 폴더를 읽음(Assets/Contents/02_Sprites/01_Characters/06_Ruins),1
+Assets/Contents/02_Sprites/01_Characters/06_Ruins/Mimic/AC_Mimic.controller,2.0,AnimatorController,2026-06-09,확인 필요,에디터 도구가 폴더를 읽음(Assets/Contents/02_Sprites/01_Characters/06_Ruins),0
+Assets/Contents/02_Sprites/01_Characters/06_Ruins/Mimic/Mimic.png,141.8,Texture2D,2026-10-18,확인 필요,에디터 도구가 폴더를 읽음(Assets/Contents/02_Sprites/01_Characters/06_Ruins),1
+Assets/Contents/02_Sprites/01_Characters/06_Ruins/Tormentor/AC_Tormentor.anim,3.2,AnimationClip,2026-10-18,확인 필요,에디터 도구가 폴더를 읽음(Assets/Contents/02_Sprites/01_Characters/06_Ruins),1
+Assets/Contents/02_Sprites/01_Characters/06_Ruins/Tormentor/AC_Tormentor.controller,2.1,AnimatorController,2026-06-09,확인 필요,에디터 도구가 폴더를 읽음(Assets/Contents/02_Sprites/01_Characters/06_Ruins),0
+Assets/Contents/02_Sprites/01_Characters/06_Ruins/Tormentor/Tormentor.png,117.2,Texture2D,2026-10-18,확인 필요,에디터 도구가 폴더를 읽음(Assets/Contents/02_Sprites/01_Characters/06_Ruins),1
+Assets/Contents/02_Sprites/01_Characters/16_Void/DevilDice/AC_DevilDice.controller,9.2,AnimatorController,2026-11-24,확인 필요,에디터 도구가 폴더를 읽음(Assets/Contents/02_Sprites/01_Characters/16_Void),0
+Assets/Contents/02_Sprites/01_Characters/16_Void/DevilDice/Awaken/Devil_Dice_AwakenTransform.png,1834.2,Texture2D,2026-11-26,확인 필요,에디터 도구가 폴더를 읽음(Assets/Contents/02_Sprites/01_Characters/16_Void),0
+Assets/Contents/02_Sprites/01_Characters/16_Void/DevilDice/Awaken/Devil_Dice_EyeClose.png,1100.0,Texture2D,2026-11-26,확인 필요,에디터 도구가 폴더를 읽음(Assets/Contents/02_Sprites/01_Characters/16_Void),0
+Assets/Contents/02_Sprites/01_Characters/16_Void/DevilDice/IdleA/Devil_Dice_Anim.anim,3.4,AnimationClip,2026-11-24,확인 필요,에디터 도구가 폴더를 읽음(Assets/Contents/02_Sprites/01_Characters/16_Void),1
+Assets/Contents/02_Sprites/01_Characters/16_Void/DevilDice/IdleB/DevilDice_IdleB.png,336.1,Texture2D,2026-11-24,확인 필요,에디터 도구가 폴더를 읽음(Assets/Contents/02_Sprites/01_Characters/16_Void),1
+Assets/Contents/02_Sprites/01_Characters/16_Void/DevilDice/IdleB/Devil_Dice_IdleB.anim,3.4,AnimationClip,2026-11-24,확인 필요,에디터 도구가 폴더를 읽음(Assets/Contents/02_Sprites/01_Characters/16_Void),1
+Assets/Contents/02_Sprites/01_Characters/16_Void/DevilDice/Mouth/Devil_Dice_Mouth.png,2130.8,Texture2D,2026-11-26,확인 필요,에디터 도구가 폴더를 읽음(Assets/Contents/02_Sprites/01_Characters/16_Void),0
+Assets/Contents/02_Sprites/12_NPC/Nyaon_Dilemma/Nyaon_Dilemma_256.png,20.3,Texture2D,2026-11-16,확인 필요,에디터 도구가 폴더를 읽음(Assets/Contents/02_Sprites/12_NPC),0
+Assets/Contents/02_Sprites/12_NPC/Opell/Opell_256.png,17.7,Texture2D,2026-11-16,확인 필요,에디터 도구가 폴더를 읽음(Assets/Contents/02_Sprites/12_NPC),0
+Assets/Contents/02_Sprites/12_NPC/Ronen/BaronRonen_256.png,28.3,Texture2D,2026-11-16,확인 필요,에디터 도구가 폴더를 읽음(Assets/Contents/02_Sprites/12_NPC),0
+Assets/Contents/05_DataSO/FiguresSO/17_Skyisland/Fig_Test.asset,0.9,FigureItemSO,2026-09-22,확인 필요,에디터 도구가 폴더를 읽음(Assets/Contents/05_DataSO/FiguresSO),1
+Assets/Contents/09_Developers/02_Soobin/몬스터이펙트이미지/noise.png,634.4,Texture2D,2026-04-10,확인 필요,개인 작업 폴더 (담당자 확인),0
+Assets/Contents/09_Developers/02_Soobin/몬스터이펙트이미지/noise2.png,597.5,Texture2D,2026-04-10,확인 필요,개인 작업 폴더 (담당자 확인),0
+Assets/Contents/09_Developers/02_Soobin/몬스터이펙트이미지/흰점.png,2032.1,Texture2D,2026-04-10,확인 필요,개인 작업 폴더 (담당자 확인),0
+Assets/Contents/09_Developers/02_Soobin/족보별 VFX/Materials/MAT_FiveCard.mat,2.4,Material,2026-04-13,확인 필요,개인 작업 폴더 (담당자 확인),0
+Assets/Contents/09_Developers/02_Soobin/족보별 VFX/TwoPair1.png,1319.7,Texture2D,2026-04-13,확인 필요,개인 작업 폴더 (담당자 확인),0
+Assets/Contents/09_Developers/02_Soobin/코팅 이미지/Ice.png,1466.2,Texture2D,2026-04-10,확인 필요,개인 작업 폴더 (담당자 확인),0
+Assets/Contents/09_Developers/02_Soobin/코팅 이미지/Materials/Dark.mat,1.4,Material,2026-04-10,확인 필요,개인 작업 폴더 (담당자 확인),0
+Assets/Contents/09_Developers/02_Soobin/코팅 이미지/Prism1.png,1451.6,Texture2D,2026-04-10,확인 필요,개인 작업 폴더 (담당자 확인),0
+Assets/Contents/09_Developers/05_Geon-myeong/HPBarTest/HPBarEffectsTest.unity,33.3,SceneAsset,2026-10-15,확인 필요,빌드에 없는 씬 (테스트·홍보용인지 팀 확인),0
+Assets/Contents/09_Developers/05_Geon-myeong/HPBarTest/Prefabs/HPBar.prefab,24.4,GameObject,2026-10-15,확인 필요,개인 작업 폴더 (담당자 확인),1
+Assets/Contents/09_Developers/05_Geon-myeong/Mat_DiceBurn.mat,1.6,Material,2026-08-18,확인 필요,개인 작업 폴더 (담당자 확인),0
+Assets/Contents/09_Developers/05_Geon-myeong/New Folder/Desert Monster Image/Bactrian camel.png.png,45.6,Texture2D,2026-04-08,확인 필요,개인 작업 폴더 (담당자 확인),1
+Assets/Contents/09_Developers/05_Geon-myeong/New Folder/Desert Monster Image/Desert Slime.png.png,45.0,Texture2D,2026-04-08,확인 필요,개인 작업 폴더 (담당자 확인),0
+Assets/Contents/09_Developers/05_Geon-myeong/New Folder/Desert Monster Image/Echo Cactus.png.png,48.7,Texture2D,2026-04-08,확인 필요,개인 작업 폴더 (담당자 확인),0
+Assets/Contents/09_Developers/05_Geon-myeong/New Folder/Desert Monster Image/Mirage Wisp.png.png,68.1,Texture2D,2026-04-08,확인 필요,개인 작업 폴더 (담당자 확인),0
+Assets/Contents/09_Developers/05_Geon-myeong/New Folder/Desert Monster Image/Time-sand Turtle.png.png,62.4,Texture2D,2026-04-08,확인 필요,개인 작업 폴더 (담당자 확인),0
+Assets/Contents/09_Developers/05_Geon-myeong/New Folder/Desert Monster Image/desert fox.png.png,51.4,Texture2D,2026-04-08,확인 필요,개인 작업 폴더 (담당자 확인),1
+Assets/Contents/09_Developers/05_Geon-myeong/New Folder/Desert Monster Image/desert skeleton soldier.png.png,52.1,Texture2D,2026-04-08,확인 필요,개인 작업 폴더 (담당자 확인),0
+Assets/Contents/09_Developers/05_Geon-myeong/New Folder/Desert Monster Image/sandboard skull.png.png,59.1,Texture2D,2026-04-08,확인 필요,개인 작업 폴더 (담당자 확인),0
+Assets/Contents/09_Developers/05_Geon-myeong/New Folder/Desert Monster Image/sandworm.png.png,44.7,Texture2D,2026-04-08,확인 필요,개인 작업 폴더 (담당자 확인),0
+Assets/Contents/09_Developers/05_Geon-myeong/New Folder/Desert Monster Image/sphinx.png.png,59.7,Texture2D,2026-04-08,확인 필요,개인 작업 폴더 (담당자 확인),0
+Assets/Contents/09_Developers/05_Geon-myeong/New Folder/Volcano Monster Image/Ash Wraith.png.png,54.3,Texture2D,2026-04-08,확인 필요,개인 작업 폴더 (담당자 확인),0
+Assets/Contents/09_Developers/05_Geon-myeong/New Folder/Volcano Monster Image/Ignis Wolf.png.png,63.7,Texture2D,2026-04-08,확인 필요,개인 작업 폴더 (담당자 확인),0
+Assets/Contents/09_Developers/05_Geon-myeong/New Folder/Volcano Monster Image/Magma Slime.png.png,63.0,Texture2D,2026-04-08,확인 필요,개인 작업 폴더 (담당자 확인),0
+Assets/Contents/09_Developers/05_Geon-myeong/New Folder/Volcano Monster Image/Obsidian Golem.png.png,52.2,Texture2D,2026-04-08,확인 필요,개인 작업 폴더 (담당자 확인),0
+Assets/Contents/09_Developers/05_Geon-myeong/New Folder/Volcano Monster Image/Volcanic  Spider.png.png,63.0,Texture2D,2026-04-08,확인 필요,개인 작업 폴더 (담당자 확인),0
+Assets/Contents/09_Developers/05_Geon-myeong/New Folder/Volcano Monster Image/Volcanic Tortoise.png.png,61.0,Texture2D,2026-04-08,확인 필요,개인 작업 폴더 (담당자 확인),0
+Assets/Contents/09_Developers/05_Geon-myeong/Ticket/Left Ticket.png,235.4,Texture2D,2026-08-02,확인 필요,개인 작업 폴더 (담당자 확인),0
+Assets/Contents/09_Developers/05_Geon-myeong/Ticket/Right Ticket.png,193.9,Texture2D,2026-08-02,확인 필요,개인 작업 폴더 (담당자 확인),0
+Assets/Contents/09_Developers/05_Geon-myeong/UI_BurnDissolve.shader,2.7,Shader,2026-08-18,확인 필요,개인 작업 폴더 (담당자 확인),1
+Assets/Contents/09_Developers/08_KimSiWon/아이템 아이디어(미작성).txt,0.0,TextAsset,2026-04-01,확인 필요,개인 작업 폴더 (담당자 확인),0
+Assets/Contents/10_Resources/Data/Coating_Table.json,0.9,TextAsset,2026-09-19,확인 필요,에디터 도구가 폴더를 읽음(Assets/Contents/10_Resources/Data),0
+Assets/Contents/10_Resources/Data/DiceData.json.TXT,0.2,TextAsset,2026-09-08,확인 필요,에디터 도구가 폴더를 읽음(Assets/Contents/10_Resources/Data),0
+Assets/Contents/10_Resources/Data/DiceData/Cotting/Normal.asset,0.7,CoatingItemSO,2026-08-18,확인 필요,에디터 도구가 폴더를 읽음(Assets/Contents/10_Resources/Data),1
+Assets/Contents/10_Resources/Data/Dice_Sort.json,8.7,TextAsset,2026-10-07,확인 필요,에디터 도구가 폴더를 읽음(Assets/Contents/10_Resources/Data),0
+Assets/Contents/10_Resources/Data/Dice_Table_v2.json,17.3,TextAsset,2026-10-16,확인 필요,에디터 도구가 폴더를 읽음(Assets/Contents/10_Resources/Data),0
+Assets/Contents/10_Resources/Data/Figure_Table.json,3.3,TextAsset,2026-03-30,확인 필요,에디터 도구가 폴더를 읽음(Assets/Contents/10_Resources/Data),0
+Assets/Contents/10_Resources/Data/Localization_Master_Table.json,66.1,TextAsset,2026-10-07,확인 필요,에디터 도구가 폴더를 읽음(Assets/Contents/10_Resources/Data),0
+Assets/Contents/10_Resources/Data/Monster_Data_List.json,41.5,TextAsset,2026-12-08,확인 필요,에디터 도구가 폴더를 읽음(Assets/Contents/10_Resources/Data),0
+Assets/Contents/10_Resources/Data/Old_Monster_Data_List.json,36.8,TextAsset,2026-08-11,확인 필요,에디터 도구가 폴더를 읽음(Assets/Contents/10_Resources/Data),0
+Assets/Contents/10_Resources/Data/Stamp/Stamp_Data.json,1.8,TextAsset,2026-10-18,확인 필요,에디터 도구가 폴더를 읽음(Assets/Contents/10_Resources/Data),0
+Assets/Contents/10_Resources/Fonts/NotoSansKR-Bold.ttf,6039.0,Font,2026-06-11,확인 필요,에디터 도구가 폴더를 읽음(Assets/Contents/10_Resources/Fonts),0
+Assets/Settings/Scenes/URP2DSceneTemplate.unity,9.6,SceneAsset,2026-03-21,확인 필요,빌드에 없는 씬 (테스트·홍보용인지 팀 확인),1
+Assets/AddressableAssetsData/AddressableAssetSettings.asset,4.7,AddressableAssetSettings,2026-10-02,보류,Addressables 설정,8
+Assets/AddressableAssetsData/AssetGroupTemplates/Packed Assets.asset,2.5,AddressableAssetGroupTemplate,2026-09-07,보류,Addressables 설정,1
+Assets/AddressableAssetsData/AssetGroups/Default Local Group.asset,0.9,AddressableAssetGroup,2026-09-07,보류,Addressables 설정,3
+Assets/AddressableAssetsData/AssetGroups/Localization-Assets-Shared.asset,3.1,AddressableAssetGroup,2026-09-19,보류,Addressables 설정,4
+Assets/AddressableAssetsData/AssetGroups/Localization-Locales.asset,1.6,AddressableAssetGroup,2026-09-07,보류,Addressables 설정,4
+Assets/AddressableAssetsData/AssetGroups/Localization-String-Tables-Chinese (Simplified) (zh-Hans).asset,2.7,AddressableAssetGroup,2026-09-19,보류,Addressables 설정,4
+Assets/AddressableAssetsData/AssetGroups/Localization-String-Tables-English (en).asset,2.6,AddressableAssetGroup,2026-09-19,보류,Addressables 설정,4
+Assets/AddressableAssetsData/AssetGroups/Localization-String-Tables-Japanese (ja).asset,2.6,AddressableAssetGroup,2026-09-19,보류,Addressables 설정,4
+Assets/AddressableAssetsData/AssetGroups/Localization-String-Tables-Korean (ko).asset,2.6,AddressableAssetGroup,2026-09-19,보류,Addressables 설정,4
+Assets/AddressableAssetsData/AssetGroups/Schemas/Default Local Group_BundledAssetGroupSchema.asset,1.7,BundledAssetGroupSchema,2026-09-07,보류,Addressables 설정,1
+Assets/AddressableAssetsData/AssetGroups/Schemas/Default Local Group_ContentUpdateGroupSchema.asset,0.6,ContentUpdateGroupSchema,2026-09-07,보류,Addressables 설정,1
+Assets/AddressableAssetsData/AssetGroups/Schemas/Localization-Assets-Shared_BundledAssetGroupSchema.asset,1.7,BundledAssetGroupSchema,2026-09-07,보류,Addressables 설정,1
+Assets/AddressableAssetsData/AssetGroups/Schemas/Localization-Assets-Shared_ContentUpdateGroupSchema.asset,0.6,ContentUpdateGroupSchema,2026-09-07,보류,Addressables 설정,1
+Assets/AddressableAssetsData/AssetGroups/Schemas/Localization-Assets-Shared_LocalizationGroupSchema.asset,0.6,LocalizationGroupSchema,2026-09-07,보류,Addressables 설정,1
+Assets/AddressableAssetsData/AssetGroups/Schemas/Localization-Locales_BundledAssetGroupSchema.asset,1.7,BundledAssetGroupSchema,2026-09-07,보류,Addressables 설정,1
+Assets/AddressableAssetsData/AssetGroups/Schemas/Localization-Locales_ContentUpdateGroupSchema.asset,0.6,ContentUpdateGroupSchema,2026-09-07,보류,Addressables 설정,1
+Assets/AddressableAssetsData/AssetGroups/Schemas/Localization-Locales_LocalizationGroupSchema.asset,0.6,LocalizationGroupSchema,2026-09-07,보류,Addressables 설정,1
+Assets/AddressableAssetsData/AssetGroups/Schemas/Localization-String-Tables-Chinese (Simplified) (zh-Hans)_BundledAssetGroupSchema.asset,1.7,BundledAssetGroupSchema,2026-09-07,보류,Addressables 설정,1
+Assets/AddressableAssetsData/AssetGroups/Schemas/Localization-String-Tables-Chinese (Simplified) (zh-Hans)_ContentUpdateGroupSchema.asset,0.7,ContentUpdateGroupSchema,2026-09-07,보류,Addressables 설정,1
+Assets/AddressableAssetsData/AssetGroups/Schemas/Localization-String-Tables-Chinese (Simplified) (zh-Hans)_LocalizationGroupSchema.asset,0.6,LocalizationGroupSchema,2026-09-07,보류,Addressables 설정,1
+Assets/AddressableAssetsData/AssetGroups/Schemas/Localization-String-Tables-English (en)_BundledAssetGroupSchema.asset,1.7,BundledAssetGroupSchema,2026-09-07,보류,Addressables 설정,1
+Assets/AddressableAssetsData/AssetGroups/Schemas/Localization-String-Tables-English (en)_ContentUpdateGroupSchema.asset,0.6,ContentUpdateGroupSchema,2026-09-07,보류,Addressables 설정,1
+Assets/AddressableAssetsData/AssetGroups/Schemas/Localization-String-Tables-English (en)_LocalizationGroupSchema.asset,0.6,LocalizationGroupSchema,2026-09-07,보류,Addressables 설정,1
+Assets/AddressableAssetsData/AssetGroups/Schemas/Localization-String-Tables-Japanese (ja)_BundledAssetGroupSchema.asset,1.7,BundledAssetGroupSchema,2026-09-07,보류,Addressables 설정,1
+Assets/AddressableAssetsData/AssetGroups/Schemas/Localization-String-Tables-Japanese (ja)_ContentUpdateGroupSchema.asset,0.6,ContentUpdateGroupSchema,2026-09-07,보류,Addressables 설정,1
+Assets/AddressableAssetsData/AssetGroups/Schemas/Localization-String-Tables-Japanese (ja)_LocalizationGroupSchema.asset,0.6,LocalizationGroupSchema,2026-09-07,보류,Addressables 설정,1
+Assets/AddressableAssetsData/AssetGroups/Schemas/Localization-String-Tables-Korean (ko)_BundledAssetGroupSchema.asset,1.7,BundledAssetGroupSchema,2026-09-07,보류,Addressables 설정,1
+Assets/AddressableAssetsData/AssetGroups/Schemas/Localization-String-Tables-Korean (ko)_ContentUpdateGroupSchema.asset,0.6,ContentUpdateGroupSchema,2026-09-07,보류,Addressables 설정,1
+Assets/AddressableAssetsData/AssetGroups/Schemas/Localization-String-Tables-Korean (ko)_LocalizationGroupSchema.asset,0.6,LocalizationGroupSchema,2026-09-07,보류,Addressables 설정,1
+Assets/AddressableAssetsData/DataBuilders/BuildScriptFastMode.asset,0.9,BuildScriptFastMode,2026-09-07,보류,Addressables 설정,1
+Assets/AddressableAssetsData/DataBuilders/BuildScriptPackedMode.asset,0.9,BuildScriptPackedMode,2026-09-07,보류,Addressables 설정,1
+Assets/AddressableAssetsData/DataBuilders/BuildScriptPackedPlayMode.asset,0.9,BuildScriptPackedPlayMode,2026-09-07,보류,Addressables 설정,1
+Assets/AddressableAssetsData/ProfileDataSourceSettings.asset,0.9,ProfileDataSourceSettings,2026-10-29,보류,Addressables 설정,0
+Assets/AddressableAssetsData/Windows/addressables_content_state.bin,3.1,DefaultAsset,(커밋 없음),보류,Addressables 설정,0
+Assets/Contents/00_Scripts/Editor/SynergyData/TrickyYacht_MasterDataSheet - Synergy.tsv,12.4,DefaultAsset,2026-09-26,보류,"Editor 폴더 (빌드 제외, 에디터 전용)",0
+Assets/Contents/00_Scripts/Editor/SynergyData/tricky_yacht_synergy_38_final.tsv,13.7,DefaultAsset,2026-09-15,보류,"Editor 폴더 (빌드 제외, 에디터 전용)",0
+Assets/Contents/08_Audio/SFX/Dice/Cue_Chip_Plus.asset,0.7,AudioEvent,2026-06-09,보류,에디터 도구가 이 파일 경로를 직접 씀,0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DOTween/DOTween.XML,229.2,TextAsset,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DOTween/Editor/DOTweenEditor.XML,9.0,TextAsset,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DOTween/Editor/Imgs/DOTweenIcon.png,1.5,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DOTween/Editor/Imgs/DOTweenMiniIcon.png,0.3,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DOTween/Editor/Imgs/Footer.png,4.3,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DOTween/Editor/Imgs/Footer_dark.png,4.3,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DOTween/Editor/Imgs/Header.jpg,22.3,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DOTween/readme.txt,2.1,TextAsset,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DOTweenPro/DOTweenPro.XML,3.5,TextAsset,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DOTweenPro/Editor/DOTweenProEditor.XML,0.5,TextAsset,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DOTweenPro/readme.txt,2.4,TextAsset,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/DemiLib.xml,11.2,TextAsset,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/DemiEditor.xml,150.8,TextAsset,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/blackSquare.png,0.1,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/blackSquareAlpha10.png,0.1,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/blackSquareAlpha15.png,0.1,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/blackSquareAlpha25.png,0.1,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/blackSquareAlpha50.png,0.1,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/blackSquareAlpha80.png,0.1,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/blueSquare.png,0.1,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/circle.png,0.4,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/circle_dashedBorderEmpty.png,0.7,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/greenSquare.png,0.1,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/grid_bright.png,0.2,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/grid_dark.png,0.2,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/ico_alert.png,0.5,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/ico_alignB.png,0.1,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/ico_alignBC.png,0.2,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/ico_alignBL.png,0.1,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/ico_alignBR.png,0.1,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/ico_alignCC.png,0.1,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/ico_alignCL.png,0.2,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/ico_alignCR.png,0.1,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/ico_alignHC.png,0.1,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/ico_alignL.png,0.1,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/ico_alignR.png,0.1,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/ico_alignT.png,0.1,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/ico_alignTC.png,0.2,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/ico_alignTL.png,0.1,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/ico_alignTR.png,0.2,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/ico_alignVC.png,0.1,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/ico_audio.png,0.3,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/ico_audio_border.png,0.4,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/ico_camera.png,0.2,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/ico_camera_border.png,0.3,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/ico_cog.png,0.2,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/ico_cog_border.png,0.4,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/ico_comment.png,0.2,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/ico_comment_border.png,0.4,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/ico_delete.png,0.1,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/ico_demigiant.png,0.6,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/ico_demigiantLogo.png,0.6,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/ico_demigiantLogo_color.png,0.7,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/ico_distributeHAlignT.png,0.2,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/ico_distributeVAlignL.png,0.2,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/ico_doing.png,0.8,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/ico_end.png,0.5,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/ico_flipV.png,0.2,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/ico_foldout_closed.png,0.2,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/ico_foldout_open.png,0.2,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/ico_heart.png,0.2,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/ico_heart_border.png,0.3,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/ico_light.png,0.2,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/ico_light_border.png,0.3,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/ico_lock.png,0.3,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/ico_lock_open.png,0.3,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/ico_nodeArrow.png,0.2,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/ico_ok.png,0.7,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/ico_optionsDropdown.png,0.1,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/ico_play.png,0.2,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/ico_play_border.png,0.4,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/ico_skull.png,0.2,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/ico_skull_border.png,0.3,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/ico_star.png,0.2,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/ico_star_border.png,0.3,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/ico_todo.png,0.7,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/ico_ui.png,0.2,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/ico_ui_border.png,0.3,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/ico_visibility.png,0.3,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/ico_visibility_off.png,0.4,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/orangeSquare.png,0.1,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/project/ico_atlas.png,0.2,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/project/ico_audio.png,0.3,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/project/ico_bundle.png,0.5,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/project/ico_cog.png,0.4,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/project/ico_cross.png,0.2,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/project/ico_demigiant.png,0.4,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/project/ico_folder.png,0.1,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/project/ico_fonts.png,0.5,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/project/ico_heart.png,0.3,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/project/ico_materials.png,0.3,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/project/ico_models.png,0.4,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/project/ico_particles.png,0.5,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/project/ico_play.png,0.2,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/project/ico_prefab.png,0.3,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/project/ico_scripts.png,0.2,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/project/ico_shaders.png,0.4,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/project/ico_skull.png,0.4,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/project/ico_star.png,0.3,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/project/ico_terrains.png,0.3,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/project/ico_textures.png,0.3,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/purpleSquare.png,0.1,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/redSquare.png,0.1,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/squareBorder.png,0.1,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/squareBorderAlpha15.png,0.1,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/squareBorderCurved.png,0.2,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/squareBorderCurved02.png,0.3,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/squareBorderCurved02_darkBorders.png,0.3,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/squareBorderCurvedAlpha.png,0.2,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/squareBorderCurvedEmpty.png,0.2,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/squareBorderCurvedEmpty02.png,0.2,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/squareBorderCurvedEmptyThick.png,0.2,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/squareBorderCurved_darkBorders.png,0.2,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/squareBorderCurved_darkBordersAlpha.png,0.2,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/squareBorderEmpty.png,0.1,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/squareBorderEmpty01.png,0.1,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/squareBorderEmpty02.png,0.1,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/squareBorderEmpty03.png,0.1,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/squareCorners03.png,0.1,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/squareCornersEmpty02.png,0.1,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/tileBars_empty.png,0.2,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/tileBars_slanted.png,0.3,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/tileBars_slanted_alpha.png,0.3,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/tileCheckerboard.png,0.4,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/transparentSquare.png,0.1,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/whiteDot.png,0.1,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/whiteDot_darkBorder.png,0.2,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/whiteDot_whiteBorderAlpha.png,0.2,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/whiteSquare.png,0.1,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/whiteSquareAlpha10.png,0.1,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/whiteSquareAlpha15.png,0.1,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/whiteSquareAlpha25.png,0.1,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/whiteSquareAlpha50.png,0.1,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/whiteSquareAlpha80.png,0.1,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/whiteSquareCurved.png,0.1,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/whiteSquareCurved02.png,0.2,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/whiteSquare_fadeOut_bt.png,0.1,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/DemiLib/Core/Editor/Imgs/yellowSquare.png,0.1,Texture2D,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/09_Developers/05_Geon-myeong/Scirpts/Plugins/Demigiant/readme_DOTweenPro.txt,2.4,TextAsset,2026-08-02,보류,DOTween (지우거나 옮기지 않음),0
+Assets/Contents/10_Resources/Data/FigureDataList.json,86.0,TextAsset,2026-12-08,보류,에디터 도구가 이 파일 경로를 직접 씀,0
+Assets/Contents/11_Localization/Source/Localization_Master.xlsx,110.0,DefaultAsset,2026-09-19,보류,11_Localization (보류 폴더),0
+Assets/Contents/11_Localization/Source/localization_csv/CNT_Biome.csv,1.1,TextAsset,2026-09-22,보류,11_Localization (보류 폴더),0
+Assets/Contents/11_Localization/Source/localization_csv/CNT_Item.csv,126.5,TextAsset,2026-12-17,보류,11_Localization (보류 폴더),0
+Assets/Contents/11_Localization/Source/localization_csv/CNT_Monster.csv,37.1,TextAsset,2026-12-08,보류,11_Localization (보류 폴더),0
+Assets/Contents/11_Localization/Source/localization_csv/ENC.csv,34.2,TextAsset,2026-12-08,보류,11_Localization (보류 폴더),0
+Assets/Contents/11_Localization/Source/localization_csv/GP_Hand.csv,0.9,TextAsset,2026-09-19,보류,11_Localization (보류 폴더),0
+Assets/Contents/11_Localization/Source/localization_csv/SYS.csv,4.2,TextAsset,2026-12-17,보류,11_Localization (보류 폴더),0
+Assets/Contents/11_Localization/Source/localization_csv/Satellite.csv,1.3,TextAsset,2026-09-19,보류,11_Localization (보류 폴더),0
+Assets/Contents/11_Localization/Source/localization_csv/TUT.csv,12.6,TextAsset,2026-12-08,보류,11_Localization (보류 폴더),0
+Assets/Contents/11_Localization/Source/localization_csv/UI.csv,38.4,TextAsset,2026-12-18,보류,11_Localization (보류 폴더),0
+Assets/Contents/11_Localization/StringTables/Content/CNT_Biome_StringTable.asset,0.9,StringTableCollection,2026-09-19,보류,11_Localization (보류 폴더),0
+Assets/Contents/11_Localization/StringTables/Content/CNT_Item_StringTable.asset,0.9,StringTableCollection,2026-09-19,보류,11_Localization (보류 폴더),0
+Assets/Contents/11_Localization/StringTables/Content/CNT_Monster_StringTable.asset,0.9,StringTableCollection,2026-09-19,보류,11_Localization (보류 폴더),0
+Assets/Contents/11_Localization/StringTables/Content/ENC_StringTable.asset,0.9,StringTableCollection,2026-09-19,보류,11_Localization (보류 폴더),0
+Assets/Contents/11_Localization/StringTables/Content/Satellite_StringTable.asset,0.9,StringTableCollection,2026-09-19,보류,11_Localization (보류 폴더),0
+Assets/Contents/11_Localization/StringTables/Gameplay/GP_Hand_StringTable.asset,0.9,StringTableCollection,2026-09-19,보류,11_Localization (보류 폴더),0
+Assets/Contents/11_Localization/StringTables/System/SYS_StringTable.asset,0.9,StringTableCollection,2026-09-19,보류,11_Localization (보류 폴더),0
+Assets/Contents/11_Localization/StringTables/Tutorial/TUT_StringTable.asset,0.9,StringTableCollection,2026-09-19,보류,11_Localization (보류 폴더),0
+Assets/Contents/11_Localization/StringTables/UI/UI_StringTable.asset,0.9,StringTableCollection,2026-09-07,보류,11_Localization (보류 폴더),0
+Assets/Plugins/Demigiant/DOTween/DOTween.dll.mdb,66.5,DefaultAsset,(커밋 없음),보류,DOTween (지우거나 옮기지 않음),0
+Assets/Plugins/Demigiant/DOTween/Editor/DOTweenEditor.dll.mdb,11.6,DefaultAsset,(커밋 없음),보류,DOTween (지우거나 옮기지 않음),0
+Assets/Plugins/Demigiant/DOTweenPro/DOTweenPro.dll.mdb,2.9,DefaultAsset,(커밋 없음),보류,DOTween (지우거나 옮기지 않음),0
+Assets/Plugins/Demigiant/DOTweenPro/Editor/DOTweenProEditor.dll.mdb,5.5,DefaultAsset,(커밋 없음),보류,DOTween (지우거나 옮기지 않음),0
+Assets/Plugins/Demigiant/DemiLib/Core/DemiLib.dll.mdb,4.2,DefaultAsset,(커밋 없음),보류,DOTween (지우거나 옮기지 않음),0
+Assets/Plugins/Demigiant/DemiLib/Core/Editor/DemiEditor.dll.mdb,64.6,DefaultAsset,(커밋 없음),보류,DOTween (지우거나 옮기지 않음),0
+Assets/TextMesh Pro/Fonts/LiberationSans - OFL.txt,4.4,TextAsset,2026-03-23,보류,TMP 기본 에셋,0
+Assets/TextMesh Pro/Shaders/SDFFunctions.hlsl,6.1,ShaderInclude,2026-03-23,보류,TMP 기본 에셋,4
+Assets/TextMesh Pro/Shaders/TMP_Bitmap-Custom-Atlas.shader,3.9,Shader,2026-03-23,보류,TMP 기본 에셋,0
+Assets/TextMesh Pro/Shaders/TMP_Bitmap-Mobile.shader,4.1,Shader,2026-03-23,보류,TMP 기본 에셋,0
+Assets/TextMesh Pro/Shaders/TMP_Bitmap.shader,3.9,Shader,2026-03-23,보류,TMP 기본 에셋,0
+Assets/TextMesh Pro/Shaders/TMP_SDF Overlay.shader,11.1,Shader,2026-03-23,보류,TMP 기본 에셋,0
+Assets/TextMesh Pro/Shaders/TMP_SDF SSD.shader,12.5,Shader,2026-03-23,보류,TMP 기본 에셋,0
+Assets/TextMesh Pro/Shaders/TMP_SDF-HDRP LIT.shadergraph,292.5,Shader,2026-03-23,보류,TMP 기본 에셋,0
+Assets/TextMesh Pro/Shaders/TMP_SDF-HDRP UNLIT.shadergraph,284.8,Shader,2026-03-23,보류,TMP 기본 에셋,0
+Assets/TextMesh Pro/Shaders/TMP_SDF-Mobile Masking.shader,8.3,Shader,2026-03-23,보류,TMP 기본 에셋,0
+Assets/TextMesh Pro/Shaders/TMP_SDF-Mobile Overlay.shader,8.1,Shader,2026-03-23,보류,TMP 기본 에셋,0
+Assets/TextMesh Pro/Shaders/TMP_SDF-Mobile SSD.shader,3.1,Shader,2026-03-23,보류,TMP 기본 에셋,0
+Assets/TextMesh Pro/Shaders/TMP_SDF-Mobile-2-Pass.shader,11.9,Shader,2026-03-23,보류,TMP 기본 에셋,0
+Assets/TextMesh Pro/Shaders/TMP_SDF-Surface-Mobile.shader,3.6,Shader,2026-03-23,보류,TMP 기본 에셋,0
+Assets/TextMesh Pro/Shaders/TMP_SDF-Surface.shader,4.4,Shader,2026-03-23,보류,TMP 기본 에셋,0
+Assets/TextMesh Pro/Shaders/TMP_SDF-URP Lit.shadergraph,288.9,Shader,2026-03-23,보류,TMP 기본 에셋,0
+Assets/TextMesh Pro/Shaders/TMP_SDF-URP Unlit.shadergraph,281.9,Shader,2026-03-23,보류,TMP 기본 에셋,0
+Assets/TextMesh Pro/Shaders/TMPro.cginc,2.3,ShaderInclude,2026-03-23,보류,TMP 기본 에셋,0
+Assets/TextMesh Pro/Shaders/TMPro_Mobile.cginc,5.5,ShaderInclude,2026-03-23,보류,TMP 기본 에셋,0
+Assets/TextMesh Pro/Shaders/TMPro_Properties.cginc,2.7,ShaderInclude,2026-03-23,보류,TMP 기본 에셋,0
+Assets/TextMesh Pro/Shaders/TMPro_Surface.cginc,3.5,ShaderInclude,2026-03-23,보류,TMP 기본 에셋,0
+Assets/TextMesh Pro/Sprites/EmojiOne Attribution.txt,0.2,TextAsset,2026-03-23,보류,TMP 기본 에셋,0
+Assets/TextMesh Pro/Sprites/EmojiOne.json,4.0,TextAsset,2026-03-23,보류,TMP 기본 에셋,0
