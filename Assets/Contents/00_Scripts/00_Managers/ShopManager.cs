@@ -21,7 +21,7 @@ public class ShopManager : MonoBehaviour
 
     [Header("테스트")]
     [Tooltip("켜 두면 모든 상점(상인과 상관없이)에 폭탄 주사위를 1개 이상 진열합니다. 테스트가 끝나면 끄세요.")]
-    public bool testAlwaysShowBombDice = true;
+    public bool testAlwaysShowBombDice = false;
 
     [Header("설명창(Tooltip) UI")]
     public GameObject tooltipPanel;
@@ -147,7 +147,7 @@ public class ShopManager : MonoBehaviour
 
         MerchantLook.ApplyMerchantPresentation(fromMap);
 
-        Debug.Log($"[Map Shop] merchant={(fromMap ? currentMerchant.ToString() : "tutorial")} shopUI={(shopUI != null ? shopUI.name : "null")} active={shopUI != null && shopUI.activeInHierarchy}");
+        GameLog.Log($"[Map Shop] merchant={(fromMap ? currentMerchant.ToString() : "tutorial")} shopUI={(shopUI != null ? shopUI.name : "null")} active={shopUI != null && shopUI.activeInHierarchy}");
     }
 
     void OnEnable()
@@ -196,7 +196,7 @@ public class ShopManager : MonoBehaviour
             return;
         }
 
-        Debug.Log($"[Map Shop] 미구현 품목 {stockTable.UnimplementedCount}개 제외");
+        GameLog.Log($"[Map Shop] 미구현 품목 {stockTable.UnimplementedCount}개 제외");
         List<string> missing = stockTable.MissingNames(allItemsPool);
         for (int i = 0; i < missing.Count; i++)
             Debug.LogWarning($"[Map Shop] 재고 표 품목을 풀에서 찾지 못했습니다: {missing[i]}");
@@ -724,7 +724,7 @@ public class ShopManager : MonoBehaviour
         if (coatingSelectionPanel != null && diceManager != null)
         {
             coatingSelectionPanel.OpenSelection(diceManager, type, mult, color);
-            Debug.Log("123123");
+            GameLog.Log("123123");
         }
         else
         {

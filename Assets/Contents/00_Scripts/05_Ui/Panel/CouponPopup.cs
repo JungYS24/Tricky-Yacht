@@ -84,7 +84,7 @@ public static class CouponService
 {
     public static bool TryRedeem(string code, out string message)
     {
-#if ENABLE_DEV_KEY
+#if ENABLE_DEV_KEY && (UNITY_EDITOR || DEVELOPMENT_BUILD)
         // 개발자 키(madhatter)는 일반 쿠폰보다 먼저 확인한다. 아니면 아래 기존 흐름 그대로.
         if (DevKeyService.TryHandle(code, out message)) return true;
 #endif

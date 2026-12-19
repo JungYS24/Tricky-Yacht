@@ -77,7 +77,7 @@ public class SnackItemSO : BaseItemDataSO
             && (snackType != SnackType.Steak || diceManager.currentPlayerHP > hpBeforeSnack);
         if (snackApplied && snackMultiplier > 1f) FigureEffectManager.Instance?.NotifyPassiveApplied(FigureEffectType.MultiplySnackEffects);
 
-        Debug.Log($"스낵 [{itemName}] 사용! 효과가 적용되었습니다.");
+        GameLog.Log($"스낵 [{itemName}] 사용! 효과가 적용되었습니다.");
 
         // 아이템 사용 후 화면에 바뀐 데미지/횟수/확률 등을 즉시 반영
         diceManager.ForceUpdateUI();

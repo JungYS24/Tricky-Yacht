@@ -16,6 +16,6 @@ public class FigureItemSO : BaseItemDataSO
 
     public override void ApplyItemEffect(DiceManager diceManager)
     {
-        Debug.Log($"[{category}] {itemName} 피규어 인벤토리에 추가됨!");
+        GameLog.Log($"[{category}] {itemName} 피규어 인벤토리에 추가됨!");
     }
 }

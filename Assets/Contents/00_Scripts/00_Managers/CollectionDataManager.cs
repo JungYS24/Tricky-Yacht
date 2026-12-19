@@ -95,14 +95,14 @@ public class CollectionDataManager : MonoBehaviour
         }
 
         // 만들어진 단일 문자열을 하드디스크에 딱 한 번만 저장 (디스크 I/O 최소화)
-        PlayerPrefs.SetString("TrickYacht_CollectionData", sb.ToString());
-        PlayerPrefs.Save();
+        SaveStore.SetString("TrickYacht_CollectionData", sb.ToString());
+        SaveStore.Save();
     }
 
     private void LoadData()
     {
         collectionDict.Clear();
-        string savedData = PlayerPrefs.GetString("TrickYacht_CollectionData", "");
+        string savedData = SaveStore.GetString("TrickYacht_CollectionData", "");
 
         if (string.IsNullOrEmpty(savedData)) return;
 

@@ -140,9 +140,9 @@ public class UIManager : MonoBehaviour
         }
 
         Time.timeScale = 0f;
-        //Debug.Log("IsSettingsOpen");
+        //GameLog.Log("IsSettingsOpen");
         IsSettingsOpen = true; // 이제 다른 스크립트가 설정창이 열렸다는 걸 알 수 있음
-        Debug.Log(IsSettingsOpen+" 아아");
+        GameLog.Log(IsSettingsOpen+" 아아");
     }
 
     public void CloseSettings()
@@ -154,7 +154,7 @@ public class UIManager : MonoBehaviour
             settingsPanel.SetActive(false);
 
         Time.timeScale = 1f;
-        Debug.Log("닫힘");
+        GameLog.Log("닫힘");
         IsSettingsOpen = false; //설정창이 닫혔다고 알려줌
     }
 

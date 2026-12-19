@@ -90,7 +90,7 @@ public class DiceManager : MonoBehaviour
 
     // 다음 전투에 강제할 몬스터. Enemy.Initialize가 쓰면 비웁니다.
     [System.NonSerialized] public MonsterDataSO pendingForcedMonster;
-    // TODO: 엘리트 몬스터 풀
+    // 지도 엘리트 칸 전투. MonsterSpawnRules.PickMonster가 엘리트 등급 몬스터를 고르는 데 쓴다.
     [System.NonSerialized] public bool isEliteBattle;
     [System.NonSerialized] public bool mapBossBattle;
 
@@ -263,7 +263,7 @@ public class DiceManager : MonoBehaviour
     void Start()
     {
         // 세이브 파일이 있고, 로비에서 이어하기(1)를 눌렀다면 세이브를 불러옴
-        if (PlayerPrefs.GetInt("LoadGame", 0) == 1 && PlayerPrefs.HasKey("TrickYacht_Save") && GameSaveManager.Instance != null)
+        if (SaveStore.GetInt("LoadGame", 0) == 1 && SaveStore.HasKey("TrickYacht_Save") && GameSaveManager.Instance != null)
         {
             LoadSavedGame();
         }
@@ -1312,7 +1312,7 @@ public class DiceManager : MonoBehaviour
         turnContext.ResetForNewTurn();
         stageContext.ResetForNewStage();
         turnContext.figureBonusRerolls = 0;
-        Debug.Log("게임이 완전히 초기화되었습니다. 다시 시작합니다.");
+        GameLog.Log("게임이 완전히 초기화되었습니다. 다시 시작합니다.");
         //티켓으로 올렸던 배수를 다시 기본값으로 돌려줌
         ResetHandMultipliers();
 

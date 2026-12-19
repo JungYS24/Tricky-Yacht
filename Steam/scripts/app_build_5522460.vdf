@@ -1,0 +1,13 @@
+"AppBuild"
+{
+	"AppID" "5522460"
+	"Desc" "Tricky Yacht v1.0.0 <git-hash>"
+	"ContentRoot" "..\..\Builds\Steam\Windows\"
+	"BuildOutput" "..\output\"
+	"SetLive" ""
+	"Preview" "0"
+	"Depots"
+	{
+		"5522461" "depot_build_5522461.vdf"
+	}
+}

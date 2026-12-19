@@ -13,11 +13,13 @@ using UnityEngine;
 //   -simSet "필드=값,..."  : BalanceConfig 값을 이번 실행에서만 바꾼다(에셋은 그대로). 배열은 ; 로 구분. 예) tierHp=1;1.4
 //   -simScale "등급.항목=배율,..." : 몬스터 기본 수치를 등급별로 곱한다(JSON 은 그대로). 예) Boss.hp=0.8,Elite.atk=0.9
 //   -simBiomes N : 기본(BalanceConfig.demoBiomeLimit, 2) 대신 바이옴 N개까지 진행한다. 3 이상이면 바이옴 단계별 생존표를 붙인다.
+//   -simNoLoot : 전투 후 전리품 카드(Reward_Loot_Table.json)를 끈다(예전 시뮬과 비교용).
 public static partial class BalanceSimulator
 {
     const string BiomeFolder = "Assets/Contents/10_Resources/Data/DiceData/Map";
     const string MapTablePath = "Assets/Contents/10_Resources/Data/Map_Table.json";
     const string StockTablePath = "Assets/Contents/10_Resources/Data/Shop_Stock_Table.json";
+    const string LootTablePath = "Assets/Contents/10_Resources/Data/Reward_Loot_Table.json";
     const string DefaultOut = "Docs/Balancing/SimResult_v1.md";
 
     // 피규어 효과는 종류가 많아 재현하지 않고, 1개당 족보 배수 +0.1 로 근사한다.
@@ -53,6 +55,7 @@ public static partial class BalanceSimulator
         try
         {
             if (!string.IsNullOrEmpty(set)) BalanceConfig.OverrideForTesting(ApplyOverrides(BalanceConfig.Current, set));
+            LootEnabled = Array.IndexOf(args, "-simNoLoot") < 0;
             Run(runs, seed, output, set, scale, biomes);
         }
         finally { BalanceConfig.OverrideForTesting(null); }
@@ -140,6 +143,7 @@ public static partial class BalanceSimulator
         public Dictionary<BiomeType, BiomeDataSO> biomes = new Dictionary<BiomeType, BiomeDataSO>();
         public List<MonsterDataSO> portalPool = new List<MonsterDataSO>();
         public List<ShopOffer> stock = new List<ShopOffer>();
+        public RewardLootTable loot;
         public int slotCount = 6;
         public float[,] scale = ParseScale(null);
         public int biomeCount = DemoBiomeCount;
@@ -165,6 +169,7 @@ public static partial class BalanceSimulator
             if (b.biomeType == BiomeType.Void || b.biomeMonsters == null) continue;
             foreach (var m in b.biomeMonsters) if (m != null) w.portalPool.Add(m);
         }
+        if (LootEnabled) w.loot = RewardLootTable.Parse(File.ReadAllText(LootTablePath));
         var file = JsonUtility.FromJson<StockFile>(File.ReadAllText(StockTablePath));
         if (file.slotCount > 0) w.slotCount = file.slotCount;
         foreach (var r in file.stock)
@@ -197,6 +202,8 @@ public static partial class BalanceSimulator
         public List<Die> deck = new List<Die>();
         public HashSet<string> figures = new HashSet<string>();
         public int FigureCount => figures.Count;
+        public float[] hand = (float[])HandMult.Clone(); // 티켓으로 오른 족보 배수
+        public int pity;                                // 전리품 레전드 천장 카운터
     }
 
     class CombatResult { public bool won; public int turns; public int hits; }
@@ -344,6 +351,7 @@ public static partial class BalanceSimulator
                         return false;
                     }
                     GrantRewards(w, run, monster, grade, tier);
+                    GrantLoot(w, run, grade, tier);
                     if (node.type == MapNodeType.Boss)
                     {
                         if (forest) s.forestBossKilled++;
@@ -496,11 +504,97 @@ public static partial class BalanceSimulator
         }
     }
 
+    // ---------------- 전리품 ----------------
+
+    // 게임과 같은 추첨(RewardRoller)으로 3장을 뽑고, 봇이 점수가 가장 높은 1장을 고른다.
+    // 스낵·위성·특수 주사위(하이 주사위 제외)는 효과를 재현하지 않아 점수 0이다.
+    static void GrantLoot(World w, RunState run, MonsterGrade grade, int tier)
+    {
+        if (w.loot == null || !w.loot.Loaded) return;
+        RewardRollResult roll = RewardRoller.Roll(w.loot, grade, tier, run.pity, run.rng);
+        run.pity = roll.PityCounterAfter;
+        RewardRow best = null;
+        float bestScore = 0f;
+        foreach (RewardRow row in roll.Slots)
+        {
+            if (row == null) continue;
+            float score = LootScore(w, run, row, tier);
+            if (best == null || score > bestScore) { best = row; bestScore = score; }
+        }
+        if (best != null && bestScore > 0f) ApplyLoot(w, run, best, tier);
+    }
+
+    static float LootScore(World w, RunState run, RewardRow row, int tier)
+    {
+        int missing = run.maxHp - run.hp;
+        float healWeight = run.hp * 2 < run.maxHp ? 2f : 1f;
+        int freeCoat = run.deck.Count(d => d.kind == DieKind.Basic && d.coating == null);
+        int freeStamp = run.deck.Count(d => d.kind == DieKind.Basic && d.stamp == null);
+        switch (row.Effect_Type)
+        {
+            case "Heal_Flat": return Math.Min(missing, row.Value_1) * healWeight;
+            case "Heal_Percent": return Math.Min(missing, run.maxHp * row.Value_1) * healWeight;
+            case "Heal_Full_MaxHP": return (missing + row.Value_1) * healWeight + row.Value_1;
+            case "MaxHP_Add": return row.Value_1 * 1.5f;
+            case "Gold_Add": return row.Value_1 * w.cfg.TierGold(tier) / 12f;
+            case "Ticket_Give": return 18f * row.Value_1;
+            case "Ticket_Choice": return 24f;
+            case "Ticket_All": return 60f;
+            case "Coating_Apply": return Math.Min(freeCoat, row.Value_1) * (row.Param_Str == "2002" ? 12f : 9f);
+            case "Stamp_Random": return Math.Min(freeStamp, row.Value_1) * 7f;
+            case "Dice_Add": return row.Param_Str == "High" ? 14f : 0f;
+            default: return 0f;
+        }
+    }
+
+    static readonly string[] RandomStampNames = { "Spade", "Heart", "Clover", "Diamond" };
+
+    static void ApplyLoot(World w, RunState run, RewardRow row, int tier)
+    {
+        int count = Math.Max(1, Mathf.RoundToInt(row.Value_1));
+        switch (row.Effect_Type)
+        {
+            case "Heal_Flat": run.hp = Math.Min(run.maxHp, run.hp + Mathf.FloorToInt(row.Value_1)); break;
+            case "Heal_Percent": run.hp = Math.Min(run.maxHp, run.hp + Mathf.FloorToInt(run.maxHp * row.Value_1)); break;
+            case "Heal_Full_MaxHP": run.maxHp += Mathf.RoundToInt(row.Value_1); run.hp = run.maxHp; break;
+            case "MaxHP_Add": run.maxHp += Mathf.RoundToInt(row.Value_1); run.hp += Mathf.RoundToInt(row.Value_1); break;
+            case "Gold_Add": run.gold += Mathf.FloorToInt(row.Value_1 * w.cfg.TierGold(tier)); break;
+            // 티켓 3장 중 1장: 봇은 원페어~풀하우스 중 무작위 족보를 올린다.
+            case "Ticket_Give": for (int i = 0; i < count; i++) run.hand[1 + run.rng.Next(4)] *= 1.1f; break;
+            case "Ticket_Choice": run.hand[1 + run.rng.Next(3)] *= row.Value_1; break;
+            case "Ticket_All": for (int i = 0; i < run.hand.Length; i++) run.hand[i] *= row.Value_1; break;
+            case "Coating_Apply":
+            {
+                string coat = row.Param_Str == "2002" ? "Prism" : row.Param_Str == "2003" ? "Gold" : row.Param_Str == "2004" ? "Dark" : "Ice";
+                for (int i = 0; i < count; i++)
+                {
+                    var target = run.deck.Where(d => d.kind == DieKind.Basic && d.coating == null).ToList();
+                    if (target.Count == 0) break;
+                    target[run.rng.Next(target.Count)].coating = coat;
+                }
+                break;
+            }
+            case "Stamp_Random":
+                for (int i = 0; i < count; i++)
+                {
+                    var target = run.deck.Where(d => d.kind == DieKind.Basic && d.stamp == null).ToList();
+                    if (target.Count == 0) break;
+                    target[run.rng.Next(target.Count)].stamp = RandomStampNames[run.rng.Next(RandomStampNames.Length)];
+                }
+                break;
+            case "Dice_Add":
+                if (row.Param_Str == "High") run.deck.Add(new Die(DieKind.Basic, new[] { 4, 4, 5, 5, 6, 6 }));
+                break;
+        }
+    }
+
     // ---------------- 전투 ----------------
 
     static CombatResult Fight(World w, RunState run, MonsterDataSO m, MonsterGrade grade, int tier, int nodeInBiome)
     {
         BalanceConfig cfg = w.cfg;
+        CurHand = run.hand;
+        if (m.bossAbility == BossAbilityType.DevilDice) return FightDevil(w, run, m, tier, nodeInBiome);
         int maxHp = cfg.ScaleHp(w.BaseHp(m), tier, nodeInBiome, 1);
         int atk = cfg.ScaleAtk(w.BaseAtk(m), tier, nodeInBiome, 1);
         int enemyHp = maxHp;
@@ -598,6 +692,129 @@ public static partial class BalanceSimulator
         return result;
     }
 
+    // 최종보스 악마주사위 (처치형 2페이즈). BalanceSimulator.DevBoss 와 같은 규칙을 이 봇의 덱으로 돌린다.
+    // 체력: 기본 체력 × devilDiceTierHp(바이옴 단계 배율 대신, MonsterSpawnRules 와 같음).
+    // 1페이즈: 매 턴 손의 주사위 1개를 그 턴만 저주·가시로 바꾸고, 턴 끝마다 간식 시간 피해.
+    // 1페이즈 체력이 0이 되면 2페이즈(체력 = 1페이즈 최대 × devilPhase2HpMultiplier), 낙인 주사위를 넣는다.
+    // 2페이즈: 영혼 포식(손의 기본 주사위 1개 제거), 눈 패턴 공격, 매 턴 심연의 숨결 피해와 낙인 추가.
+    static CombatResult FightDevil(World w, RunState run, MonsterDataSO m, int tier, int nodeInBiome)
+    {
+        BalanceConfig cfg = w.cfg;
+        int phase1Max = cfg.ScaleHpWithTier(w.BaseHp(m), cfg.devilDiceTierHp, nodeInBiome);
+        int baseAtk = cfg.ScaleAtk(w.BaseAtk(m), tier, nodeInBiome, 1);
+        int atk = baseAtk;
+        int enemyHp = phase1Max;
+        int maxTurn = cfg.AttackTurnFor(MonsterGrade.Boss);
+        int turnLeft = maxTurn;
+        bool phase2 = false;
+
+        var draw = new List<Die>(run.deck);
+        Shuffle(draw, run.rng);
+        var discard = new List<Die>();
+        var result = new CombatResult();
+        int shield = 0;
+
+        void AddBrand()
+        {
+            for (int i = 0; i < cfg.devilBrandCount; i++)
+            {
+                var d = new Die(run.rng.Next(2) == 0 ? DieKind.Spine : DieKind.Curse, BasicFaces, true);
+                run.deck.Add(d);
+                draw.Insert(run.rng.Next(draw.Count + 1), d);
+            }
+        }
+        void Hurt(int dmg)
+        {
+            int blocked = Math.Min(shield, dmg);
+            shield -= blocked;
+            run.hp -= dmg - blocked;
+        }
+
+        while (result.turns < MaxTurnsPerCombat)
+        {
+            result.turns++;
+            if (draw.Count < 5) { draw.AddRange(discard); discard.Clear(); Shuffle(draw, run.rng); }
+            var original = draw.Take(5).ToList();
+            draw.RemoveRange(0, original.Count);
+            var hand = new List<Die>(original);
+
+            int rerolls = cfg.maxRerolls;
+            foreach (var d in hand)
+                if (d.kind == DieKind.Shackle) rerolls--;
+            rerolls = Math.Max(0, rerolls);
+
+            if (!phase2)
+            {
+                var cand = Enumerable.Range(0, hand.Count).Where(i => hand[i].kind == DieKind.Basic).ToList();
+                if (cand.Count > 0)
+                    hand[cand[run.rng.Next(cand.Count)]] = new Die(run.rng.Next(2) == 0 ? DieKind.Curse : DieKind.Spine, BasicFaces, true);
+            }
+
+            int[] values = hand.Select(d => d.faces[run.rng.Next(6)]).ToArray();
+            for (int r = 0; r < rerolls; r++)
+            {
+                int mask = BestRerollMask(hand, values, run.FigureCount, enemyHp, run.rng);
+                if (mask == 0) break;
+                for (int i = 0; i < hand.Count; i++)
+                    if ((mask & (1 << i)) != 0) values[i] = hand[i].faces[run.rng.Next(6)];
+            }
+
+            int spine = 0;
+            for (int i = 0; i < hand.Count; i++) if (hand[i].kind == DieKind.Spine) spine += values[i] * 2;
+            if (spine > 0) { run.hp -= spine; if (run.hp <= 0) { EndCombat(run); return result; } }
+
+            int dmg = Damage(hand, values, run.FigureCount, enemyHp);
+            for (int i = 0; i < hand.Count; i++)
+            {
+                if (hand[i].coating == "Gold") run.gold += values[i] * TurnCalculator.GoldPerPip;
+                if (hand[i].stamp == "Diamond") run.gold += values[i] * TurnCalculator.DiamondGoldPerPip;
+                if (hand[i].stamp == "Heart") shield += TurnCalculator.HeartShield;
+            }
+            discard.AddRange(original);
+
+            bool awakened = false;
+            enemyHp -= dmg;
+            if (enemyHp <= 0)
+            {
+                if (phase2) { EndCombat(run); result.won = true; return result; }
+                phase2 = true;
+                awakened = true;
+                enemyHp = Math.Max(1, Mathf.RoundToInt(phase1Max * cfg.devilPhase2HpMultiplier));
+                RollDevilPattern(run, baseAtk, ref atk, ref maxTurn, ref turnLeft);
+                AddBrand();
+            }
+            if (awakened) continue;
+
+            if (phase2)
+            {
+                int remaining = run.deck.Count(d => d.kind == DieKind.Basic);
+                var cand = original.Where(d => d.kind == DieKind.Basic).ToList();
+                if (remaining >= 5 && cand.Count > 0)
+                {
+                    Die eaten = cand[run.rng.Next(cand.Count)];
+                    run.deck.Remove(eaten);
+                    discard.Remove(eaten);
+                }
+            }
+
+            turnLeft--;
+            if (turnLeft <= 0)
+            {
+                Hurt(atk);
+                result.hits++;
+                if (phase2) RollDevilPattern(run, baseAtk, ref atk, ref maxTurn, ref turnLeft);
+                else turnLeft = maxTurn;
+            }
+            if (run.hp > 0)
+                Hurt(phase2 ? cfg.devilBreathDamage + run.deck.Count(d => d.kind == DieKind.Spine || d.kind == DieKind.Curse || d.kind == DieKind.Fake) * cfg.devilBreathPerDebuff
+                            : cfg.devilSnackDamage);
+            if (run.hp <= 0) { EndCombat(run); return result; }
+            if (phase2) AddBrand();
+        }
+        EndCombat(run);
+        return result;
+    }
+
     // DevilDiceBoss.RollPattern 과 같은 표: 눈 1~2 1턴 x0.6, 3~4 2턴 x1, 5~6 3턴 x1.8
     static void RollDevilPattern(RunState run, int baseAtk, ref int atk, ref int maxTurn, ref int turnLeft)
     {
@@ -612,19 +829,24 @@ public static partial class BalanceSimulator
     static void EndCombat(RunState run)
     {
         BlockPairs = false;
+        CurHand = HandMult;
         foreach (Die d in run.deck) d.devilCursed = false;
     }
 
     // 악마주사위 2페이즈: 원페어·투페어는 피해 0 (봇의 기대 피해 계산에도 반영)
     static bool BlockPairs;
+    // 이번 전투의 족보 배수(티켓 반영). 전투 밖에서는 기본값.
+    static float[] CurHand = HandMult;
+    static bool LootEnabled = true;
 
     // TurnCalculator 와 같은 순서: (눈 합 + 얼음·스페이드 칩) x (족보 + 피규어 + 프리즘 배수) x 저주, 이어서 스페이드 미사용 눈·어둠 피해를 더한다.
     static int Damage(List<Die> hand, int[] values, int figures, int enemyHp)
     {
         int chips = 0, flat = 0, darkCount = 0;
         float curse = 1f, prism = 0f;
-        float handMult = HandMultiplier(values);
-        bool straight = handMult == HandMult[6];
+        int handIndex = HandIndex(values);
+        float handMult = CurHand[handIndex];
+        bool straight = handIndex == 6;
         for (int i = 0; i < values.Length; i++)
         {
             chips += values[i];
@@ -641,7 +863,7 @@ public static partial class BalanceSimulator
                 if (used) chips += TurnCalculator.SpadeChips; else flat += Mathf.Max(0, values[i]);
             }
         }
-        if (BlockPairs && (handMult == HandMult[1] || handMult == HandMult[2])) return 0;
+        if (BlockPairs && (handIndex == 1 || handIndex == 2)) return 0;
         float mult = (handMult + figures * FigureMultBonus + prism) * curse;
         int damage = Mathf.FloorToInt(chips * mult) + flat;
         int hp = enemyHp;
@@ -658,7 +880,7 @@ public static partial class BalanceSimulator
 
     // TurnCalculator.CalculateHand 와 같은 판정. 눈은 0~6 이라 배열로 센다.
     static readonly int[] countBuffer = new int[7];
-    static float HandMultiplier(int[] v)
+    static int HandIndex(int[] v)
     {
         Array.Clear(countBuffer, 0, countBuffer.Length);
         int min = int.MaxValue, max = int.MinValue;
@@ -678,14 +900,14 @@ public static partial class BalanceSimulator
             else if (c == 4) four = true;
             else if (c == 5) yacht = true;
         }
-        if (yacht) return HandMult[7];
-        if (v.Length == 5 && unique == 5 && countBuffer[0] == 0 && max - min == 4) return HandMult[6];
-        if (four) return HandMult[5];
-        if (triple && pairs > 0) return HandMult[4];
-        if (triple) return HandMult[3];
-        if (pairs == 2) return HandMult[2];
-        if (pairs > 0) return HandMult[1];
-        return HandMult[0];
+        if (yacht) return 7;
+        if (v.Length == 5 && unique == 5 && countBuffer[0] == 0 && max - min == 4) return 6;
+        if (four) return 5;
+        if (triple && pairs > 0) return 4;
+        if (triple) return 3;
+        if (pairs == 2) return 2;
+        if (pairs > 0) return 1;
+        return 0;
     }
 
     // 봇: 남길 주사위 조합마다 다시 굴린 결과의 기대 피해를 몬테카를로로 재고, 기대 피해가 가장 큰 조합을 고른다.
@@ -831,6 +1053,10 @@ public static partial class BalanceSimulator
         sb.AppendLine($"- 피규어 효과는 1개당 족보 배수 +{FigureMultBonus} 로 근사한다. 코팅(프리즘 +{PrismMultBonus} 배수, 얼음 +10 칩, 황금 골드, 어둠 10% 피해)과 스탬프(스페이드 칩/피해, 하트 보호막, 다이아 골드)는 실제 수치로 넣었고, 클로버·시너지·스낵·위성·조우 이벤트 효과는 없다.");
         sb.AppendLine("- 지도: 실제 MapGenerator 로 만든 지도에서 여정 주사위를 굴려 갈 수 있는 가장 먼 칸 중 하나로 이동한다. 휴식 칸에서는 항상 회복한다.");
         sb.AppendLine("- 디버프: 엘리트 도둑·족쇄 3개(임시), 차원문 가시·저주 1개, 보스 가짜 1개(영구)를 실제 규칙대로 덱에 넣는다.");
+        sb.AppendLine(LootEnabled
+            ? "- 전리품: 전투마다 RewardRoller 로 3장을 뽑아 봇이 1장을 고른다(회복·최대 체력·골드·티켓·코팅·스탬프·하이 주사위만 효과 있음)."
+            : "- 전리품: 끔(-simNoLoot).");
+        sb.AppendLine("- 최종보스 악마주사위: 처치형 2페이즈(장난의 저주·간식 시간 → 각성 후 눈 패턴·낙인·심연의 숨결·영혼 포식).");
         sb.AppendLine("- 차원문 전투는 다른 바이옴 몬스터라 턴·피격 지표에서 뺐다(탈락에는 포함).");
         return sb.ToString();
     }

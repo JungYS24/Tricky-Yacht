@@ -409,6 +409,6 @@ public class ShopSlot : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
     {
         isLuckyCatFree = true;
         RefreshPriceDisplay();
-        Debug.Log($"[복고양이] {currentData.itemName} 무료 적용!");
+        GameLog.Log($"[복고양이] {currentData.itemName} 무료 적용!");
     }
 }

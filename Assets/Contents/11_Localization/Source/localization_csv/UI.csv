@@ -65,7 +65,7 @@ UI,UI_DEVIL_BREATH,심연의 숨결! <color=#FF4500>-{0}</color>,Abyssal Breath!
 UI,UI_DEVIL_PHASE2_TITLE,PHASE 2,PHASE 2,PHASE 2,PHASE 2,최종보스 각성 연출 끝에 나오는 큰 제목
 UI,UI_DEVIL_CORRUPTED_NAME,타락한 악마주사위,Corrupted Devil Dice,堕落した悪魔のサイコロ,堕落的恶魔骰子,최종보스 2페이즈 이름(각성 연출 제목 아래)
 UI,UI_GOLD_PRICE,{0} G,{0} G,{0} G,{0} G,
-UI,UI_SHOP_TITLE_NYAON,"냐온 딜레마, 기묘한 상점","Nyaon Dilemma's Curious Shop",ニャオン・ジレンマの奇妙な店,喵昂·迪莱玛的奇妙商店,
+UI,UI_SHOP_TITLE_NYAON,"냐온 딜레마, 기묘한 상점",Nyaon Dilemma's Curious Shop,ニャオン・ジレンマの奇妙な店,喵昂·迪莱玛的奇妙商店,
 UI,UI_SHOP_TITLE_RONAN,남작 로넌의 골동품 상점,Baron Ronan's Antique Shop,ロナン男爵の骨董品店,罗南男爵的古董店,
 UI,UI_SHOP_TITLE_OPEL,오펠의 아르카나 상점,Opel's Arcana Shop,オペルのアルカナ商店,奥佩尔的阿尔卡纳商店,
 UI,UI_REST_TITLE,행동을 선택하세요,Choose an Option,行動を選択してください,请选择行动,
@@ -128,7 +128,7 @@ UI,UI_TUTORIAL_STEP_05,마음에 드는 눈이 보여? 그 주사위를 눌러�
 UI,UI_TUTORIAL_STEP_06,"킵한 주사위는 그대로 두고, 나머지만 다시 굴러가. 단, 굴릴 수 있는 횟수는 정해져 있어. 아껴 써.",Only unkept dice are rerolled. Rolls are limited.,キープしていないサイコロだけを振り直します。回数には制限があります。,只会重投未保留的骰子。次数有限。,튜토리얼 6 다시 굴리기
 UI,UI_TUTORIAL_STEP_07,"족보를 맞추면 칩과 배수가 정해져. 칩 × 배수, 그게 네가 주는 피해량이야. 크으, 간단하지?",Your hand sets your Chips and multiplier. Chips × multiplier is your damage.,役によってチップと倍率が決まり、チップ×倍率がダメージになります。,牌型决定筹码与倍率，筹码×倍率即为伤害。,튜토리얼 7 점수판
 UI,UI_TUTORIAL_STEP_08,준비됐으면 '끝내기'. 킵한 주사위로 상대를 후려치는 거야. 한 방에 안 쓰러지면…… 또 굴리면 되고.,Press Finish to attack with your kept dice.,「終了」を押すと、キープしたサイコロで攻撃します。,按下「结束」即可用保留的骰子发动攻击。,튜토리얼 8 끝내기
-UI,UI_TUTORIAL_STEP_08_PEPPERMINT,"제법 버티네? 그럼 재밌는 걸 하나 알려 주지. 아래 간식 칸의 '페퍼민트'를 눌러 봐.",Still standing? Then let me show you a trick. Click the Peppermint in your snack slots.,なかなかしぶといね。じゃあ面白いことを教えてあげる。下のおやつ枠の「ペパーミント」を押してみて。,还挺能撑嘛？那就教你个好玩的。点一下下方零食栏里的「薄荷糖」。,튜토리얼 8-1 첫 공격 뒤 페퍼민트 사용
+UI,UI_TUTORIAL_STEP_08_PEPPERMINT,제법 버티네? 그럼 재밌는 걸 하나 알려 주지. 아래 간식 칸의 '페퍼민트'를 눌러 봐.,Still standing? Then let me show you a trick. Click the Peppermint in your snack slots.,なかなかしぶといね。じゃあ面白いことを教えてあげる。下のおやつ枠の「ペパーミント」を押してみて。,还挺能撑嘛？那就教你个好玩的。点一下下方零食栏里的「薄荷糖」。,튜토리얼 8-1 첫 공격 뒤 페퍼민트 사용
 UI,UI_TUTORIAL_STEP_08_CAPTURE,"좋아. 페퍼민트를 먹은 채로 이번 판에 몬스터를 쓰러뜨리면, 녀석을 박제해서 '피규어'로 가질 수 있어. 피규어는 너를 계속 도와줄 거야. 자, 마저 굴려서 끝장내.","Nice. Defeat the monster this fight with the Peppermint active, and you'll stuff it into a Figure. Figures keep helping you for the whole run. Now roll and finish it off.",いいね。ペパーミントを食べたままこの戦闘でモンスターを倒せば、そいつを剥製にして「フィギュア」として手に入れられる。フィギュアはずっと君を助けてくれるよ。さあ、振ってとどめを刺して。,很好。吃下薄荷糖后在这场战斗中击倒怪物，就能把它制成标本，变成「手办」收入囊中。手办会一直帮助你。来，继续投骰，把它解决掉。,튜토리얼 8-2 페퍼민트 박제·피규어 설명
 UI,UI_TUTORIAL_STEP_09,"오, 이겼잖아? 전리품이야. 딱 하나만 골라 봐.",Victory! Choose one reward.,勝利!報酬を1つ選んでください。,胜利！请选择一项奖励。,튜토리얼 9 전리품
 UI,UI_TUTORIAL_STEP_10,"기본은 여기까지. 이제부터가 진짜 판이야. 이 세계 끝에서 기다릴게. 그때까지 맛있게 잘 익어 있으라고, 크크.",That's all for the basics. See you in the real game!,基本操作は以上です。本番でお会いしましょう!,基础操作就介绍到这里。实战中见！,튜토리얼 10 마무리
@@ -209,67 +209,67 @@ The adventure continues in the full release.","<color=#00FF00>DEMO CLEAR!</color
 恭喜！
 你已征服体验版的全部三个生物群系！
 更多冒险敬请期待正式版。",데모 종료(BalanceConfig.demoBiomeLimit 바이옴 클리어) 화면
-UI,UI_CHARSELECT_BACK,목록,,,,캐릭터 선택 리워크
-UI,UI_CHARSELECT_UNLOCK_HEADER,해금 조건,,,,캐릭터 선택 리워크
-UI,UI_CHARSELECT_PROVISIONAL,가칭 · 수치 제안,,,,캐릭터 선택 리워크
-UI,UI_CHARSELECT_START_FIGURE,시작 피규어 · 2개 중 1개 선택,,,,캐릭터 선택 리워크
-UI,UI_CHARSELECT_UNIQUE_DICE,고유 주사위,,,,캐릭터 선택 리워크
-UI,UI_CHARSELECT_START_DECK,시작 덱 · {0}개,,,,캐릭터 선택 리워크
-UI,UI_CHARSELECT_PLAY,플레이,,,,캐릭터 선택 리워크
-UI,UI_CHARSELECT_BASE_GOLD,기초 골드,,,,캐릭터 선택 리워크
-UI,UI_CHARSELECT_BASE_HP,기초 체력,,,,캐릭터 선택 리워크
-UI,UI_CHARSELECT_DICE_COUNT,×{0},,,,캐릭터 선택 리워크
-UI,UI_CHARSELECT_GOLD,골드,,,,캐릭터 선택 리워크
-UI,UI_CHARSELECT_HP,체력,,,,캐릭터 선택 리워크
-UI,UI_CHARSELECT_OVERVIEW_SUBTITLE,귀인은 고유한 피규어와 시작 주사위 세트를 가지고 있습니다,,,,캐릭터 선택 리워크
-UI,UI_CHARSELECT_OVERVIEW_TITLE,여정을 함께할 귀인을 선택하시오,,,,캐릭터 선택 리워크
-UI,UI_CHARSELECT_PAWN_TAG,안정 · 방어,,,,캐릭터 선택 리워크
-UI,UI_CHARSELECT_PAWN_SUBTITLE,방패를 든 기사,,,,캐릭터 선택 리워크
-UI,UI_CHARSELECT_PAWN_SUMMARY,"기본 주사위 위주의 정석 덱. 짝수·홀수 주사위 한 쌍으로 배수와 칩을 조금씩 챙기고, 피규어로 버티는 힘을 고른다.",,,,캐릭터 선택 리워크
-UI,UI_CHARSELECT_PAWN_DICE1_NAME,짝수 주사위,,,,캐릭터 선택 리워크
-UI,UI_CHARSELECT_PAWN_DICE1_DESC,"2·4·6만 나오고, 결산 때 배수 +0.2",,,,캐릭터 선택 리워크
-UI,UI_CHARSELECT_PAWN_DICE2_NAME,홀수 주사위,,,,캐릭터 선택 리워크
-UI,UI_CHARSELECT_PAWN_DICE2_DESC,"1·3·5만 나오고, 결산 때 칩 +5",,,,캐릭터 선택 리워크
-UI,UI_CHARSELECT_PAWN_FIGURE_A_NAME,기사의 방패,,,,캐릭터 선택 리워크
-UI,UI_CHARSELECT_PAWN_FIGURE_A_DESC,피격 시 받는 피해 2 감소,,,,캐릭터 선택 리워크
-UI,UI_CHARSELECT_PAWN_FIGURE_B_NAME,기사의 맹세,,,,캐릭터 선택 리워크
-UI,UI_CHARSELECT_PAWN_FIGURE_B_DESC,몬스터 전투 종료 후 체력 3 회복,,,,캐릭터 선택 리워크
-UI,UI_CHARSELECT_BURNTHEAD_TAG,화상 누적,,,,캐릭터 선택 리워크
-UI,UI_CHARSELECT_BURNTHEAD_SUBTITLE,불을 다루는 병기,,,,캐릭터 선택 리워크
-UI,UI_CHARSELECT_BURNTHEAD_SUMMARY,덱 전체가 화염. 턴마다 화상을 쌓아 길게 태우는 캐릭터. 체력이 가장 높아 오래 버티며 화상을 굴린다.,,,,캐릭터 선택 리워크
-UI,UI_CHARSELECT_BURNTHEAD_DICE1_NAME,화염 주사위,,,,캐릭터 선택 리워크
-UI,UI_CHARSELECT_BURNTHEAD_DICE1_DESC,눈 × 2만큼 적에게 화상을 쌓음. 화상은 이후 턴에도 피해,,,,캐릭터 선택 리워크
-UI,UI_CHARSELECT_BURNTHEAD_FIGURE_A_NAME,용광로,,,,캐릭터 선택 리워크
-UI,UI_CHARSELECT_BURNTHEAD_FIGURE_A_DESC,적에게 가하는 화상 피해 50% 증가,,,,캐릭터 선택 리워크
-UI,UI_CHARSELECT_BURNTHEAD_FIGURE_B_NAME,불씨 심장,,,,캐릭터 선택 리워크
-UI,UI_CHARSELECT_BURNTHEAD_FIGURE_B_DESC,전투 첫 공격 시 적에게 화상 5 부여,,,,캐릭터 선택 리워크
-UI,UI_CHARSELECT_CHRISTINA_TAG,골드 · 상점,,,,캐릭터 선택 리워크
-UI,UI_CHARSELECT_CHRISTINA_SUBTITLE,여우 소녀,,,,캐릭터 선택 리워크
-UI,UI_CHARSELECT_CHRISTINA_SUMMARY,700골드로 시작하고 코인 주사위로 계속 번다. 상점에서 일찍 빌드를 완성하는 경제형 캐릭터.,,,,캐릭터 선택 리워크
-UI,UI_CHARSELECT_CHRISTINA_DICE1_NAME,코인 주사위,,,,캐릭터 선택 리워크
-UI,UI_CHARSELECT_CHRISTINA_DICE1_DESC,결산 때 눈 × 10 골드 획득,,,,캐릭터 선택 리워크
-UI,UI_CHARSELECT_CHRISTINA_FIGURE_A_NAME,여우 지갑,,,,캐릭터 선택 리워크
-UI,UI_CHARSELECT_CHRISTINA_FIGURE_A_DESC,아이템을 살 때마다 영구 칩 +1 (누적),,,,캐릭터 선택 리워크
-UI,UI_CHARSELECT_CHRISTINA_FIGURE_B_NAME,여우 구슬,,,,캐릭터 선택 리워크
-UI,UI_CHARSELECT_CHRISTINA_FIGURE_B_DESC,모든 골드 획득량 20% 증가,,,,캐릭터 선택 리워크
-UI,UI_CHARSELECT_CLOVIS_TAG,회복 · 성장,,,,캐릭터 선택 리워크
-UI,UI_CHARSELECT_CLOVIS_SUBTITLE,생명을 다루는 무녀,,,,캐릭터 선택 리워크
-UI,UI_CHARSELECT_CLOVIS_SUMMARY,하트 주사위로 매 턴 회복하며 버틴다. 최대 체력을 키울수록 공격력도 함께 자라는 성장형 캐릭터.,,,,캐릭터 선택 리워크
-UI,UI_CHARSELECT_CLOVIS_DICE1_NAME,하트 주사위,,,,캐릭터 선택 리워크
-UI,UI_CHARSELECT_CLOVIS_DICE1_DESC,결산 때 눈만큼 체력 회복 (회복 배율 적용),,,,캐릭터 선택 리워크
-UI,UI_CHARSELECT_CLOVIS_FIGURE_A_NAME,피안화,,,,캐릭터 선택 리워크
-UI,UI_CHARSELECT_CLOVIS_FIGURE_A_DESC,최대 체력이 영구히 늘 때마다 영구 칩 +3 (누적),,,,캐릭터 선택 리워크
-UI,UI_CHARSELECT_CLOVIS_FIGURE_B_NAME,윤회의 염주,,,,캐릭터 선택 리워크
-UI,UI_CHARSELECT_CLOVIS_FIGURE_B_DESC,받는 체력 회복량 30% 증가,,,,캐릭터 선택 리워크
-UI,UI_CHARSELECT_COBICO_TAG,폭발 · 연쇄,,,,캐릭터 선택 리워크
-UI,UI_CHARSELECT_COBICO_SUBTITLE,마룡의 심장을 빼앗은 소악마,,,,캐릭터 선택 리워크
-UI,UI_CHARSELECT_COBICO_SUMMARY,덱 전체가 폭탄. 많이 킵할수록 연쇄로 크게 터지는 한 방형 캐릭터. 체력이 낮은 대신 피해량이 가장 높다.,,,,캐릭터 선택 리워크
-UI,UI_CHARSELECT_COBICO_DICE1_NAME,폭탄 주사위,,,,캐릭터 선택 리워크
-UI,UI_CHARSELECT_COBICO_DICE1_DESC,눈 × 2 즉시 폭발 · 6은 크리티컬 2배 · 여러 개 킵하면 연쇄 배수,,,,캐릭터 선택 리워크
-UI,UI_CHARSELECT_COBICO_FIGURE_A_NAME,마룡의 폭탄,,,,캐릭터 선택 리워크
-UI,UI_CHARSELECT_COBICO_FIGURE_A_DESC,적에게 가하는 폭탄 피해 50% 증가,,,,캐릭터 선택 리워크
-UI,UI_CHARSELECT_COBICO_FIGURE_B_NAME,마룡의 심장,,,,캐릭터 선택 리워크
-UI,UI_CHARSELECT_COBICO_FIGURE_B_DESC,"피격 시 이번 전투 배수 +1 (누적, 전투 종료 시 초기화)",,,,캐릭터 선택 리워크
+UI,UI_CHARSELECT_BACK,목록,List,一覧,列表,캐릭터 선택 리워크
+UI,UI_CHARSELECT_UNLOCK_HEADER,해금 조건,Unlock Condition,解放条件,解锁条件,캐릭터 선택 리워크
+UI,UI_CHARSELECT_PROVISIONAL,가칭 · 수치 제안,Tentative Name · Proposed Stats,仮称 · 数値案,暂定名称 · 数值方案,캐릭터 선택 리워크
+UI,UI_CHARSELECT_START_FIGURE,시작 피규어 · 2개 중 1개 선택,Starting Figure · Choose 1 of 2,初期フィギュア · 2つから1つ選択,初始手办 · 2选1,캐릭터 선택 리워크
+UI,UI_CHARSELECT_UNIQUE_DICE,고유 주사위,Unique Dice,固有サイコロ,专属骰子,캐릭터 선택 리워크
+UI,UI_CHARSELECT_START_DECK,시작 덱 · {0}개,Starting Deck · {0},初期デッキ · {0}個,初始牌组 · {0}个,캐릭터 선택 리워크
+UI,UI_CHARSELECT_PLAY,플레이,Play,プレイ,开始游戏,캐릭터 선택 리워크
+UI,UI_CHARSELECT_BASE_GOLD,기초 골드,Base Gold,基本ゴールド,基础金币,캐릭터 선택 리워크
+UI,UI_CHARSELECT_BASE_HP,기초 체력,Base HP,基本HP,基础体力,캐릭터 선택 리워크
+UI,UI_CHARSELECT_DICE_COUNT,×{0},×{0},×{0},×{0},캐릭터 선택 리워크
+UI,UI_CHARSELECT_GOLD,골드,Gold,ゴールド,黄金,캐릭터 선택 리워크
+UI,UI_CHARSELECT_HP,체력,HP,HP,体力,캐릭터 선택 리워크
+UI,UI_CHARSELECT_OVERVIEW_SUBTITLE,귀인은 고유한 피규어와 시작 주사위 세트를 가지고 있습니다,Each patron has unique figures and a starting dice set,貴人はそれぞれ固有のフィギュアと初期サイコロセットを持っています,每位贵人都拥有专属手办和初始骰子组,캐릭터 선택 리워크
+UI,UI_CHARSELECT_OVERVIEW_TITLE,여정을 함께할 귀인을 선택하시오,Choose a patron to join your journey,旅を共にする貴人を選んでください,请选择与你同行的贵人,캐릭터 선택 리워크
+UI,UI_CHARSELECT_PAWN_TAG,안정 · 방어,Steady · Defense,安定 · 防御,稳定 · 防御,캐릭터 선택 리워크
+UI,UI_CHARSELECT_PAWN_SUBTITLE,방패를 든 기사,Knight with a Shield,盾を持つ騎士,持盾的骑士,캐릭터 선택 리워크
+UI,UI_CHARSELECT_PAWN_SUMMARY,"기본 주사위 위주의 정석 덱. 짝수·홀수 주사위 한 쌍으로 배수와 칩을 조금씩 챙기고, 피규어로 버티는 힘을 고른다.","A by-the-book deck built on basic dice. A pair of Even and Odd Dice adds a little multiplier and Chips, and your figure decides how you hold out.",基本サイコロ中心の定石デッキ。偶数・奇数サイコロの一組で倍率とチップを少しずつ稼ぎ、フィギュアで耐える力を選ぶ。,以基础骰子为主的标准牌组。用一对偶数、奇数骰子逐步积累倍率和筹码，并通过手办选择生存能力。,캐릭터 선택 리워크
+UI,UI_CHARSELECT_PAWN_DICE1_NAME,짝수 주사위,Even Dice,偶数のサイコロ,偶数骰子,캐릭터 선택 리워크
+UI,UI_CHARSELECT_PAWN_DICE1_DESC,"2·4·6만 나오고, 결산 때 배수 +0.2",Rolls only 2·4·6; +0.2 multiplier when scored,2·4·6のみ出て、決算時に倍率+0.2,只掷出2·4·6，结算时倍率+0.2,캐릭터 선택 리워크
+UI,UI_CHARSELECT_PAWN_DICE2_NAME,홀수 주사위,Odd Dice,奇数のサイコロ,奇数骰子,캐릭터 선택 리워크
+UI,UI_CHARSELECT_PAWN_DICE2_DESC,"1·3·5만 나오고, 결산 때 칩 +5",Rolls only 1·3·5; +5 Chips when scored,1·3·5のみ出て、決算時にチップ+5,只掷出1·3·5，结算时筹码+5,캐릭터 선택 리워크
+UI,UI_CHARSELECT_PAWN_FIGURE_A_NAME,기사의 방패,Knight's Shield,騎士の盾,骑士之盾,캐릭터 선택 리워크
+UI,UI_CHARSELECT_PAWN_FIGURE_A_DESC,피격 시 받는 피해 2 감소,Reduces damage taken by 2 when hit,被弾時のダメージ-2,受到攻击时伤害减少2点,캐릭터 선택 리워크
+UI,UI_CHARSELECT_PAWN_FIGURE_B_NAME,기사의 맹세,Knight's Oath,騎士の誓い,骑士之誓,캐릭터 선택 리워크
+UI,UI_CHARSELECT_PAWN_FIGURE_B_DESC,몬스터 전투 종료 후 체력 3 회복,Restores 3 HP after a monster battle ends,モンスター戦闘終了後、HP3回復,怪物战斗结束后，恢复3点体力,캐릭터 선택 리워크
+UI,UI_CHARSELECT_BURNTHEAD_TAG,화상 누적,Burn Stacks,火傷蓄積,灼烧叠加,캐릭터 선택 리워크
+UI,UI_CHARSELECT_BURNTHEAD_SUBTITLE,불을 다루는 병기,Fire-Wielding War Machine,炎を操る兵器,操控火焰的兵器,캐릭터 선택 리워크
+UI,UI_CHARSELECT_BURNTHEAD_SUMMARY,덱 전체가 화염. 턴마다 화상을 쌓아 길게 태우는 캐릭터. 체력이 가장 높아 오래 버티며 화상을 굴린다.,"The whole deck is fire. Stacks Burn every turn and lets it smolder. With the highest HP, it outlasts enemies while the Burn keeps rolling.",デッキ全体が炎。毎ターン火傷を重ねてじっくり焼き尽くすキャラクター。HPが最も高く、長く耐えながら火傷を転がす。,牌组全是火焰。每回合叠加灼烧、慢慢燃尽敌人的角色。体力最高，能长时间坚持并持续灼烧。,캐릭터 선택 리워크
+UI,UI_CHARSELECT_BURNTHEAD_DICE1_NAME,화염 주사위,Flame Dice,フレイムのサイコロ,火焰骰子,캐릭터 선택 리워크
+UI,UI_CHARSELECT_BURNTHEAD_DICE1_DESC,눈 × 2만큼 적에게 화상을 쌓음. 화상은 이후 턴에도 피해,Applies Burn equal to pips × 2 to the enemy. Burn keeps dealing damage on later turns,出目×2の火傷を敵に蓄積。火傷は以降のターンもダメージを与える,对敌人叠加点数×2的灼烧。灼烧在之后的回合也会造成伤害,캐릭터 선택 리워크
+UI,UI_CHARSELECT_BURNTHEAD_FIGURE_A_NAME,용광로,Furnace,溶鉱炉,熔炉,캐릭터 선택 리워크
+UI,UI_CHARSELECT_BURNTHEAD_FIGURE_A_DESC,적에게 가하는 화상 피해 50% 증가,Increases Burn damage dealt to enemies by 50%,敵に与える火傷ダメージが50%増加,对敌人造成的灼烧伤害增加50%,캐릭터 선택 리워크
+UI,UI_CHARSELECT_BURNTHEAD_FIGURE_B_NAME,불씨 심장,Ember Heart,火種の心臓,余烬之心,캐릭터 선택 리워크
+UI,UI_CHARSELECT_BURNTHEAD_FIGURE_B_DESC,전투 첫 공격 시 적에게 화상 5 부여,Applies 5 Burn to the enemy on your first attack in battle,戦闘の最初の攻撃時、敵に火傷5を付与,战斗中首次攻击时，对敌人施加5层灼烧,캐릭터 선택 리워크
+UI,UI_CHARSELECT_CHRISTINA_TAG,골드 · 상점,Gold · Shop,ゴールド · ショップ,金币 · 商店,캐릭터 선택 리워크
+UI,UI_CHARSELECT_CHRISTINA_SUBTITLE,여우 소녀,Fox Girl,狐の少女,狐狸少女,캐릭터 선택 리워크
+UI,UI_CHARSELECT_CHRISTINA_SUMMARY,700골드로 시작하고 코인 주사위로 계속 번다. 상점에서 일찍 빌드를 완성하는 경제형 캐릭터.,Starts with 700 gold and keeps earning with Coin Dice. An economy character who completes her build early at the shop.,700ゴールドで始まり、コインのサイコロで稼ぎ続ける。ショップで早めにビルドを完成させる経済型キャラクター。,以700金币开局，并用硬币骰子持续赚钱。在商店中尽早完成构筑的经济型角色。,캐릭터 선택 리워크
+UI,UI_CHARSELECT_CHRISTINA_DICE1_NAME,코인 주사위,Coin Dice,コインのサイコロ,硬币骰子,캐릭터 선택 리워크
+UI,UI_CHARSELECT_CHRISTINA_DICE1_DESC,결산 때 눈 × 10 골드 획득,Gain gold equal to pips × 10 when scored,決算時に出目×10ゴールド獲得,结算时获得点数×10金币,캐릭터 선택 리워크
+UI,UI_CHARSELECT_CHRISTINA_FIGURE_A_NAME,여우 지갑,Fox Wallet,狐の財布,狐狸钱包,캐릭터 선택 리워크
+UI,UI_CHARSELECT_CHRISTINA_FIGURE_A_DESC,아이템을 살 때마다 영구 칩 +1 (누적),Permanently +1 Chip each time you buy an item (stacking),アイテムを買うたびに永久チップ+1(累積),每次购买物品时，永久筹码+1（可叠加）,캐릭터 선택 리워크
+UI,UI_CHARSELECT_CHRISTINA_FIGURE_B_NAME,여우 구슬,Fox Bead,狐の玉,狐狸珠,캐릭터 선택 리워크
+UI,UI_CHARSELECT_CHRISTINA_FIGURE_B_DESC,모든 골드 획득량 20% 증가,+20% to all gold gained,すべての獲得ゴールド20%増加,所有金币获取量增加20%,캐릭터 선택 리워크
+UI,UI_CHARSELECT_CLOVIS_TAG,회복 · 성장,Healing · Growth,回復 · 成長,恢复 · 成长,캐릭터 선택 리워크
+UI,UI_CHARSELECT_CLOVIS_SUBTITLE,생명을 다루는 무녀,Shrine Maiden of Life,生命を操る巫女,掌控生命的巫女,캐릭터 선택 리워크
+UI,UI_CHARSELECT_CLOVIS_SUMMARY,하트 주사위로 매 턴 회복하며 버틴다. 최대 체력을 키울수록 공격력도 함께 자라는 성장형 캐릭터.,Holds out by healing every turn with Heart Dice. A growth character whose attack rises as her max HP grows.,ハートのサイコロで毎ターン回復しながら耐える。最大HPを伸ばすほど攻撃力も育つ成長型キャラクター。,用爱心骰子每回合恢复体力来坚持。最大体力越高，攻击力也随之成长的成长型角色。,캐릭터 선택 리워크
+UI,UI_CHARSELECT_CLOVIS_DICE1_NAME,하트 주사위,Heart Dice,ハートのサイコロ,爱心骰子,캐릭터 선택 리워크
+UI,UI_CHARSELECT_CLOVIS_DICE1_DESC,결산 때 눈만큼 체력 회복 (회복 배율 적용),Restores HP equal to pips when scored (healing multiplier applies),決算時に出目分HP回復(回復倍率適用),结算时恢复等同点数的体力（受恢复倍率影响）,캐릭터 선택 리워크
+UI,UI_CHARSELECT_CLOVIS_FIGURE_A_NAME,피안화,Spider Lily,彼岸花,彼岸花,캐릭터 선택 리워크
+UI,UI_CHARSELECT_CLOVIS_FIGURE_A_DESC,최대 체력이 영구히 늘 때마다 영구 칩 +3 (누적),Permanently +3 Chips each time your max HP permanently increases (stacking),最大HPが永久に増えるたびに永久チップ+3(累積),每次最大体力永久提升时，永久筹码+3（可叠加）,캐릭터 선택 리워크
+UI,UI_CHARSELECT_CLOVIS_FIGURE_B_NAME,윤회의 염주,Beads of Rebirth,輪廻の数珠,轮回念珠,캐릭터 선택 리워크
+UI,UI_CHARSELECT_CLOVIS_FIGURE_B_DESC,받는 체력 회복량 30% 증가,+30% to HP healing received,受けるHP回復量30%増加,受到的体力恢复量增加30%,캐릭터 선택 리워크
+UI,UI_CHARSELECT_COBICO_TAG,폭발 · 연쇄,Explosion · Chain,爆発 · 連鎖,爆炸 · 连锁,캐릭터 선택 리워크
+UI,UI_CHARSELECT_COBICO_SUBTITLE,마룡의 심장을 빼앗은 소악마,Little Devil Who Stole the Dragon's Heart,魔竜の心臓を奪った小悪魔,夺走魔龙之心的小恶魔,캐릭터 선택 리워크
+UI,UI_CHARSELECT_COBICO_SUMMARY,덱 전체가 폭탄. 많이 킵할수록 연쇄로 크게 터지는 한 방형 캐릭터. 체력이 낮은 대신 피해량이 가장 높다.,"The whole deck is bombs. A one-shot character whose chain explosions grow the more dice you keep. Low HP, but the highest damage.",デッキ全体が爆弾。多くキープするほど連鎖で大きく爆発する一撃型キャラクター。HPは低いが、ダメージは最も高い。,牌组全是炸弹。保留越多，连锁爆炸越强的爆发型角色。体力较低，但伤害最高。,캐릭터 선택 리워크
+UI,UI_CHARSELECT_COBICO_DICE1_NAME,폭탄 주사위,Bomb Dice,ボムのサイコロ,炸弹骰子,캐릭터 선택 리워크
+UI,UI_CHARSELECT_COBICO_DICE1_DESC,눈 × 2 즉시 폭발 · 6은 크리티컬 2배 · 여러 개 킵하면 연쇄 배수,Explodes instantly for pips × 2 · a 6 is a critical for double · keeping several adds a chain multiplier,出目×2で即爆発 · 6はクリティカル2倍 · 複数キープで連鎖倍率,立即爆炸，伤害为点数×2 · 6为暴击双倍 · 保留多个时获得连锁倍率,캐릭터 선택 리워크
+UI,UI_CHARSELECT_COBICO_FIGURE_A_NAME,마룡의 폭탄,Dragon's Bomb,魔竜の爆弾,魔龙炸弹,캐릭터 선택 리워크
+UI,UI_CHARSELECT_COBICO_FIGURE_A_DESC,적에게 가하는 폭탄 피해 50% 증가,Increases bomb damage dealt to enemies by 50%,敵に与える爆弾ダメージが50%増加,对敌人造成的炸弹伤害增加50%,캐릭터 선택 리워크
+UI,UI_CHARSELECT_COBICO_FIGURE_B_NAME,마룡의 심장,Dragon's Heart,魔竜の心臓,魔龙之心,캐릭터 선택 리워크
+UI,UI_CHARSELECT_COBICO_FIGURE_B_DESC,"피격 시 이번 전투 배수 +1 (누적, 전투 종료 시 초기화)","+1 multiplier for this battle when hit (stacking, resets when battle ends)",被弾時、この戦闘中の倍率+1(累積、戦闘終了時リセット),受到攻击时，本场战斗倍率+1（可叠加，战斗结束时重置）,캐릭터 선택 리워크
 UI,Coupon,쿠폰,Coupon,クーポン,兑换码,설정 팝업 쿠폰 버튼
 UI,Game_Section,게임,Game,ゲーム,游戏,설정 팝업 게임 칸 제목
 UI,UI_COUPON_TITLE,쿠폰 입력,Enter Coupon,クーポン入力,输入兑换码,쿠폰 입력 팝업 제목
@@ -309,3 +309,7 @@ UI,UI_CREDITS_NOTE_CLAUDE,작업 보조,Development assistance,作業補助,开�
 UI,UI_SNACK_TIP_HINT_EAT,좌클릭 먹기,Left-click: Eat,左クリック：食べる,左键：食用,인벤토리 스낵 설명 팝업 힌트
 UI,UI_SNACK_TIP_HINT_CANCEL,좌클릭 취소,Left-click: Cancel,左クリック：キャンセル,左键：取消,인벤토리 스낵 설명 팝업 힌트(먹기 예약 중)
 UI,UI_SNACK_TIP_FIGURE_MULT,피규어 효과 ×{0},Figure bonus ×{0},フィギュア効果 ×{0},手办效果 ×{0},인벤토리 스낵 설명 팝업(스낵 배율 피규어 보유)
+UI,UI_SETTINGS_DISPLAYMODE,화면: {0},Display: {0},画面: {0},显示: {0},설정 팝업 화면 모드 버튼 ({0}=전체 화면/창 모드)
+UI,UI_SETTINGS_FULLSCREEN,전체 화면,Fullscreen,フルスクリーン,全屏,설정 팝업 화면 모드 값
+UI,UI_SETTINGS_WINDOWED,창 모드,Windowed,ウィンドウ,窗口,설정 팝업 화면 모드 값
+UI,UI_SETTINGS_RESOLUTION,해상도: {0},Resolution: {0},解像度: {0},分辨率: {0},설정 팝업 해상도 버튼 ({0}=1920x1080). 창 모드에서만 바꿀 수 있음

@@ -92,7 +92,12 @@ public static class MonsterSpawnRules
                 if (m != null && (strongest == null || m.maxHp > strongest.maxHp)) strongest = m;
             if (strongest != null) return strongest;
         }
-        return monsters[UnityEngine.Random.Range(0, monsters.Count)];
+
+        // 해당 등급이 없으면 목록 전체(빈 칸 제외)에서 뽑는다. 모두 비었으면 null.
+        pool.Clear();
+        foreach (MonsterDataSO m in monsters)
+            if (m != null) pool.Add(m);
+        return pool.Count > 0 ? pool[UnityEngine.Random.Range(0, pool.Count)] : null;
     }
 
     // 지도 노드가 보스·엘리트면 그 등급을, 아니면(일반·차원문·조우) 몬스터 데이터의 등급을 쓴다.

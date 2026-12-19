@@ -13,7 +13,7 @@ public class CoinItemSO : BaseItemDataSO
             // 골드 추가: 에메랄드 보너스, UI 및 카운팅 연출까지 함께 처리
             int grantedGold = diceManager.shopManager.GrantGold(goldAmount);
 
-            Debug.Log($"코인 전리품 획득! {grantedGold} G 추가됨.");
+            GameLog.Log($"코인 전리품 획득! {grantedGold} G 추가됨.");
         }
     }
 }

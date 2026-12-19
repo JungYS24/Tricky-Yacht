@@ -96,8 +96,8 @@ public class GameSaveManager : MonoBehaviour
 
         dice.CaptureBoardForSave(data);
         string json = JsonUtility.ToJson(data);
-        PlayerPrefs.SetString("TrickYacht_Save", json);
-        PlayerPrefs.Save();
+        SaveStore.SetString("TrickYacht_Save", json);
+        SaveStore.Save();
     }
 
     // 세이브 버전, 피규어 배수·처치 기록, 이번 스테이지 기록, 스낵·조우자 버프, 지금 바이옴
@@ -286,9 +286,9 @@ public class GameSaveManager : MonoBehaviour
 
     public SaveData LoadSaveData()
     {
-        if (PlayerPrefs.HasKey("TrickYacht_Save"))
+        if (SaveStore.HasKey("TrickYacht_Save"))
         {
-            string json = PlayerPrefs.GetString("TrickYacht_Save");
+            string json = SaveStore.GetString("TrickYacht_Save");
             return JsonUtility.FromJson<SaveData>(json);
         }
         return null;
@@ -305,7 +305,7 @@ public class GameSaveManager : MonoBehaviour
         savePending = false;
         // 튜토리얼 중 패배해도 기존 이어하기 세이브는 지우지 않는다.
         if (TutorialMode.Active) return;
-#if ENABLE_DEV_KEY
+#if ENABLE_DEV_KEY && (UNITY_EDITOR || DEVELOPMENT_BUILD)
         // 개발자 런이 끝나면(승리·패배) 모드를 풀고 개발자 세이브를 지운 뒤 기존 이어하기 세이브를 복원한다.
         if (DevKeyState.IsActive)
         {
@@ -314,7 +314,7 @@ public class GameSaveManager : MonoBehaviour
             return;
         }
 #endif
-        PlayerPrefs.DeleteKey("TrickYacht_Save");
+        SaveStore.DeleteKey("TrickYacht_Save");
     }
 
     // 초기화된 공용 딕셔너리를 이용해 ID로 피규어를 찾습니다.

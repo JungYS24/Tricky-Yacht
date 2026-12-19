@@ -16,7 +16,7 @@ public class MaxHPItemSO : BaseItemDataSO
             // 바뀐 체력을 화면 UI에 즉시 반영
             diceManager.ForceUpdateUI();
 
-            Debug.Log($"최대 체력이 {hpIncreaseAmount} 증가했습니다! (현재 최대 체력: {diceManager.playerMaxHP})");
+            GameLog.Log($"최대 체력이 {hpIncreaseAmount} 증가했습니다! (현재 최대 체력: {diceManager.playerMaxHP})");
         }
     }
 }

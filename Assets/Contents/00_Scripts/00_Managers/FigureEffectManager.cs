@@ -115,7 +115,7 @@ public class FigureEffectManager : MonoBehaviour
                 }
             }
         }
-        Debug.Log("[FigureEffectManager] 피규어 효과 캐시 갱신 완료!");
+        GameLog.Log("[FigureEffectManager] 피규어 효과 캐시 갱신 완료!");
     }
 
 
@@ -127,7 +127,7 @@ public class FigureEffectManager : MonoBehaviour
         {
             foreach (var cacheItem in effectCache[FigureTriggerType.OnCombatEnd])
             {
-                Debug.Log($"[피규어 스테이지 클리어 발동] {cacheItem.sourceFigure.itemName} 패시브 효과 달성!");
+                GameLog.Log($"[피규어 스테이지 클리어 발동] {cacheItem.sourceFigure.itemName} 패시브 효과 달성!");
                 StartCoroutine(ExecuteFigureNode(cacheItem, 0, diceManager, shopManager));
             }
         }
@@ -140,7 +140,7 @@ public class FigureEffectManager : MonoBehaviour
         {
             foreach (var cacheItem in effectCache[FigureTriggerType.OnSnackUsed])
             {
-                Debug.Log($"[피규어 스낵 사용 발동] {cacheItem.sourceFigure.itemName} 효과 달성!");
+                GameLog.Log($"[피규어 스낵 사용 발동] {cacheItem.sourceFigure.itemName} 효과 달성!");
                 StartCoroutine(ExecuteFigureNode(cacheItem, 0, diceManager, shopManager));
             }
         }
@@ -177,7 +177,7 @@ public class FigureEffectManager : MonoBehaviour
             {
                 foreach (var cacheItem in effectCache[tType])
                 {
-                    Debug.Log($"[피규어 발동] {cacheItem.sourceFigure.itemName}의 {tType} 조건 달성!");
+                    GameLog.Log($"[피규어 발동] {cacheItem.sourceFigure.itemName}의 {tType} 조건 달성!");
                     yield return StartCoroutine(ExecuteFigureNode(cacheItem, currentBaseChips, diceManager, shopManager));
                 }
             }
@@ -305,7 +305,7 @@ public class FigureEffectManager : MonoBehaviour
                 //보호막 추가 (이번 전투 동안 유지)
                 case FigureEffectType.AddShield:
                     diceManager.currentShield += Mathf.FloorToInt(actualValue); ReportApplied(Mathf.FloorToInt(actualValue) != 0);
-                    Debug.Log($"[보호막 확인] 계산값={actualValue}, 추가량={Mathf.FloorToInt(actualValue)}, 현재 보호막={diceManager.currentShield}, UI연결={diceManager.ui != null}");
+                    GameLog.Log($"[보호막 확인] 계산값={actualValue}, 추가량={Mathf.FloorToInt(actualValue)}, 현재 보호막={diceManager.currentShield}, UI연결={diceManager.ui != null}");
                     // 보호막 UI가 있다면 즉시 갱신
                     if (diceManager.ui != null) diceManager.ui.UpdateShieldUI(diceManager.currentShield);
                     break;
@@ -533,7 +533,7 @@ public class FigureEffectManager : MonoBehaviour
         {
             foreach (var cacheItem in effectCache[FigureTriggerType.OnShopEntered])
             {
-                Debug.Log($"[상점 진입 발동] {cacheItem.sourceFigure.itemName} 효과 달성!");
+                GameLog.Log($"[상점 진입 발동] {cacheItem.sourceFigure.itemName} 효과 달성!");
                 StartCoroutine(ExecuteFigureNode(cacheItem, 0, diceManager, shopManager));
             }
         }
@@ -546,7 +546,7 @@ public class FigureEffectManager : MonoBehaviour
         {
             foreach (var cacheItem in effectCache[FigureTriggerType.OnDiceReroll])
             {
-                Debug.Log($"[리롤 발동] {cacheItem.sourceFigure.itemName} 기믹 발동!");
+                GameLog.Log($"[리롤 발동] {cacheItem.sourceFigure.itemName} 기믹 발동!");
                 StartCoroutine(ExecuteFigureNode(cacheItem, 0, diceManager, shopManager));
             }
         }
@@ -559,7 +559,7 @@ public class FigureEffectManager : MonoBehaviour
         {
             foreach (var cacheItem in effectCache[FigureTriggerType.OnCombatStart])
             {
-                Debug.Log($"[전투 시작 발동] {cacheItem.sourceFigure.itemName} 기믹 발동!");
+                GameLog.Log($"[전투 시작 발동] {cacheItem.sourceFigure.itemName} 기믹 발동!");
                 StartCoroutine(ExecuteFigureNode(cacheItem, 0, diceManager, shopManager));
             }
         }
@@ -574,7 +574,7 @@ public class FigureEffectManager : MonoBehaviour
         {
             foreach (var cacheItem in effectCache[FigureTriggerType.OnRoundStart])
             {
-                Debug.Log($"[라운드 시작 발동] {cacheItem.sourceFigure.itemName} 기믹 발동!");
+                GameLog.Log($"[라운드 시작 발동] {cacheItem.sourceFigure.itemName} 기믹 발동!");
                 StartCoroutine(ExecuteFigureNode(cacheItem, 0, diceManager, shopManager));
             }
         }
@@ -700,7 +700,7 @@ public class FigureEffectManager : MonoBehaviour
         {
             foreach (var cacheItem in effectCache[FigureTriggerType.OnDamaged])
             {
-                Debug.Log($"[피격 시 발동] {cacheItem.sourceFigure.itemName} 기믹 발동!");
+                GameLog.Log($"[피격 시 발동] {cacheItem.sourceFigure.itemName} 기믹 발동!");
                 StartCoroutine(ExecuteFigureNode(cacheItem, 0, diceManager, shopManager, damageTaken));
             }
         }
@@ -938,7 +938,7 @@ public class FigureEffectManager : MonoBehaviour
         FigureCacheItem[] snapshot = candidates.ToArray();
         foreach (var cacheItem in snapshot)
         {
-            Debug.Log($"[아이템 구매 발동] {cacheItem.sourceFigure.itemName} 효과 달성!");
+            GameLog.Log($"[아이템 구매 발동] {cacheItem.sourceFigure.itemName} 효과 달성!");
             StartCoroutine(ExecuteFigureNode(cacheItem, 0, diceManager, shopManager));
         }
         diceManager.ForceUpdateUI();
@@ -954,7 +954,7 @@ public class FigureEffectManager : MonoBehaviour
         FigureCacheItem[] snapshot = candidates.ToArray();
         foreach (var cacheItem in snapshot)
         {
-            Debug.Log($"[최대 체력 증가 발동] {cacheItem.sourceFigure.itemName} 효과 달성!");
+            GameLog.Log($"[최대 체력 증가 발동] {cacheItem.sourceFigure.itemName} 효과 달성!");
             StartCoroutine(ExecuteFigureNode(cacheItem, 0, diceManager, shopManager));
         }
         diceManager.ForceUpdateUI();
