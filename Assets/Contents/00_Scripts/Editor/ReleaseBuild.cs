@@ -12,17 +12,39 @@ using UnityEngine;
 using Debug = UnityEngine.Debug;
 
 /// <summary>
-/// Steam 출시용 Windows 64비트 릴리스 빌드 (T10).
-/// 메뉴: Tools/Release/Build Steam Windows
-/// 배치모드: Unity.exe -batchmode -quit -projectPath ... -executeMethod ReleaseBuild.BuildSteamWindows -logFile Logs\build_release.log
-///  - 정의 기호: ENABLE_DEV_KEY 제거, STEAM_BUILD 추가 (빌드 후 원래 값으로 되돌린다)
-///  - 출력: Builds/Steam/Windows/TrickyYacht.exe, 심볼은 Builds/Steam/Symbols/ (업로드하지 않음)
+/// 출시용 Windows 64비트 릴리스 빌드 (T10). Steam·STOVE 두 가지.
+/// 메뉴: Tools/Release/Build Steam Windows, Tools/Release/Build STOVE Windows
+/// 배치모드: Unity.exe -batchmode -quit -projectPath ... -executeMethod ReleaseBuild.BuildSteamWindows (또는 BuildStoveWindows) -logFile Logs\build_release.log
+///  - 정의 기호: ENABLE_DEV_KEY 제거. Steam은 STEAM_BUILD 추가, STOVE는 STEAM_BUILD를 빼서 Steam 초기화 없이 실행된다 (빌드 후 원래 값으로 되돌린다)
+///  - 출력: Builds/Steam/Windows · Builds/Stove/Windows 의 TrickyYacht.exe, 심볼은 각 폴더의 Symbols/ (배포하지 않음)
 ///  - 실패하면 배치모드 종료 코드 1
 /// </summary>
 public static class ReleaseBuild
 {
-    const string OutputDir = "Builds/Steam/Windows";
-    const string SymbolsDir = "Builds/Steam/Symbols";
+    sealed class Variant
+    {
+        public string Name, OutputDir, SymbolsDir;
+        public string[] RemoveDefines, AddDefines;
+    }
+
+    static readonly Variant Steam = new Variant
+    {
+        Name = "Steam",
+        OutputDir = "Builds/Steam/Windows",
+        SymbolsDir = "Builds/Steam/Symbols",
+        RemoveDefines = new[] { "ENABLE_DEV_KEY" },
+        AddDefines = new[] { "STEAM_BUILD" },
+    };
+
+    static readonly Variant Stove = new Variant
+    {
+        Name = "STOVE",
+        OutputDir = "Builds/Stove/Windows",
+        SymbolsDir = "Builds/Stove/Symbols",
+        RemoveDefines = new[] { "ENABLE_DEV_KEY", "STEAM_BUILD" },
+        AddDefines = new string[0],
+    };
+
     const string ExeName = "TrickyYacht.exe";
     const string NoticesPath = "Docs/Release/THIRD_PARTY_NOTICES.txt";
 
@@ -33,27 +55,35 @@ public static class ReleaseBuild
         "Assets/Contents/01_Scenes/MainScene_Map.unity",
     };
 
-    static readonly string[] RemoveDefines = { "ENABLE_DEV_KEY" };
-    static readonly string[] AddDefines = { "STEAM_BUILD" };
-
     [MenuItem("Tools/Release/Build Steam Windows")]
-    public static void BuildFromMenu()
+    public static void BuildFromMenu() => BuildWithDialog(Steam);
+
+    [MenuItem("Tools/Release/Build STOVE Windows")]
+    public static void BuildStoveFromMenu() => BuildWithDialog(Stove);
+
+    public static void BuildSteamWindows() => BuildBatch(Steam);
+
+    public static void BuildStoveWindows() => BuildBatch(Stove);
+
+    static void BuildWithDialog(Variant v)
     {
-        bool ok = Build(out string summary);
-        EditorUtility.DisplayDialog("Build Steam Windows", summary, "확인");
-        if (ok) EditorUtility.RevealInFinder(Path.Combine(OutputDir, ExeName));
+        bool ok = Build(v, out string summary);
+        EditorUtility.DisplayDialog($"Build {v.Name} Windows", summary, "확인");
+        if (ok) EditorUtility.RevealInFinder(Path.Combine(v.OutputDir, ExeName));
     }
 
-    public static void BuildSteamWindows()
+    static void BuildBatch(Variant v)
     {
         bool ok = false;
-        try { ok = Build(out _); }
+        try { ok = Build(v, out _); }
         catch (Exception e) { Debug.LogError("[ReleaseBuild] 예외: " + e); }
         if (Application.isBatchMode) EditorApplication.Exit(ok ? 0 : 1);
     }
 
-    static bool Build(out string summary)
+    static bool Build(Variant v, out string summary)
     {
+        string OutputDir = v.OutputDir, SymbolsDir = v.SymbolsDir;
+        string[] RemoveDefines = v.RemoveDefines, AddDefines = v.AddDefines;
         NamedBuildTarget target = NamedBuildTarget.Standalone;
         string originalDefines = PlayerSettings.GetScriptingDefineSymbols(target);
         var defines = originalDefines.Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries)
@@ -76,7 +106,7 @@ public static class ReleaseBuild
 
             // 2) 정의 기호 교체
             PlayerSettings.SetScriptingDefineSymbols(target, releaseDefines);
-            Log($"정의 기호: {originalDefines} → {releaseDefines}");
+            Log($"[{v.Name}] 정의 기호: {originalDefines} → {releaseDefines}");
 
             // 3) Addressables(Localization 테이블) 빌드. 설정상 플레이어 빌드 때 자동으로 만들지 않는다.
             AddressableAssetSettings.CleanPlayerContent();
@@ -125,6 +155,7 @@ public static class ReleaseBuild
             if (File.Exists(appIdFile)) { File.Delete(appIdFile); removed.Add("steam_appid.txt"); }
 
             var info = new StringBuilder();
+            info.AppendLine($"platform: {v.Name}");
             info.AppendLine($"product: {PlayerSettings.productName}");
             info.AppendLine($"version: {PlayerSettings.bundleVersion}");
             info.AppendLine($"commit: {commit}{dirty}");
@@ -140,7 +171,7 @@ public static class ReleaseBuild
             File.Copy(NoticesPath, Path.Combine(OutputDir, "THIRD_PARTY_NOTICES.txt"), true);
 
             long bytes = Directory.GetFiles(OutputDir, "*", SearchOption.AllDirectories).Sum(f => new FileInfo(f).Length);
-            summary = $"성공 / {bytes / 1048576f:F1}MB / 경고 {warnings}개 / 빌드 시간 {s.totalTime:mm\\:ss}"
+            summary = $"[{v.Name}] 성공 / {bytes / 1048576f:F1}MB / 경고 {warnings}개 / 빌드 시간 {s.totalTime:mm\\:ss}"
                       + $" / commit {commit}{dirty} / 정리: {(removed.Count > 0 ? string.Join(", ", removed) : "없음")}";
             Log(summary);
             return true;
