@@ -652,7 +652,7 @@ public class TutorialOverlay : MonoBehaviour
                 hasNext = true;
                 break;
             case Step.Finish:
-                text = Ui("UI_TUTORIAL_STEP_08", "끝내기를 누르면 킵한 주사위로 공격합니다.");
+                text = Ui("UI_TUTORIAL_STEP_08", "턴종료를 누르면 킵한 주사위로 공격합니다.");
                 target = dm.ui != null && dm.ui.finishButton != null ? (RectTransform)dm.ui.finishButton.transform : null;
                 break;
             case Step.Peppermint:
