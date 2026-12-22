@@ -39,6 +39,9 @@ public class DeckSlot : MonoBehaviour
 
     private DiceData1 currentData;
 
+    /// <summary>지금 칸에 보이는 주사위(빈 칸이면 null). 덱 화면 설명 팝업이 쓴다.</summary>
+    public DiceData1 CurrentData => currentData;
+
     // LINQ 대체 및 배열 재할당 방지를 위한 고정 배열
     private int[] animFaces = new int[6];
     private int animUniqueCount = 0;

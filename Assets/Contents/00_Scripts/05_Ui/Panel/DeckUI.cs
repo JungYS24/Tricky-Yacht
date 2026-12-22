@@ -42,6 +42,7 @@ public class DeckUI : MonoBehaviour
     private void OnDisable()
     {
         DiceManager.OnDeckUpdateNeeded -= RefreshDeckVisuals;
+        DeckDiceInfoPopup.Close();
     }
 
     private void EnsureSlots(int count)
@@ -49,6 +50,8 @@ public class DeckUI : MonoBehaviour
         while (slotList.Count < count)
         {
             GameObject go = Instantiate(deckSlotPrefab, slotParent);
+            // 덱 화면 칸만 누르면 주사위 설명 팝업이 뜬다(선택창이 쓰는 같은 프리팹에는 붙이지 않는다).
+            if (go.GetComponent<DeckSlotInfoClick>() == null) go.AddComponent<DeckSlotInfoClick>();
             slotList.Add(go.GetComponent<DeckSlot>());
         }
     }
@@ -139,6 +142,7 @@ public class DeckUI : MonoBehaviour
     public void CloseDeckPanel()
     {
         IsPanelOpen = false;
+        DeckDiceInfoPopup.Close();
         if (deckPanel != null)
             deckPanel.SetActive(false);
     }

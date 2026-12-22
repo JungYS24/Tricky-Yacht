@@ -49,7 +49,7 @@ public class DiceInfoTooltip : MonoBehaviour
     static Sprite roundSprite, pointerSprite;
 
     RectTransform canvasRect, panel, content, pointer;
-    TMP_FontAsset font;
+    static TMP_FontAsset font; // 설명창과 덱 주사위 설명 팝업(DeckDiceInfoPopup)이 같이 쓴다
     Dice shownDie;
     DiceData1 shownData;
     float panelHeight;
@@ -106,6 +106,28 @@ public class DiceInfoTooltip : MonoBehaviour
         }
     }
 
+    // 덱 주사위 설명 팝업처럼 다른 화면에 같은 설명 카드를 놓을 때 쓴다. 꼬리 없는 판을 parent 가운데에 만든다.
+    // parent가 켜져 있어야 글자 높이가 제대로 재진다.
+    public static RectTransform BuildCard(Transform parent, DiceData1 data)
+    {
+        font = FindFont();
+        RectTransform card = NewRect("Dice Info Card", parent);
+        card.anchorMin = card.anchorMax = card.pivot = new Vector2(0.5f, 0.5f);
+        Image cardImage = AddImage(card, RoundSprite(), PanelColor, 1f);
+        var edge = cardImage.gameObject.AddComponent<Outline>();
+        edge.effectColor = PanelEdge;
+        edge.effectDistance = new Vector2(1.5f, -1.5f);
+
+        RectTransform cardContent = NewRect("Content", card);
+        cardContent.anchorMin = new Vector2(0f, 1f);
+        cardContent.anchorMax = new Vector2(1f, 1f);
+        cardContent.sizeDelta = Vector2.zero;
+        cardContent.anchoredPosition = Vector2.zero;
+
+        card.sizeDelta = new Vector2(Width, FillContent(cardContent, data));
+        return card;
+    }
+
     // ===== 뼈대 =====
 
     void Build()
@@ -134,7 +156,7 @@ public class DiceInfoTooltip : MonoBehaviour
         panel.gameObject.SetActive(false);
     }
 
-    static TMP_FontAsset FindFont()
+    internal static TMP_FontAsset FindFont()
     {
         // 상점·인벤토리 설명과 같은 글꼴. 없으면 HUD 숫자 글꼴, 그것도 없으면 TMP 기본 글꼴.
         if (InventoryManager.Instance != null && InventoryManager.Instance.descText != null)
@@ -146,6 +168,13 @@ public class DiceInfoTooltip : MonoBehaviour
     // ===== 내용 =====
 
     void Fill(DiceData1 data)
+    {
+        panelHeight = FillContent(content, data);
+        panel.sizeDelta = new Vector2(Width, panelHeight);
+    }
+
+    // content 아래에 설명 줄을 만들고 판 높이를 돌려준다.
+    static float FillContent(RectTransform content, DiceData1 data)
     {
         for (int i = content.childCount - 1; i >= 0; i--)
         {
@@ -194,7 +223,7 @@ public class DiceInfoTooltip : MonoBehaviour
         // 악마주사위가 이번 전투 동안 건 저주
         if (data.devilCursed)
         {
-            y = AddRow(y, Ui("UI_DICE_TIP_CHIP_CURSE", "저주"), CurseChip,
+            y = AddRow(content, y, Ui("UI_DICE_TIP_CHIP_CURSE", "저주"), CurseChip,
                 Entry(Ui("UI_DICE_TIP_DEVIL_CURSE", "악마의 저주"), Ui("UI_DICE_TIP_DEVIL_CURSE_DESC", "킵한 채 결산하면 최종 배수에 (1 - 눈 x 0.05)를 곱합니다.")));
             anyRow = true;
         }
@@ -203,7 +232,7 @@ public class DiceInfoTooltip : MonoBehaviour
         if (data.isCoated)
         {
             string token = data.type == DiceType.Normal ? "Vanilla" : data.type.ToString();
-            y = AddRow(y, Ui("UI_DICE_TIP_CHIP_COATING", "코팅"), CoatingChip,
+            y = AddRow(content, y, Ui("UI_DICE_TIP_CHIP_COATING", "코팅"), CoatingChip,
                 Entry(Loc(LocalizationManager.ItemTable, "CNT_" + token + "_NAME", token), Loc(LocalizationManager.ItemTable, "CNT_" + token + "_DESC", "")));
             anyRow = true;
         }
@@ -212,7 +241,7 @@ public class DiceInfoTooltip : MonoBehaviour
         if (data.stampType != StampType.None)
         {
             string token = "CNT_Stamp_" + data.stampType;
-            y = AddRow(y, Ui("UI_DICE_TIP_CHIP_STAMP", "도장"), StampChip,
+            y = AddRow(content, y, Ui("UI_DICE_TIP_CHIP_STAMP", "도장"), StampChip,
                 Entry(Loc(LocalizationManager.ItemTable, token + "_NAME", data.stampType.ToString()), Loc(LocalizationManager.ItemTable, token + "_DESC", "")));
             anyRow = true;
         }
@@ -227,16 +256,15 @@ public class DiceInfoTooltip : MonoBehaviour
                 if (lines.Length > 0) lines.Append('\n');
                 lines.Append(Entry(Loc(LocalizationManager.SatelliteTable, key + "_NAME", sat.ToString()), Loc(LocalizationManager.SatelliteTable, key + "_DESC", "")));
             }
-            y = AddRow(y, Ui("UI_DICE_TIP_CHIP_SATELLITE", "위성"), SatelliteChip, lines.ToString());
+            y = AddRow(content, y, Ui("UI_DICE_TIP_CHIP_SATELLITE", "위성"), SatelliteChip, lines.ToString());
             anyRow = true;
         }
 
-        panelHeight = anyRow ? y - RowGap + RowInset : y + Pad - 8f;
-        panel.sizeDelta = new Vector2(Width, panelHeight);
+        return anyRow ? y - RowGap + RowInset : y + Pad - 8f;
     }
 
     // 칩 + 본문 한 줄(길면 줄바꿈). 다음 줄을 놓을 y를 돌려준다.
-    float AddRow(float y, string chip, Color chipColor, string body)
+    static float AddRow(RectTransform content, float y, string chip, Color chipColor, string body)
     {
         float rowWidth = Width - RowInset * 2f;
         RectTransform row = NewRect("Row", content);
@@ -401,7 +429,7 @@ public class DiceInfoTooltip : MonoBehaviour
         return image;
     }
 
-    TextMeshProUGUI NewText(RectTransform parent, string text, float size, Color color, float x, float y, float width, TextAlignmentOptions align, bool wrap)
+    static TextMeshProUGUI NewText(RectTransform parent, string text, float size, Color color, float x, float y, float width, TextAlignmentOptions align, bool wrap)
     {
         RectTransform rect = NewRect("Text", parent);
         var label = rect.gameObject.AddComponent<TextMeshProUGUI>();
@@ -422,7 +450,7 @@ public class DiceInfoTooltip : MonoBehaviour
     static float Height(TextMeshProUGUI label) => label.rectTransform.sizeDelta.y;
 
     // 둥근 사각형(9-slice). 판·줄·칩이 같이 쓴다.
-    static Sprite RoundSprite()
+    internal static Sprite RoundSprite()
     {
         if (roundSprite != null) return roundSprite;
         const int size = 40;
