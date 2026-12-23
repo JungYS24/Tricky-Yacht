@@ -71,6 +71,12 @@ if /i "%MODE%"=="--check" (
 if not defined STEAMCMD (
     if exist "%ROOT%steamcmd\steamcmd.exe" (set "STEAMCMD=%ROOT%steamcmd\steamcmd.exe") else (set "STEAMCMD=steamcmd")
 )
+if /i "%STEAMCMD%"=="steamcmd" (
+    where steamcmd >nul 2>nul || (
+        echo [upload] ERROR: steamcmd not found. Install it into %ROOT%steamcmd\ - see Steam\README.md.
+        exit /b 1
+    )
+)
 if not defined STEAM_USER set /p "STEAM_USER=Steam account name: "
 if not defined STEAM_USER (
     echo [upload] ERROR: no Steam account name.
