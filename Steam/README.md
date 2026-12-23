@@ -14,6 +14,7 @@ App **5522460** / Depot **5522461** (Windows). 파일은 Claude Code가 만들�
 
 ## 업로드 순서
 
+0. (처음 한 번) steamcmd 설치: Valve 공식 `https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip`을 `Steam\steamcmd\`에 풀고 `Steam\steamcmd\steamcmd.exe +quit`로 한 번 실행해 자체 업데이트를 마친다. 없으면 `upload.bat`이 계정 이름을 묻기 전에 멈춘다.
 1. Unity 에디터를 닫고 릴리스 빌드를 만든다.
    ```
    "C:\Program Files\Unity\Hub\Editor\6000.3.11f1\Editor\Unity.exe" -batchmode -quit -projectPath "C:\Project_TrickyYacht\TrickyYacht" -executeMethod ReleaseBuild.BuildSteamWindows -logFile Logs\build_release.log
